@@ -43,9 +43,9 @@ function DriveProjectVideo({ url, project, poster, showPosterStatus }: { url: st
         <iframe src={url} title={`Demonstration of ${project.name} (Google Drive)`}
           loading="lazy" allowFullScreen allow="fullscreen; autoplay; encrypted-media"
           sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="no-referrer"
-          className="w-full aspect-video rounded-lg bg-black border-0" />
-        <button type="button" className="text-xs underline" onClick={() => { close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
-        <p className="text-xs text-[var(--text-secondary)]">If playback is unavailable, the file may be private or still processing in Google Drive.</p>
+          className="block w-full aspect-video rounded-lg bg-black border-0" />
+        <button type="button" className="min-h-11 text-xs underline" onClick={() => { close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
+        <a href={url.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs underline ml-4">Open in Google Drive</a>
       </> : <ProjectVideoPoster key={poster || ''} project={project} poster={poster} showPosterStatus={showPosterStatus} onPlay={() => {
         currentlyPlaying?.pause();
         if (closeActiveDrive !== close.current) closeActiveDrive?.();
@@ -81,10 +81,10 @@ export const ProjectVideo: React.FC<{ project: ProjectItem; showPosterStatus?: b
         setOpened(true);
         void ref.current?.play().catch(() => { /* Native controls remain available if playback is blocked. */ });
       }} />}
-      <video ref={ref} controls playsInline preload="none" hidden={!opened}
+      <video ref={ref} controls playsInline preload="none" hidden={!opened} poster={media.poster}
         aria-label={`Demonstration of ${project.name}`}
         crossOrigin={media.captions ? 'anonymous' : undefined}
-        className="w-full aspect-video object-contain rounded-lg bg-black focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]"
+        className={`${opened ? 'block' : 'hidden'} w-full aspect-video object-contain rounded-lg bg-black focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]`}
         onPlay={() => {
           closeActiveDrive?.();
           closeActiveDrive = undefined;
@@ -99,7 +99,7 @@ export const ProjectVideo: React.FC<{ project: ProjectItem; showPosterStatus?: b
         {media.captions && <track kind="captions" src={media.captions} srcLang="en" label="English" default />}
         Your browser does not support HTML5 video.
       </video>
-      {opened && <button type="button" className="text-xs underline mt-2" onClick={() => { ref.current?.pause(); setOpened(false); }}>Close video</button>}
+      {opened && <button type="button" className="min-h-11 text-xs underline mt-2" onClick={() => { ref.current?.pause(); setOpened(false); }}>Close video</button>}
       <p role="status" className="text-sm text-[var(--text-secondary)]">
         {error ? 'Video unavailable. Check your connection and try again later.' : loading ? 'Loading video...' : ''}
       </p>
