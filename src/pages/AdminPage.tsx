@@ -1831,6 +1831,7 @@ export const AdminPage: React.FC = () => {
             {isAddingProject && (
               <ProjectForm
                 mode="add"
+                authFetch={authFetch}
                 onSave={handleSaveNewProject}
                 onCancel={() => setIsAddingProject(false)}
               />
@@ -1839,6 +1840,7 @@ export const AdminPage: React.FC = () => {
             {editingProject && (
               <ProjectForm
                 mode="edit"
+                authFetch={authFetch}
                 initialProject={editingProject}
                 onSave={handleUpdateProject}
                 onCancel={() => setEditingProject(null)}

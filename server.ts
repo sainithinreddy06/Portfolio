@@ -100,6 +100,7 @@ import {
 
 } from './server/assetManager';
 import { getStorageProviderStatus } from './server/cloudStorage';
+import { authorizeVideoUpload, finalizeVideoUpload } from './server/projectVideoStorage';
 
 let storeInitialized = false;
 const storeStart = performance.now();
@@ -421,6 +422,16 @@ app.get('/api/github/status', requireAdminAuth, (_req: Request, res: Response) =
 /**
  * POST /api/portfolio/save
  */
+app.post('/api/admin/project-video/authorize', requireAdminAuth, async (req, res) => {
+  try { res.json(await authorizeVideoUpload(req.body?.mime, req.body?.size)); }
+  catch (error) { sendFailure(res, error); }
+});
+
+app.post('/api/admin/project-video/finalize', requireAdminAuth, async (req, res) => {
+  try { res.json(await finalizeVideoUpload(req.body?.key, req.body?.size)); }
+  catch (error) { sendFailure(res, error); }
+});
+
 app.post('/api/portfolio/save', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { content } = req.body;
