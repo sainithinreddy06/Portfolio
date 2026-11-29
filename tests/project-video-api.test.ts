@@ -33,8 +33,12 @@ test('authenticated video save, replacement, failure and removal preserve projec
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body),
   });
   assert.equal((await post('/api/portfolio/save', {})).status, 401);
+  assert.equal((await post('/api/admin/project-video/authorize', {})).status, 401);
+  assert.equal((await post('/api/admin/project-video/finalize', {})).status, 401);
   const { token } = await (await post('/api/admin/login', { email: 'editor@example.invalid', password: 'disposable-password' })).json();
   assert.ok(token);
+  assert.equal((await post('/api/admin/project-video/authorize', { mime: 'video/mp4', size: 999999999 }, token)).status, 400);
+  assert.equal((await post('/api/admin/project-video/finalize', { key: '../demo.mp4', size: 32 }, token)).status, 400);
   const snapshot = async () => (await fetch(origin + '/api/admin/portfolio', { headers: { Authorization: `Bearer ${token}` } })).json();
   const original = await snapshot();
   for (const extension of ['webm', 'mp4']) {

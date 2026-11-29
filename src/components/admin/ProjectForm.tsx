@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
 import { getProjectVideo, projectVideoError } from '../../content/projectVideo';
 import { ProjectPreview } from './ProjectPreview';
+import { ProjectVideoUpload } from './ProjectVideoUpload';
 import { ProjectConfirmation } from './ProjectConfirmation';
 import { Eye, Plus, Save, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -10,6 +11,7 @@ interface ProjectFormProps {
   mode: 'add' | 'edit';
   onSave: (project: ProjectItem) => Promise<boolean>;
   onCancel: () => void;
+  authFetch: (url: string, options?: RequestInit) => Promise<Response>;
 }
 
 export const ProjectForm: React.FC<ProjectFormProps> = ({
@@ -17,6 +19,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   mode,
   onSave,
   onCancel,
+  authFetch,
 }) => {
   const [draft, setDraft] = useState<Partial<ProjectItem>>(() => {
     if (initialProject) {
@@ -54,6 +57,8 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const [saving, setSaving] = useState(false);
   const hasVideo = Boolean(getProjectVideo(draft));
   const [videoAvailable, setVideoAvailable] = useState<boolean>(hasVideo);
+  const [videoSource, setVideoSource] = useState<'upload' | 'url'>(initialProject?.videoUrl ? 'url' : 'upload');
+  const [uploading, setUploading] = useState(false);
 
   const handleTechChange = (val: string) => {
     setTechInput(val);
@@ -76,6 +81,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
 
   const handleOpenConfirmation = (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading || saving) return;
     setValidationError('');
 
     if (!draft.name?.trim()) {
@@ -155,6 +161,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
         <button
           type="button"
           onClick={onCancel}
+          disabled={uploading || saving}
           className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--text-primary)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -335,7 +342,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             03 / Project Demonstration Video
           </h4>
 
-          <fieldset>
+          <fieldset disabled={uploading || saving}>
             <legend className="block text-xs font-mono text-[var(--text-secondary)] mb-2 uppercase font-medium">
               Is a project demonstration video available?
             </legend>
@@ -374,6 +381,15 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
 
           {videoAvailable && (
             <div className="space-y-4 pl-2 border-l-2 border-[var(--accent-primary)]/30">
+              <fieldset disabled={uploading || saving} className="flex flex-wrap gap-4 text-xs">
+                <legend className="mb-2">Video source</legend>
+                <label><input type="radio" name="videoSource" checked={videoSource === 'upload'} onChange={() => setVideoSource('upload')} /> Upload video</label>
+                <label><input type="radio" name="videoSource" checked={videoSource === 'url'} onChange={() => setVideoSource('url')} /> External URL</label>
+              </fieldset>
+              {videoSource === 'upload' ? (
+                <ProjectVideoUpload authFetch={authFetch} onBusy={setUploading} currentUrl={draft.videoUrl}
+                  onUploaded={(url, mime) => setDraft(prev => ({ ...prev, videoUrl: url, videoMimeType: mime, videoPoster: undefined, videoCaptions: undefined }))} />
+              ) : (
               <div>
                 <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
                   Video URL (Direct HTTPS media link) *
@@ -388,6 +404,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
                 />
               </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -396,6 +413,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   </label>
                   <select
                     aria-label="Video Format"
+                    disabled={uploading || videoSource === 'upload'}
                     value={draft.videoMimeType || ''}
                     onChange={(e) =>
                       setDraft({
@@ -431,7 +449,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   onChange={e => setDraft({ ...draft, videoCaptions: e.target.value })}
                   className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)]" />
               </label>
-              <p className="text-xs text-[var(--text-secondary)]">Use a public HTTPS MP4 or WebM file. If its URL has no .mp4 or .webm extension, select the format explicitly. Caption files need CORS enabled on the media host. Selecting No removes the association only after confirming and saving.</p>
+              <p className="text-xs text-[var(--text-secondary)]">Upload a video or use a public HTTPS MP4 or WebM link. For external URLs without an extension, select the format explicitly. Caption files need CORS enabled on the media host. Selecting No removes the association only after confirming and saving.</p>
               {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}
 
             </div>
@@ -500,13 +518,14 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
           <button
             type="button"
             onClick={onCancel}
+          disabled={uploading || saving}
             className="px-4 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--text-primary)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer uppercase tracking-wider"
           >
             CANCEL
           </button>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploading}
             className="px-5 py-2.5 rounded-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/90 text-white font-mono text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-2"
           >
             {mode === 'add' ? (
