@@ -18,8 +18,9 @@ export function projectVideoError(project: VideoFields): string | undefined {
   }
   if (!isMediaUrl(project.videoUrl)) return 'Use a direct HTTPS video URL without credentials or spaces.';
   const extension = new URL(project.videoUrl).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
-  if (!extension) return 'The video URL must end in .mp4 or .webm (query parameters are supported).';
-  if (!empty(project.videoMimeType) && project.videoMimeType !== `video/${extension}`) return 'The video format must match its file extension.';
+  if (!empty(project.videoMimeType) && !['video/mp4', 'video/webm'].includes(project.videoMimeType!)) return 'Video format must be MP4 or WebM.';
+  if (!extension && empty(project.videoMimeType)) return 'Select MP4 or WebM when the video URL has no file extension.';
+  if (extension && !empty(project.videoMimeType) && project.videoMimeType !== `video/${extension}`) return 'The video format must match its file extension.';
   for (const [label, value] of [['Poster', project.videoPoster], ['Captions', project.videoCaptions]]) {
     if (!empty(value) && !isMediaUrl(value)) return `${label} must use an HTTPS URL without credentials or spaces.`;
   }
@@ -31,7 +32,7 @@ export function getProjectVideo(project: VideoFields) {
   const url = project.videoUrl!;
   return {
     url,
-    mime: new URL(url).pathname.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4',
+    mime: project.videoMimeType || (new URL(url).pathname.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4'),
     poster: project.videoPoster?.trim() || undefined,
     captions: project.videoCaptions?.trim() || undefined,
   };

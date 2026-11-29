@@ -25,7 +25,7 @@ test('authenticated video save, replacement, failure and removal preserve projec
       child.kill('SIGTERM');
       await exited;
     }
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   });
   const [{ port }] = await once(child, 'message');
   const origin = `http://127.0.0.1:${port}`;
@@ -44,6 +44,11 @@ test('authenticated video save, replacement, failure and removal preserve projec
     assert.equal((await post('/api/portfolio/save', state, token)).status, 200);
     assert.equal((await snapshot()).content.projects[0].videoUrl, state.content.projects[0].videoUrl);
   }
+  const extensionless = await snapshot();
+  extensionless.content.projects[0].videoUrl = 'https://media.example.invalid/download?id=demo';
+  extensionless.content.projects[0].videoMimeType = 'video/mp4';
+  assert.equal((await post('/api/portfolio/save', extensionless, token)).status, 200);
+  assert.equal((await snapshot()).content.projects[0].videoUrl, extensionless.content.projects[0].videoUrl);
   const saved = await snapshot();
   const invalid = structuredClone(saved);
   invalid.content.projects[0].videoUrl = 'javascript:alert(1)';
