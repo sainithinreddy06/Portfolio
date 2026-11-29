@@ -28,6 +28,21 @@ export function getDrivePreviewUrl(value: unknown): string | undefined {
   return preview.href;
 }
 
+// Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged
+// so existing projects automatically benefit and admins can edit the original link.
+export function getPosterImageUrl(value: unknown): string | undefined {
+  if (!isMediaUrl(value)) return undefined;
+  const preview = getDrivePreviewUrl(value);
+  if (!preview) return value;
+  const file = new URL(preview);
+  const thumbnail = new URL('https://drive.google.com/thumbnail');
+  thumbnail.searchParams.set('id', file.pathname.split('/')[3]);
+  thumbnail.searchParams.set('sz', 'w1280');
+  const resourceKey = file.searchParams.get('resourcekey');
+  if (resourceKey) thumbnail.searchParams.set('resourcekey', resourceKey);
+  return thumbnail.href;
+}
+
 export function projectVideoError(project: VideoFields): string | undefined {
   if (empty(project.videoUrl)) {
     return [project.videoMimeType, project.videoPoster, project.videoCaptions].every(empty)
@@ -56,7 +71,7 @@ export function getProjectVideo(project: VideoFields) {
     url,
     drivePreview,
     mime: drivePreview ? undefined : ( project.videoMimeType || (new URL(url).pathname.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4')),
-    poster: project.videoPoster?.trim() || undefined,
+    poster: getPosterImageUrl(project.videoPoster?.trim()),
     captions: project.videoCaptions?.trim() || undefined,
   };
 }

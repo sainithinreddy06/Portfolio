@@ -37,3 +37,10 @@ test('admin preview reports custom poster loading without showing diagnostics pu
     assert.doesNotMatch(renderToStaticMarkup(createElement(ProjectVideo, props)), /Checking custom poster image/);
   }
 });
+
+test('existing saved Drive poster links render a thumbnail rather than the sharing page', () => {
+  const videoPoster = 'https://drive.google.com/file/d/abcDEF0123_-example/view?usp=sharing';
+  const html = renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl: drive, videoPoster } }));
+  assert.match(html, /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w1280"/);
+  assert.doesNotMatch(html, /src="https:\/\/drive\.google\.com\/file\/d\//);
+});

@@ -92,14 +92,16 @@ import {
   rollbackResumeVersion,
   deleteResumeVersion,
   getActiveResumeFile,
-  saveUploadedPhoto,
+  saveUploadedPhoto, validateImageSignature,
   rollbackPhotoVersion,
   deletePhotoVersion,
   resetPhotoToPlaceholder,
   getActivePhotoFile,
 
 } from './server/assetManager';
-import { getStorageProviderStatus } from './server/cloudStorage';
+import { getStorageProviderStatus, uploadAssetToStorage } from './server/cloudStorage';
+import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from './src/content/posterUpload';
+import { isMediaUrl } from './src/content/projectVideo';
 import { authorizeVideoUpload, finalizeVideoUpload } from './server/projectVideoStorage';
 
 let storeInitialized = false;
@@ -169,6 +171,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // Authenticate before allocating large JSON buffers. Keep exact bytes only for the signed webhook.
 app.post(['/api/portfolio/photo', '/api/portfolio/resume', '/api/resume/parse'],
   requireAdminAuth, express.json({ limit: '21mb' }));
+app.post('/api/admin/project-poster', requireAdminAuth,
+  express.raw({ type: [...POSTER_MIME_TYPES], limit: POSTER_UPLOAD_LIMIT, inflate: false }));
 app.post('/api/github/webhook', express.json({
   limit: '1mb', verify: (req, _res, bytes) => { Object.assign(req, { rawBody: bytes }); },
 }));
@@ -422,6 +426,20 @@ app.get('/api/github/status', requireAdminAuth, (_req: Request, res: Response) =
 /**
  * POST /api/portfolio/save
  */
+app.post('/api/admin/project-poster', requireAdminAuth, async (req, res) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || req.body.length > POSTER_UPLOAD_LIMIT ||
+        !POSTER_MIME_TYPES.some(mime => req.is(mime))) {
+      throw new StoreError(400, 'Upload a JPG, PNG or WebP image up to 5 MiB.');
+    }
+    const { ext, mime } = validateImageSignature(req.body);
+    if (!req.is(mime)) throw new StoreError(400, 'Image content does not match its media type.');
+    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, 'poster', mime);
+    if (!isMediaUrl(url)) throw new StoreError(503, 'Public poster storage is not configured.');
+    res.json({ url });
+  } catch (error) { sendFailure(res, error); }
+});
+
 app.post('/api/admin/project-video/authorize', requireAdminAuth, async (req, res) => {
   try { res.json(await authorizeVideoUpload(req.body?.mime, req.body?.size)); }
   catch (error) { sendFailure(res, error); }

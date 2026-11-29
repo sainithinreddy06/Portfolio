@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
-import { getDrivePreviewUrl, getProjectVideo, projectVideoError } from '../../content/projectVideo';
+import { getDrivePreviewUrl, getProjectVideo, projectVideoError, isMediaUrl } from '../../content/projectVideo';
+import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from '../../content/posterUpload';
 import { ProjectPreview } from './ProjectPreview';
 import { ProjectVideoUpload } from './ProjectVideoUpload';
 import { ProjectConfirmation } from './ProjectConfirmation';
@@ -59,7 +60,31 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const [videoAvailable, setVideoAvailable] = useState<boolean>(hasVideo);
   const [videoSource, setVideoSource] = useState<'upload' | 'url'>(initialProject?.videoUrl ? 'url' : 'upload');
   const [uploading, setUploading] = useState(false);
+  const [posterUploading, setPosterUploading] = useState(false);
+  const [posterUploadError, setPosterUploadError] = useState('');
   const driveLink = Boolean(getDrivePreviewUrl(draft.videoUrl));
+
+  const uploadPoster = async (file?: File) => {
+    if (!file || posterUploading || uploading || saving) return;
+    setPosterUploadError('');
+    if (!POSTER_MIME_TYPES.some(mime => mime === file.type) || file.size > POSTER_UPLOAD_LIMIT || file.size === 0) {
+      setPosterUploadError('Choose a JPG, PNG or WebP image up to 5 MiB.');
+      return;
+    }
+    setPosterUploading(true);
+    try {
+      const response = await authFetch('/api/admin/project-poster', {
+        method: 'POST', headers: { 'Content-Type': file.type }, body: file,
+      });
+      const { url } = await response.json();
+      if (!isMediaUrl(url)) throw new Error('Invalid poster upload response.');
+      setDraft(prev => ({ ...prev, videoPoster: url }));
+    } catch (error) {
+      setPosterUploadError(error instanceof Error ? error.message : 'Poster upload failed.');
+    } finally {
+      setPosterUploading(false);
+    }
+  };
 
   const handleTechChange = (val: string) => {
     setTechInput(val);
@@ -82,7 +107,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
 
   const handleOpenConfirmation = (e: React.FormEvent) => {
     e.preventDefault();
-    if (uploading || saving) return;
+    if (uploading || posterUploading || saving) return;
     setValidationError('');
 
     if (!draft.name?.trim()) {
@@ -162,7 +187,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          disabled={uploading || saving}
+          disabled={uploading || posterUploading || saving}
           className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--text-primary)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -343,7 +368,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             03 / Project Demonstration Video
           </h4>
 
-          <fieldset disabled={uploading || saving}>
+          <fieldset disabled={uploading || posterUploading || saving}>
             <legend className="block text-xs font-mono text-[var(--text-secondary)] mb-2 uppercase font-medium">
               Is a project demonstration video available?
             </legend>
@@ -382,7 +407,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
 
           {videoAvailable && (
             <div className="space-y-4 pl-2 border-l-2 border-[var(--accent-primary)]/30">
-              <fieldset disabled={uploading || saving} className="flex flex-wrap gap-4 text-xs">
+              <fieldset disabled={uploading || posterUploading || saving} className="flex flex-wrap gap-4 text-xs">
                 <legend className="mb-2">Video source</legend>
                 <label><input type="radio" name="videoSource" checked={videoSource === 'upload'} onChange={() => setVideoSource('upload')} /> Upload video</label>
                 <label><input type="radio" name="videoSource" checked={videoSource === 'url'} onChange={() => setVideoSource('url')} /> External URL</label>
@@ -450,15 +475,21 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   </label>
                   <input
                     aria-label="Poster Image URL"
+                    disabled={posterUploading || saving}
                     type="url"
                     value={(draft.videoPoster as string) || ''}
                     onChange={(e) => setDraft({ ...draft, videoPoster: e.target.value })}
-                    placeholder="https://storage.example.com/poster.jpg"
+                    placeholder="Public Google Drive link or direct HTTPS image URL"
                     aria-describedby="project-poster-help"
                     className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
                   />
                 </div>
-              <p id="project-poster-help" className="text-xs text-[var(--text-secondary)]">Use a publicly accessible direct HTTPS image URL, not a Google Drive file sharing page or a website page. Leave the poster URL empty to automatically display a cover using the project name, category and tagline. A custom HTTPS image overrides it for every video source. The built-in cover also appears if the custom image fails to load.</p>
+              <label className="block text-xs text-[var(--text-secondary)]">Or upload a JPG, PNG or WebP poster (max 5 MiB)
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || posterUploading || saving} className="block mt-2 w-full" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void uploadPoster(file); }} />
+              </label>
+              {posterUploading && <p role="status" className="text-xs">Uploading poster…</p>}
+              {posterUploadError && <p role="alert" className="text-xs text-[var(--color-danger)]">{posterUploadError}</p>}
+              <p id="project-poster-help" className="text-xs text-[var(--text-secondary)]">Paste a public Google Drive image sharing link or a direct HTTPS image URL, or upload an image. Leave the poster URL empty to automatically display a cover using the project name, category and tagline. A custom HTTPS image overrides it for every video source. The built-in cover also appears if the custom image fails to load.</p>
               <p className="text-xs text-[var(--text-secondary)]">Upload an MP4 or WebM, paste a direct HTTPS media URL, or paste a Google Drive sharing link. For non-Drive media URLs without an extension, select the format explicitly. Caption files need CORS enabled. Selecting No removes the association only after confirming and saving.</p>
               {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}
 
@@ -528,14 +559,14 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
           <button
             type="button"
             onClick={onCancel}
-          disabled={uploading || saving}
+          disabled={uploading || posterUploading || saving}
             className="px-4 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--text-primary)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer uppercase tracking-wider"
           >
             CANCEL
           </button>
           <button
             type="submit"
-            disabled={saving || uploading}
+            disabled={saving || uploading || posterUploading}
             className="px-5 py-2.5 rounded-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/90 text-white font-mono text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-2"
           >
             {mode === 'add' ? (
