@@ -37,6 +37,21 @@ test('authenticated video save, replacement, failure and removal preserve projec
   assert.equal((await post('/api/admin/project-video/finalize', {})).status, 401);
   const { token } = await (await post('/api/admin/login', { email: 'editor@example.invalid', password: 'disposable-password' })).json();
   assert.ok(token);
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6360000000020001e221bc330000000049454e44ae426082', 'hex');
+  const poster = (body: Buffer, mime: string, auth = token) => fetch(origin + '/api/admin/project-poster', {
+    method: 'POST', headers: { 'Content-Type': mime, Authorization: `Bearer ${auth}` }, body: new Uint8Array(body),
+  });
+  assert.equal((await poster(png, 'image/png', '')).status, 401);
+  assert.equal((await poster(Buffer.alloc(32), 'image/png')).status, 400);
+  assert.equal((await poster(png, 'image/jpeg')).status, 400);
+  assert.equal((await poster(png, 'image/svg+xml')).status, 400);
+  assert.equal((await poster(Buffer.alloc(5 * 1024 * 1024 + 1), 'image/png')).status, 413);
+  const uploadedPoster = await poster(png, 'image/png');
+  assert.equal(uploadedPoster.status, 200);
+  assert.match((await uploadedPoster.json()).url, /^https:\/\/storage\.invalid\/storage\/v1\/object\/public\/project-posters\/poster-[0-9a-f-]+\.png$/);
+  await writeFile(path.join(dir, 'asset-fail'), '');
+  assert.equal((await poster(png, 'image/png')).status, 503);
+  await rm(path.join(dir, 'asset-fail'));
   assert.equal((await post('/api/admin/project-video/authorize', { mime: 'video/mp4', size: 999999999 }, token)).status, 400);
   assert.equal((await post('/api/admin/project-video/finalize', { key: '../demo.mp4', size: 32 }, token)).status, 400);
   const snapshot = async () => (await fetch(origin + '/api/admin/portfolio', { headers: { Authorization: `Bearer ${token}` } })).json();

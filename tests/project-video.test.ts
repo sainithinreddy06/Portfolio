@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getDrivePreviewUrl, getProjectVideo, projectVideoError } from '../src/content/projectVideo.ts';
+import { getDrivePreviewUrl, getPosterImageUrl, getProjectVideo, projectVideoError } from '../src/content/projectVideo.ts';
 import { isPortfolioContent } from '../server/portfolioValidation.ts';
 
 test('missing videos have no player configuration', () => {
@@ -95,4 +95,21 @@ test('Drive accepts a custom HTTPS poster but rejects unsafe posters and custom 
     assert.ok(projectVideoError({ videoUrl, videoPoster: bad }));
   }
   assert.ok(projectVideoError({ videoUrl, videoCaptions: 'https://example.invalid/en.vtt' }));
+});
+
+test('public Drive poster sharing links become thumbnail URLs without modifying stored settings', () => {
+  const id = 'abcDEF0123_-example';
+  const base = 'https://drive.google.com/file/d/' + id;
+  const target = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1280';
+  for (const value of [base + '/view?usp=sharing', base + '/preview', 'https://drive.google.com/open?id=' + id]) {
+    assert.equal(getPosterImageUrl(value), target);
+    const project = { videoUrl: 'https://example.invalid/demo.mp4', videoPoster: value };
+    assert.equal(getProjectVideo(project)?.poster, target);
+    assert.equal(project.videoPoster, value);
+  }
+  assert.equal(getPosterImageUrl(base + '/view?resourcekey=0-test_key'), target + '&resourcekey=0-test_key');
+  assert.equal(getPosterImageUrl(target), target);
+  assert.equal(getPosterImageUrl('https://example.invalid/image.png'), 'https://example.invalid/image.png');
+  assert.equal(getPosterImageUrl('javascript:alert(1)'), undefined);
+  assert.equal(getPosterImageUrl('https://drive.google.com.evil.invalid/file/d/' + id + '/view'), 'https://drive.google.com.evil.invalid/file/d/' + id + '/view');
 });
