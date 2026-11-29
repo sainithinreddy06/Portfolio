@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
+import { getProjectVideo, projectVideoError } from '../../content/projectVideo';
 import { ProjectPreview } from './ProjectPreview';
 import { ProjectConfirmation } from './ProjectConfirmation';
 import { Eye, Plus, Save, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
@@ -7,7 +8,7 @@ import { Eye, Plus, Save, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react
 interface ProjectFormProps {
   initialProject?: ProjectItem;
   mode: 'add' | 'edit';
-  onSave: (project: ProjectItem) => void;
+  onSave: (project: ProjectItem) => Promise<boolean>;
   onCancel: () => void;
 }
 
@@ -50,6 +51,10 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string>('');
 
+  const [saving, setSaving] = useState(false);
+  const hasVideo = Boolean(getProjectVideo(draft));
+  const [videoAvailable, setVideoAvailable] = useState<boolean>(hasVideo);
+
   const handleTechChange = (val: string) => {
     setTechInput(val);
     const parsed = val
@@ -82,6 +87,11 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       return;
     }
 
+    if (videoAvailable && !getProjectVideo(draft)) {
+      setValidationError(projectVideoError(draft) || 'Provide a valid video URL or select No.');
+      return;
+    }
+
     const finalId =
       draft.id ||
       draft.name
@@ -91,6 +101,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
         .replace(/^-|-$/g, '');
 
     const finalProject: ProjectItem = {
+      ...draft,
       id: finalId,
       name: draft.name.trim(),
       tagline: draft.tagline?.trim() || `${draft.name.trim()} System Architecture`,
@@ -98,7 +109,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       status: draft.status || 'Prototype',
       description: draft.description.trim(),
       summary: draft.summary?.trim() || draft.description.trim().slice(0, 180),
-      stack: draft.stack && draft.stack.length > 0 ? draft.stack : ['Python', 'React'],
+      stack: draft.stack || [],
       features: draft.features || [],
       githubUrl: draft.githubUrl?.trim() || undefined,
       liveUrl: draft.liveUrl?.trim() || undefined,
@@ -106,15 +117,26 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       achievementBadge: draft.achievementBadge?.trim() || undefined,
       hasArchitecture: Boolean(draft.hasArchitecture),
       source: 'manual',
+      // Video fields — only include when video is available and valid
+      videoUrl: videoAvailable && draft.videoUrl?.trim() ? draft.videoUrl.trim() : undefined,
+      videoMimeType: videoAvailable && draft.videoUrl?.trim() ? (getProjectVideo(draft)?.mime as ProjectItem['videoMimeType']) : undefined,
+      videoPoster: videoAvailable && draft.videoPoster?.trim() ? draft.videoPoster.trim() : undefined,
+      videoCaptions: videoAvailable && draft.videoCaptions?.trim() ? draft.videoCaptions.trim() : undefined,
     };
 
     setDraft(finalProject);
     setIsConfirmModalOpen(true);
   };
 
-  const handleConfirmSave = () => {
+  const handleConfirmSave = async () => {
+    if (saving) return;
     setIsConfirmModalOpen(false);
-    onSave(draft as ProjectItem);
+    setSaving(true);
+    try {
+      if (!await onSave(draft as ProjectItem)) setValidationError('Save could not be confirmed. Your draft is retained; reload the saved state before retrying.');
+    } catch {
+      setValidationError('Save failed. Your draft is retained. Try again.');
+    } finally { setSaving(false); }
   };
 
   return (
@@ -141,7 +163,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       </div>
 
       {validationError && (
-        <div className="p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/30 text-xs text-[var(--color-danger)] font-mono">
+        <div role="alert" className="p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/30 text-xs text-[var(--color-danger)] font-mono">
           {validationError}
         </div>
       )}
@@ -308,6 +330,114 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
           </div>
         </div>
 
+        <div className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
+          <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
+            03 / Project Demonstration Video
+          </h4>
+
+          <fieldset>
+            <legend className="block text-xs font-mono text-[var(--text-secondary)] mb-2 uppercase font-medium">
+              Is a project demonstration video available?
+            </legend>
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-mono text-[var(--text-primary)]">
+                <input
+                  type="radio"
+                  name="videoAvailable"
+                  checked={!videoAvailable}
+                  onChange={() => {
+                    setVideoAvailable(false);
+                    setDraft((prev) => ({
+                      ...prev,
+                      videoUrl: undefined,
+                      videoMimeType: undefined,
+                      videoPoster: undefined,
+                      videoCaptions: undefined,
+                    }));
+                  }}
+                  className="accent-[var(--accent-primary)]"
+                />
+                <span>No</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-mono text-[var(--text-primary)]">
+                <input
+                  type="radio"
+                  name="videoAvailable"
+                  checked={videoAvailable}
+                  onChange={() => setVideoAvailable(true)}
+                  className="accent-[var(--accent-primary)]"
+                />
+                <span>Yes</span>
+              </label>
+            </div>
+          </fieldset>
+
+          {videoAvailable && (
+            <div className="space-y-4 pl-2 border-l-2 border-[var(--accent-primary)]/30">
+              <div>
+                <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
+                  Video URL (Direct .webm or .mp4 link) *
+                </label>
+                <input
+                  aria-label="Video URL"
+                  required
+                  type="url"
+                  value={(draft.videoUrl as string) || ''}
+                  onChange={(e) => setDraft({ ...draft, videoUrl: e.target.value })}
+                  placeholder="https://storage.example.com/demo.webm"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
+                    Video Format
+                  </label>
+                  <select
+                    aria-label="Video Format"
+                    value={draft.videoMimeType || ''}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        videoMimeType: (e.target.value || undefined) as ProjectItem['videoMimeType'],
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)] cursor-pointer"
+                  >
+                    <option value="">Detect from URL</option>
+                    <option value="video/mp4">MP4</option>
+                    <option value="video/webm">WebM</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
+                    Poster Image URL (Optional)
+                  </label>
+                  <input
+                    aria-label="Poster Image URL"
+                    type="url"
+                    value={(draft.videoPoster as string) || ''}
+                    onChange={(e) => setDraft({ ...draft, videoPoster: e.target.value })}
+                    placeholder="https://storage.example.com/poster.jpg"
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
+                  />
+                </div>
+              </div>
+
+              <label className="block text-xs text-[var(--text-secondary)]">
+                English captions URL (optional .vtt)
+                <input type="url" value={draft.videoCaptions || ''}
+                  onChange={e => setDraft({ ...draft, videoCaptions: e.target.value })}
+                  className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)]" />
+              </label>
+              <p className="text-xs text-[var(--text-secondary)]">Use a public HTTPS MP4 or WebM file. Caption files need CORS enabled on the media host. Selecting No removes the association only after confirming and saving.</p>
+              {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}
+
+            </div>
+          )}
+        </div>
+
         <div className="pt-4 border-t border-[var(--border-subtle)]">
           <button
             type="button"
@@ -357,11 +487,11 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--accent-primary)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-            <span>{showPreview ? 'HIDE ROW PREVIEW' : 'SHOW LIVE ROW PREVIEW'}</span>
+            <span>{showPreview ? 'HIDE SHOWCASE PREVIEW' : 'SHOW SHOWCASE PREVIEW'}</span>
           </button>
           {showPreview && (
             <div className="mt-4">
-              <ProjectPreview project={draft as ProjectItem} number="01" />
+              <ProjectPreview project={{ ...draft, videoUrl: videoAvailable ? draft.videoUrl : undefined, videoMimeType: videoAvailable ? draft.videoMimeType : undefined, videoPoster: videoAvailable ? draft.videoPoster : undefined, videoCaptions: videoAvailable ? draft.videoCaptions : undefined } as ProjectItem} number="01" />
             </div>
           )}
         </div>
@@ -376,6 +506,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
           </button>
           <button
             type="submit"
+            disabled={saving}
             className="px-5 py-2.5 rounded-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/90 text-white font-mono text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-2"
           >
             {mode === 'add' ? (

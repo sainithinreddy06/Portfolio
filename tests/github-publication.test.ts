@@ -16,7 +16,6 @@ function repository(id: number, name: string, visibility?: string) {
 
 test('public HTTP reads, admin sync, and visibility changes share one publication policy', { timeout: 30000 }, async t => {
   const dir = await mkdtemp(path.join(tmpdir(), 'portfolio-publication-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
   await mkdir(path.join(dir, 'data'));
   const content = structuredClone(initialPortfolioContent);
   content.projects[0].repositoryId = 202;
@@ -54,9 +53,11 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
   t.after(async () => {
     if (child.exitCode === null && child.signalCode === null) {
       const exit = once(child, 'exit');
-      child.kill('SIGKILL');
+      child.kill('SIGTERM');
       await exit;
     }
+    // Windows cannot remove the fixture directory while the server still uses it.
+    await rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   });
   const [{ port }] = await once(child, 'message');
   const get = (url: string, headers?: Record<string, string>) => fetch(`http://127.0.0.1:${port}${url}`, { headers });
