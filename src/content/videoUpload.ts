@@ -1,4 +1,4 @@
-export const VIDEO_UPLOAD_LIMIT = 25 * 1024 * 1024;
+export const VIDEO_UPLOAD_LIMIT = 50 * 1024 * 1024;
 export type UploadVideoMime = 'video/mp4' | 'video/webm';
 
 export function uploadVideoMime(name: string): UploadVideoMime | undefined {

@@ -2,7 +2,7 @@
 
 Create two distinct Supabase Storage buckets before enabling uploads:
 
-- `project-video-staging`: private, maximum file size 25 MiB (26214400 bytes), allowed MIME types video/mp4 and video/webm only.
+- `project-video-staging`: private, maximum file size 50 MiB (52428800 bytes), allowed MIME types video/mp4 and video/webm only.
 - `project-videos`: public read, same MIME and file size restrictions. No anonymous insert/update/delete policies.
 - Neither bucket should allow ordinary authenticated users to write or overwrite objects. The existing server service role issues object-scoped signed upload URLs, then copies verified media.
 - Optionally override names using SUPABASE_VIDEO_STAGING_BUCKET and SUPABASE_VIDEO_BUCKET. Existing photo/resume buckets are unchanged.
