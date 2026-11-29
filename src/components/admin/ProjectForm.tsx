@@ -388,8 +388,8 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                 <label><input type="radio" name="videoSource" checked={videoSource === 'url'} onChange={() => setVideoSource('url')} /> External URL</label>
               </fieldset>
               {videoSource === 'upload' ? (
-                <ProjectVideoUpload authFetch={authFetch} onBusy={setUploading} currentUrl={draft.videoUrl}
-                  onUploaded={(url, mime) => setDraft(prev => ({ ...prev, videoUrl: url, videoMimeType: mime, videoPoster: undefined, videoCaptions: undefined }))} />
+                <ProjectVideoUpload authFetch={authFetch} onBusy={setUploading} currentUrl={draft.videoUrl ?? undefined}
+                  onUploaded={(url, mime) => setDraft(prev => ({ ...prev, videoUrl: url, videoMimeType: mime, videoCaptions: undefined }))} />
               ) : (
               <div>
                 <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
@@ -454,10 +454,11 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                     value={(draft.videoPoster as string) || ''}
                     onChange={(e) => setDraft({ ...draft, videoPoster: e.target.value })}
                     placeholder="https://storage.example.com/poster.jpg"
+                    aria-describedby="project-poster-help"
                     className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
                   />
                 </div>
-              <p className="text-xs text-[var(--text-secondary)]">Leave the poster URL empty to automatically display a cover using the project name, category and tagline. A custom HTTPS image overrides it for every video source. The built-in cover also appears if the custom image fails to load.</p>
+              <p id="project-poster-help" className="text-xs text-[var(--text-secondary)]">Use a publicly accessible direct HTTPS image URL, not a Google Drive file sharing page or a website page. Leave the poster URL empty to automatically display a cover using the project name, category and tagline. A custom HTTPS image overrides it for every video source. The built-in cover also appears if the custom image fails to load.</p>
               <p className="text-xs text-[var(--text-secondary)]">Upload an MP4 or WebM, paste a direct HTTPS media URL, or paste a Google Drive sharing link. For non-Drive media URLs without an extension, select the format explicitly. Caption files need CORS enabled. Selecting No removes the association only after confirming and saving.</p>
               {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}
 
