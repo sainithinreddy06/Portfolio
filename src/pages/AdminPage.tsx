@@ -803,8 +803,10 @@ export const AdminPage: React.FC = () => {
       await refreshServerPortfolio();
       setSuccessMessage(message);
       setTimeout(() => setSuccessMessage(''), 4000);
+      return true;
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to persist changes.');
+      return false;
     }
   };
 
@@ -812,11 +814,12 @@ export const AdminPage: React.FC = () => {
   const handleSaveNewProject = async (newProject: ProjectItem) => {
     const updatedProjects = [...draft.projects, newProject];
     const updatedContent = { ...draft, projects: updatedProjects };
-    await persistPortfolioChanges(
+    const saved = await persistPortfolioChanges(
       updatedContent,
       `Project "${newProject.name}" added to portfolio.`
     );
-    setIsAddingProject(false);
+    if (saved) setIsAddingProject(false);
+    return saved;
   };
 
   const handleUpdateProject = async (updatedProject: ProjectItem) => {
@@ -824,11 +827,12 @@ export const AdminPage: React.FC = () => {
       p.id === updatedProject.id ? updatedProject : p
     );
     const updatedContent = { ...draft, projects: updatedProjects };
-    await persistPortfolioChanges(
+    const saved = await persistPortfolioChanges(
       updatedContent,
       `Project "${updatedProject.name}" updated successfully.`
     );
-    setEditingProject(null);
+    if (saved) setEditingProject(null);
+    return saved;
   };
 
   const handleDeleteProject = async (project: ProjectItem) => {
