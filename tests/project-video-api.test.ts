@@ -53,6 +53,11 @@ test('authenticated video save, replacement, failure and removal preserve projec
   extensionless.content.projects[0].videoMimeType = 'video/mp4';
   assert.equal((await post('/api/portfolio/save', extensionless, token)).status, 200);
   assert.equal((await snapshot()).content.projects[0].videoUrl, extensionless.content.projects[0].videoUrl);
+  const drive = await snapshot();
+  drive.content.projects[0].videoUrl = 'https://drive.google.com/file/d/abcDEF0123_-example/view?usp=sharing';
+  delete drive.content.projects[0].videoMimeType;
+  assert.equal((await post('/api/portfolio/save', drive, token)).status, 200);
+  assert.equal((await snapshot()).content.projects[0].videoUrl, drive.content.projects[0].videoUrl);
   const saved = await snapshot();
   const invalid = structuredClone(saved);
   invalid.content.projects[0].videoUrl = 'javascript:alert(1)';

@@ -62,7 +62,7 @@ export function validVideoPrefix(bytes: Buffer, mime: UploadVideoMime) {
 
 export async function authorizeVideoUpload(mime: unknown, size: unknown) {
   if ((mime !== 'video/mp4' && mime !== 'video/webm') || !validUploadSize(size)) {
-    throw new StoreError(400, 'Choose an MP4 or WebM video no larger than 25 MiB.');
+    throw new StoreError(400, 'Choose an MP4 or WebM video no larger than 50 MiB.');
   }
   const config = configuration();
   const [staging, published] = await Promise.all(

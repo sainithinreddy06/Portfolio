@@ -6,6 +6,7 @@ import { VIDEO_UPLOAD_LIMIT, uploadVideoMime } from '../src/content/videoUpload'
 test('upload formats, sizes and basic container signatures', () => {
   assert.equal(uploadVideoMime('DEMO.MP4'), 'video/mp4');
   assert.equal(uploadVideoMime('demo.webm.exe'), undefined);
+  assert.equal(VIDEO_UPLOAD_LIMIT, 52_428_800);
   assert.equal(validUploadSize(VIDEO_UPLOAD_LIMIT), true);
   assert.equal(validUploadSize(VIDEO_UPLOAD_LIMIT + 1), false);
   assert.equal(validUploadSize('32'), false);

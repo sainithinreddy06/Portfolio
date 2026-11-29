@@ -22,7 +22,7 @@ export function ProjectVideoUpload({ authFetch, onUploaded, onBusy, currentUrl }
     setStatus('');
     const mime = uploadVideoMime(file.name);
     if (!mime || (file.type && file.type !== mime) || file.size < 16 || file.size > VIDEO_UPLOAD_LIMIT) {
-      setError('Choose an MP4 or WebM video no larger than 25 MiB.');
+      setError('Choose an MP4 or WebM video no larger than 50 MiB.');
       return;
     }
     const controller = new AbortController();
@@ -82,7 +82,7 @@ export function ProjectVideoUpload({ authFetch, onUploaded, onBusy, currentUrl }
     <div className="space-y-2">
       <label onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (!busy) void upload(event.dataTransfer.files[0]); }}
         className="block border border-dashed border-[var(--border-subtle)] rounded-lg p-4 text-xs text-[var(--text-primary)]">
-        Choose or drop an MP4 or WebM video (max 25 MiB)
+        Choose or drop an MP4 or WebM video (max 50 MiB)
         <input type="file" accept=".mp4,.webm,video/mp4,video/webm" disabled={busy}
           className="block mt-3 w-full" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void upload(file); }} />
       </label>

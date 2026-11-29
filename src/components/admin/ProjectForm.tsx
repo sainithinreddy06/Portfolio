@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
-import { getProjectVideo, projectVideoError } from '../../content/projectVideo';
+import { getDrivePreviewUrl, getProjectVideo, projectVideoError } from '../../content/projectVideo';
 import { ProjectPreview } from './ProjectPreview';
 import { ProjectVideoUpload } from './ProjectVideoUpload';
 import { ProjectConfirmation } from './ProjectConfirmation';
@@ -59,6 +59,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const [videoAvailable, setVideoAvailable] = useState<boolean>(hasVideo);
   const [videoSource, setVideoSource] = useState<'upload' | 'url'>(initialProject?.videoUrl ? 'url' : 'upload');
   const [uploading, setUploading] = useState(false);
+  const driveLink = Boolean(getDrivePreviewUrl(draft.videoUrl));
 
   const handleTechChange = (val: string) => {
     setTechInput(val);
@@ -392,20 +393,25 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
               ) : (
               <div>
                 <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
-                  Video URL (Direct HTTPS media link) *
+                  Video URL (MP4, WebM or Google Drive sharing link) *
                 </label>
                 <input
                   aria-label="Video URL"
                   required
                   type="url"
                   value={(draft.videoUrl as string) || ''}
-                  onChange={(e) => setDraft({ ...draft, videoUrl: e.target.value })}
-                  placeholder="https://storage.example.com/demo.webm"
+                  onChange={(e) => {
+                    const videoUrl = e.target.value;
+                    setDraft(prev => ({ ...prev, videoUrl, videoMimeType: undefined,
+                      ...(getDrivePreviewUrl(videoUrl) ? { videoPoster: undefined, videoCaptions: undefined } : {}) }));
+                  }}
+                  placeholder="https://drive.google.com/file/d/.../view"
                   className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
                 />
               </div>
               )}
 
+              {driveLink ? <p role="status" className="text-xs text-[var(--text-secondary)]">Google Drive detected. Set sharing to Anyone with the link (Viewer), then test playback in the showcase preview. Drive manages video format, thumbnails and captions.</p> : <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
@@ -449,7 +455,8 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   onChange={e => setDraft({ ...draft, videoCaptions: e.target.value })}
                   className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)]" />
               </label>
-              <p className="text-xs text-[var(--text-secondary)]">Upload a video or use a public HTTPS MP4 or WebM link. For external URLs without an extension, select the format explicitly. Caption files need CORS enabled on the media host. Selecting No removes the association only after confirming and saving.</p>
+              </>}
+              <p className="text-xs text-[var(--text-secondary)]">Upload an MP4 or WebM, paste a direct HTTPS media URL, or paste a Google Drive sharing link. For non-Drive media URLs without an extension, select the format explicitly. Caption files need CORS enabled. Selecting No removes the association only after confirming and saving.</p>
               {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}
 
             </div>

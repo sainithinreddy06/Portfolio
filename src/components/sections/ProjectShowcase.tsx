@@ -6,6 +6,32 @@ import { Github } from '../common/SocialIcons';
 import { ExternalLink, Award } from 'lucide-react';
 
 let currentlyPlaying: HTMLVideoElement | null = null;
+let closeActiveDrive: (() => void) | undefined;
+
+function DriveProjectVideo({ url, name }: { url: string; name: string }) {
+  const [opened, setOpened] = useState(false);
+  const close = useRef(() => setOpened(false));
+  useEffect(() => () => { if (closeActiveDrive === close.current) closeActiveDrive = undefined; }, []);
+  return (
+    <div className="w-full max-w-[480px] mx-auto space-y-2">
+      {opened ? <>
+        <iframe src={url} title={`Demonstration of ${name} (Google Drive)`}
+          loading="lazy" allowFullScreen allow="fullscreen; autoplay; encrypted-media"
+          sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="no-referrer"
+          className="w-full aspect-video rounded-lg bg-black border-0" />
+        <button type="button" className="text-xs underline" onClick={() => { close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
+        <p className="text-xs text-[var(--text-secondary)]">If playback is unavailable, the file may be private or still processing in Google Drive.</p>
+      </> : <button type="button" onClick={() => {
+        currentlyPlaying?.pause();
+        if (closeActiveDrive !== close.current) closeActiveDrive?.();
+        closeActiveDrive = close.current;
+        setOpened(true);
+      }} className="w-full aspect-video rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] flex flex-col items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]" aria-label={`Load demonstration of ${name} from Google Drive`}>
+        <span aria-hidden="true" className="text-3xl">▶</span><span className="text-sm font-medium">Play demonstration</span><span className="text-xs text-[var(--text-secondary)]">Hosted on Google Drive</span>
+      </button>}
+    </div>
+  );
+}
 
 export const ProjectVideo: React.FC<{ project: ProjectItem }> = ({ project }) => {
   const media = getProjectVideo(project);
@@ -20,6 +46,7 @@ export const ProjectVideo: React.FC<{ project: ProjectItem }> = ({ project }) =>
     };
   }, []);
   if (!media) return null;
+  if (media.drivePreview) return <DriveProjectVideo url={media.drivePreview} name={project.name} />;
   return (
     <div className="w-full max-w-[480px] mx-auto">
       <video ref={ref} controls playsInline preload="none"
@@ -27,6 +54,8 @@ export const ProjectVideo: React.FC<{ project: ProjectItem }> = ({ project }) =>
         poster={media.poster} crossOrigin={media.captions ? 'anonymous' : undefined}
         className="w-full aspect-video object-contain rounded-lg bg-black focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]"
         onPlay={() => {
+          closeActiveDrive?.();
+          closeActiveDrive = undefined;
           if (currentlyPlaying && currentlyPlaying !== ref.current) currentlyPlaying.pause();
           currentlyPlaying = ref.current;
         }}
