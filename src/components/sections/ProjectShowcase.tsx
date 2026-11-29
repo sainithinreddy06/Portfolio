@@ -8,14 +8,15 @@ import { ExternalLink, Award, Play } from 'lucide-react';
 let currentlyPlaying: HTMLVideoElement | null = null;
 let closeActiveDrive: (() => void) | undefined;
 
-function ProjectVideoPoster({ project, poster, onPlay }: { project: ProjectItem; poster?: string; onPlay: () => void }) {
-  const [failed, setFailed] = useState(false);
-  const custom = Boolean(poster && !failed);
+function ProjectVideoPoster({ project, poster, onPlay, showPosterStatus }: { project: ProjectItem; poster?: string; onPlay: () => void; showPosterStatus?: boolean }) {
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
+  const custom = Boolean(poster && status !== 'failed');
   return (
+    <>
     <button type="button" onClick={onPlay} aria-label={`Play demonstration of ${project.name}`}
       className="relative w-full aspect-video overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] text-left focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]">
       {custom ? <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
-        onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" /> :
+        onLoad={() => setStatus('loaded')} onError={() => setStatus('failed')} className="absolute inset-0 h-full w-full object-cover" /> :
         <span className="absolute inset-0 flex flex-col justify-center gap-1 px-4 sm:px-6 pb-10 overflow-hidden">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)] line-clamp-1">{project.category || 'Project demonstration'}</span>
           <span className="text-base sm:text-2xl font-bold leading-tight break-words line-clamp-2">{project.name || 'Untitled project'}</span>
@@ -25,10 +26,14 @@ function ProjectVideoPoster({ project, poster, onPlay }: { project: ProjectItem;
         <Play aria-hidden="true" className="w-4 h-4 shrink-0" /> Watch demo
       </span>
     </button>
+    {showPosterStatus && poster && <p role="status" className={`mt-2 text-xs ${status === 'failed' ? 'text-[var(--color-danger)]' : 'text-[var(--text-secondary)]'}`}>
+      {status === 'failed' ? 'Custom poster could not load. Use a public direct image URL; the built-in cover is shown instead.' : status === 'loaded' ? 'Custom poster loaded successfully.' : 'Checking custom poster image…'}
+    </p>}
+    </>
   );
 }
 
-function DriveProjectVideo({ url, project, poster }: { url: string; project: ProjectItem; poster?: string }) {
+function DriveProjectVideo({ url, project, poster, showPosterStatus }: { url: string; project: ProjectItem; poster?: string; showPosterStatus?: boolean }) {
   const [opened, setOpened] = useState(false);
   const close = useRef(() => setOpened(false));
   useEffect(() => () => { if (closeActiveDrive === close.current) closeActiveDrive = undefined; }, []);
@@ -41,7 +46,7 @@ function DriveProjectVideo({ url, project, poster }: { url: string; project: Pro
           className="w-full aspect-video rounded-lg bg-black border-0" />
         <button type="button" className="text-xs underline" onClick={() => { close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
         <p className="text-xs text-[var(--text-secondary)]">If playback is unavailable, the file may be private or still processing in Google Drive.</p>
-      </> : <ProjectVideoPoster key={poster || ''} project={project} poster={poster} onPlay={() => {
+      </> : <ProjectVideoPoster key={poster || ''} project={project} poster={poster} showPosterStatus={showPosterStatus} onPlay={() => {
         currentlyPlaying?.pause();
         if (closeActiveDrive !== close.current) closeActiveDrive?.();
         closeActiveDrive = close.current;
@@ -51,7 +56,7 @@ function DriveProjectVideo({ url, project, poster }: { url: string; project: Pro
   );
 }
 
-export const ProjectVideo: React.FC<{ project: ProjectItem }> = ({ project }) => {
+export const ProjectVideo: React.FC<{ project: ProjectItem; showPosterStatus?: boolean }> = ({ project, showPosterStatus }) => {
   const media = getProjectVideo(project);
   const ref = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState(false);
@@ -66,10 +71,10 @@ export const ProjectVideo: React.FC<{ project: ProjectItem }> = ({ project }) =>
   }, []);
   useEffect(() => { if (opened) ref.current?.focus(); }, [opened]);
   if (!media) return null;
-  if (media.drivePreview) return <DriveProjectVideo url={media.drivePreview} project={project} poster={media.poster} />;
+  if (media.drivePreview) return <DriveProjectVideo url={media.drivePreview} project={project} poster={media.poster} showPosterStatus={showPosterStatus} />;
   return (
     <div className="w-full max-w-[480px] mx-auto">
-      {!opened && <ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} onPlay={() => {
+      {!opened && <ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
         closeActiveDrive?.();
         closeActiveDrive = undefined;
         if (currentlyPlaying && currentlyPlaying !== ref.current) currentlyPlaying.pause();
@@ -107,6 +112,7 @@ export interface ProjectShowcaseProps {
   projectNumber: string;
   isLearningExperiment?: boolean;
   liveDemoUrl?: string;
+  showPosterStatus?: boolean;
 }
 
 export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
@@ -114,6 +120,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
   projectNumber,
   isLearningExperiment = false,
   liveDemoUrl,
+  showPosterStatus = false,
 }) => {
   const categoryLabel = project.category
     ? project.category.toUpperCase()
@@ -171,7 +178,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
         {/* ---- Optional Video ---- */}
         {showVideo && (
           <div className="pt-4 sm:pt-4">
-            <ProjectVideo key={[project.videoUrl, project.videoMimeType, project.videoPoster, project.videoCaptions].join()} project={project} />
+            <ProjectVideo key={[project.videoUrl, project.videoMimeType, project.videoPoster, project.videoCaptions].join()} project={project} showPosterStatus={showPosterStatus} />
           </div>
         )}
 

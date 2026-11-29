@@ -29,3 +29,11 @@ test('all supported video sources use a project-specific cover or custom image',
   }
   assert.equal(renderToStaticMarkup(createElement(ProjectVideo, { project })), '');
 });
+
+test('admin preview reports custom poster loading without showing diagnostics publicly', () => {
+  for (const videoUrl of [drive, 'https://example.invalid/demo.mp4']) {
+    const props = { project: { ...project, videoUrl, videoPoster: 'https://example.invalid/cover.webp' } };
+    assert.match(renderToStaticMarkup(createElement(ProjectVideo, { ...props, showPosterStatus: true })), /Checking custom poster image/);
+    assert.doesNotMatch(renderToStaticMarkup(createElement(ProjectVideo, props)), /Checking custom poster image/);
+  }
+});
