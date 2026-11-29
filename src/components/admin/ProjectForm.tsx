@@ -376,7 +376,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             <div className="space-y-4 pl-2 border-l-2 border-[var(--accent-primary)]/30">
               <div>
                 <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
-                  Video URL (Direct .webm or .mp4 link) *
+                  Video URL (Direct HTTPS media link) *
                 </label>
                 <input
                   aria-label="Video URL"
@@ -431,7 +431,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   onChange={e => setDraft({ ...draft, videoCaptions: e.target.value })}
                   className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)]" />
               </label>
-              <p className="text-xs text-[var(--text-secondary)]">Use a public HTTPS MP4 or WebM file. Caption files need CORS enabled on the media host. Selecting No removes the association only after confirming and saving.</p>
+              <p className="text-xs text-[var(--text-secondary)]">Use a public HTTPS MP4 or WebM file. If its URL has no .mp4 or .webm extension, select the format explicitly. Caption files need CORS enabled on the media host. Selecting No removes the association only after confirming and saving.</p>
               {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}
 
             </div>

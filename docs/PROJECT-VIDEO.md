@@ -49,8 +49,8 @@ the older schema ignores them. Back up the snapshot before any rollback; do not 
 ## Administrator workflow
 
 1. Sign in to the existing admin dashboard and add or edit a project.
-2. Select Yes for demonstration video availability and enter a public HTTPS `.mp4` or `.webm` URL.
-3. Leave format detection selected or select the matching format. Query parameters are supported.
+2. Select Yes for demonstration video availability and enter a direct public HTTPS MP4 or WebM URL.
+3. Leave format detection selected for URLs ending in `.mp4` or `.webm`; otherwise select MP4 or WebM explicitly. Query parameters are supported.
 4. Optionally add a poster URL and an English `.vtt` caption URL. Check the showcase preview.
 5. Confirm and save. To replace a video, change the URL and update or reset its format.
 6. To remove a video association, select No, confirm, and save. This does not delete the hosted media file.
@@ -76,16 +76,16 @@ The browser contacts the selected host for posters and playback, which may expos
 |---|---|
 | `npm run typecheck` | Passed |
 | `npm run lint` | Passed with zero warnings |
-| `npm test` | Passed: 18 tests, 0 failed |
+| `npm test` | Passed: 19 tests, 0 failed |
 | `npm run build` | Passed |
-| Video unit and API integration coverage | Passed: absent media, MP4/WebM and signed URLs, unsafe/mismatched inputs, captions/posters, authenticated replacement/removal, invalid save rejection, and failed-write preservation |
+| Video unit and API integration coverage | Passed: absent media, MP4/WebM, signed and extensionless explicit-format URLs, unsafe/mismatched inputs, captions/posters, authenticated replacement/removal, invalid save rejection, and failed-write preservation |
 | Existing stored snapshot accepted by updated server validator | Passed within the focused tests |
-| Production build sizes | Main entry 304.74 kB (91.88 kB gzip); showcase chunk 12.55 kB (4.49 kB gzip) |
+| Production build sizes | Main entry 304.74 kB (91.87 kB gzip); showcase chunk 12.70 kB (4.53 kB gzip) |
 | `scripts/check-browser.mjs` | Blocked: Chrome is installed, but the required isolated `puppeteer-core`, `lighthouse`, and `axe-core` packages are not installed and `BROWSER_TOOLS` is not configured |
 | Real hosted video playback | Not exercised because no production MP4/WebM asset was supplied |
 
 The full test suite initially required permission for its disposable loopback servers. With loopback
-enabled it passed all 18 tests. A Windows-safe publication-fixture cleanup closes the child server
+enabled it passed all 19 tests. A Windows-safe publication-fixture cleanup closes the child server
 before removing its temporary directory; this changes test cleanup only, not application behavior.
 
 The API test exercises the real production routes with disposable credentials and mocked upstream services:
