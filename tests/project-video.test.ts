@@ -84,3 +84,15 @@ test('Google Drive sharing URLs are converted to safe inline preview URLs', () =
   }
   assert.ok(projectVideoError({ videoUrl: base + '/view', videoMimeType: 'video/mp4' }));
 });
+
+test('Drive accepts a custom HTTPS poster but rejects unsafe posters and custom captions', () => {
+  const videoUrl = 'https://drive.google.com/file/d/abcDEF0123_-example/view';
+  const videoPoster = 'https://example.invalid/poster.webp';
+  assert.equal(getProjectVideo({ videoUrl, videoPoster })?.poster, videoPoster);
+  assert.equal(projectVideoError({ videoUrl, videoPoster }), undefined);
+  assert.equal(getProjectVideo({ videoUrl })?.poster, undefined);
+  for (const bad of ['javascript:alert(1)', 'http://example.invalid/poster.jpg', 'https://user:password@example.invalid/poster.jpg']) {
+    assert.ok(projectVideoError({ videoUrl, videoPoster: bad }));
+  }
+  assert.ok(projectVideoError({ videoUrl, videoCaptions: 'https://example.invalid/en.vtt' }));
+});

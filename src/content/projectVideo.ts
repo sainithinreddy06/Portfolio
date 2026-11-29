@@ -34,18 +34,17 @@ export function projectVideoError(project: VideoFields): string | undefined {
       ? undefined : 'Provide a video URL or remove its media settings.';
   }
   if (!isMediaUrl(project.videoUrl)) return 'Use a direct HTTPS video URL without credentials or spaces.';
+  if (!empty(project.videoPoster) && !isMediaUrl(project.videoPoster)) return 'Poster must use an HTTPS URL without credentials or spaces.';
   if (new URL(project.videoUrl).hostname === 'drive.google.com') {
     if (!getDrivePreviewUrl(project.videoUrl)) return 'Use a Google Drive file sharing link, not a folder or other Drive page.';
-    if (![project.videoMimeType, project.videoPoster, project.videoCaptions].every(empty)) return 'Google Drive manages its own video format, thumbnail and captions. Remove custom media settings.';
+    if (![project.videoMimeType, project.videoCaptions].every(empty)) return 'Google Drive manages its own video format and captions. Remove custom format and captions.';
     return undefined;
   }
   const extension = new URL(project.videoUrl).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
   if (!empty(project.videoMimeType) && !['video/mp4', 'video/webm'].includes(project.videoMimeType!)) return 'Video format must be MP4 or WebM.';
   if (!extension && empty(project.videoMimeType)) return 'Select MP4 or WebM when the video URL has no file extension.';
   if (extension && !empty(project.videoMimeType) && project.videoMimeType !== `video/${extension}`) return 'The video format must match its file extension.';
-  for (const [label, value] of [['Poster', project.videoPoster], ['Captions', project.videoCaptions]]) {
-    if (!empty(value) && !isMediaUrl(value)) return `${label} must use an HTTPS URL without credentials or spaces.`;
-  }
+  if (!empty(project.videoCaptions) && !isMediaUrl(project.videoCaptions)) return 'Captions must use an HTTPS URL without credentials or spaces.';
   if (!empty(project.videoCaptions) && !new URL(project.videoCaptions!).pathname.toLowerCase().endsWith('.vtt')) return 'Captions must link to a WebVTT (.vtt) file.';
 }
 
