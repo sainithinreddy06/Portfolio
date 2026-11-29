@@ -2,7 +2,7 @@
 
 Create two distinct Supabase Storage buckets before enabling uploads:
 
-- `project-video-staging`: private, maximum file size 25 MiB (26214400 bytes), allowed MIME types video/mp4 and video/webm only.
+- `project-video-staging`: private, maximum file size 50 MiB (52428800 bytes), allowed MIME types video/mp4 and video/webm only.
 - `project-videos`: public read, same MIME and file size restrictions. No anonymous insert/update/delete policies.
 - Neither bucket should allow ordinary authenticated users to write or overwrite objects. The existing server service role issues object-scoped signed upload URLs, then copies verified media.
 - Optionally override names using SUPABASE_VIDEO_STAGING_BUCKET and SUPABASE_VIDEO_BUCKET. Existing photo/resume buckets are unchanged.
@@ -13,3 +13,7 @@ Uploads bypass Render's large request buffers. Only upload authorization and ver
 Files are never overwritten or deleted on replacement/removal or failed project save. This deliberately preserves existing references and prevents destructive rollback. Cancelled, failed and abandoned uploads can leave staging or unassociated public files. Periodically review storage usage, removing only files confirmed unreferenced across current and retained portfolio snapshots, after signed URLs have expired. No automated destructive cleanup is included. Poster and caption URLs remain optional; automatic thumbnail creation is deferred.
 
 Run typecheck, lint, tests and production build, then verify both MP4/WebM with real configured buckets, actual CORS, upload cancellation, playback/seek, and a failed save. Do not deploy or change live bucket policies without owner approval.
+
+## Google Drive sharing links
+
+The External URL field also accepts public Google Drive file sharing links (file/d/ID/view, file/d/ID/preview, open?id=ID, uc?id=ID). A strict origin and file ID parser constructs a Drive preview URL; no arbitrary iframe URL or backend download is used. The inline 16:9 frame loads only on explicit visitor interaction. Drive controls format, thumbnail and captions. The 50 MiB upload limit applies only to direct uploads, not external files. Make the video accessible to anyone with the link as a viewer, check that Drive has finished processing it, and verify playback in the admin preview and a signed-out browser. A custom CSP must permit https://drive.google.com in frame-src. Drive's permissions, third-party browser restrictions, service quotas and player behavior are outside the portfolio's control; a valid URL does not guarantee playback. The frame is sandboxed without popup or top-navigation permission. Actual Drive playback must be checked before merge.

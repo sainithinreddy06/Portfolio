@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getProjectVideo, projectVideoError } from '../src/content/projectVideo.ts';
+import { getDrivePreviewUrl, getProjectVideo, projectVideoError } from '../src/content/projectVideo.ts';
 import { isPortfolioContent } from '../server/portfolioValidation.ts';
 
 test('missing videos have no player configuration', () => {
@@ -66,4 +66,21 @@ test('server validates media without breaking existing persisted projects', () =
     assert.equal(isPortfolioContent(content), false);
   }
   assert.deepEqual(original.projects[0].videoUrl, undefined);
+});
+
+test('Google Drive sharing URLs are converted to safe inline preview URLs', () => {
+  const id = 'abcDEF0123_-example';
+  const base = 'https://drive.google.com/file/d/' + id;
+  for (const videoUrl of [base + '/view?usp=sharing', base + '/preview', base, 'https://drive.google.com/open?id=' + id, 'https://drive.google.com/uc?id=' + id]) {
+    const media = getProjectVideo({ videoUrl });
+    assert.equal(media?.drivePreview, base + '/preview');
+    assert.equal(media?.mime, undefined);
+    assert.equal(projectVideoError({ videoUrl }), undefined);
+  }
+  assert.equal(getDrivePreviewUrl(base + '/view?resourcekey=0-test_key&usp=sharing'), base + '/preview?resourcekey=0-test_key');
+  for (const videoUrl of ['http://drive.google.com/file/d/' + id + '/view', 'https://drive.google.com.evil.invalid/file/d/' + id + '/view', 'https://drive.google.com:444/file/d/' + id + '/view', 'https://drive.google.com/drive/folders/' + id, base + '/edit', base + '/view?resourcekey=%2Fbad', 'https://drive.google.com/file/d/short/view']) {
+    assert.equal(getDrivePreviewUrl(videoUrl), undefined);
+    assert.ok(projectVideoError({ videoUrl }));
+  }
+  assert.ok(projectVideoError({ videoUrl: base + '/view', videoMimeType: 'video/mp4' }));
 });
