@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ProjectVideo } from '../src/components/sections/ProjectShowcase';
+import type { ProjectItem } from '../src/content/types';
+
+const project: ProjectItem = {
+  id: 'example', name: 'Example project', tagline: 'A real project tagline',
+  category: 'Full stack', stack: [], description: 'Example', summary: 'Example',
+  status: 'Prototype', features: [], hasArchitecture: false,
+};
+const drive = 'https://drive.google.com/file/d/abcDEF0123_-example/view';
+
+test('all supported video sources use a project-specific cover or custom image', () => {
+  for (const videoUrl of [drive, 'https://example.invalid/demo.mp4', 'https://example.invalid/demo.webm']) {
+    const render = (videoPoster?: string) => renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl, videoPoster } }));
+    const automatic = render();
+    assert.match(automatic, /Example project/);
+    assert.match(automatic, /A real project tagline/);
+    assert.match(automatic, /Full stack/);
+    assert.match(automatic, /Watch demo/);
+    assert.doesNotMatch(automatic, /<iframe/);
+    const custom = render('https://example.invalid/cover.webp');
+    assert.match(custom, /<img[^>]*src="https:\/\/example\.invalid\/cover\.webp"/);
+    assert.doesNotMatch(custom, /A real project tagline/);
+    if (videoUrl === drive) assert.doesNotMatch(custom, /<video/);
+    else assert.match(custom, /<video[^>]*hidden/);
+  }
+  assert.equal(renderToStaticMarkup(createElement(ProjectVideo, { project })), '');
+});

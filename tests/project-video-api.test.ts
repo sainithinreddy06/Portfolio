@@ -56,8 +56,10 @@ test('authenticated video save, replacement, failure and removal preserve projec
   const drive = await snapshot();
   drive.content.projects[0].videoUrl = 'https://drive.google.com/file/d/abcDEF0123_-example/view?usp=sharing';
   delete drive.content.projects[0].videoMimeType;
+  drive.content.projects[0].videoPoster = 'https://media.example.invalid/project-cover.webp';
   assert.equal((await post('/api/portfolio/save', drive, token)).status, 200);
   assert.equal((await snapshot()).content.projects[0].videoUrl, drive.content.projects[0].videoUrl);
+  assert.equal((await snapshot()).content.projects[0].videoPoster, drive.content.projects[0].videoPoster);
   const saved = await snapshot();
   const invalid = structuredClone(saved);
   invalid.content.projects[0].videoUrl = 'javascript:alert(1)';
@@ -66,6 +68,7 @@ test('authenticated video save, replacement, failure and removal preserve projec
   const removed = structuredClone(saved);
   delete removed.content.projects[0].videoUrl;
   delete removed.content.projects[0].videoMimeType;
+  delete removed.content.projects[0].videoPoster;
   await writeFile(path.join(dir, 'save-fail'), '');
   assert.equal((await post('/api/portfolio/save', removed, token)).status, 503);
   assert.deepEqual((await snapshot()).content, saved.content);
