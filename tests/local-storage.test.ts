@@ -33,6 +33,6 @@ test('local uploads switch on commit, survive rollback and keep the active versi
     process.chdir(cwd);
     if (url !== undefined) process.env.SUPABASE_URL = url;
     if (role !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = role;
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
