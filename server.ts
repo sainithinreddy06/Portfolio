@@ -92,14 +92,17 @@ import {
   rollbackResumeVersion,
   deleteResumeVersion,
   getActiveResumeFile,
-  saveUploadedPhoto,
+  saveUploadedPhoto, validateImageSignature,
   rollbackPhotoVersion,
   deletePhotoVersion,
   resetPhotoToPlaceholder,
   getActivePhotoFile,
 
 } from './server/assetManager';
-import { getStorageProviderStatus } from './server/cloudStorage';
+import { getStorageProviderStatus, uploadAssetToStorage } from './server/cloudStorage';
+import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from './src/content/posterUpload';
+import { isMediaUrl } from './src/content/projectVideo';
+import { authorizeVideoUpload, finalizeVideoUpload } from './server/projectVideoStorage';
 
 let storeInitialized = false;
 const storeStart = performance.now();
@@ -168,6 +171,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // Authenticate before allocating large JSON buffers. Keep exact bytes only for the signed webhook.
 app.post(['/api/portfolio/photo', '/api/portfolio/resume', '/api/resume/parse'],
   requireAdminAuth, express.json({ limit: '21mb' }));
+app.post('/api/admin/project-poster', requireAdminAuth,
+  express.raw({ type: [...POSTER_MIME_TYPES], limit: POSTER_UPLOAD_LIMIT, inflate: false }));
 app.post('/api/github/webhook', express.json({
   limit: '1mb', verify: (req, _res, bytes) => { Object.assign(req, { rawBody: bytes }); },
 }));
@@ -199,6 +204,103 @@ app.get('/api/ready', (_req, res) => {
   res.status(storeInitialized ? 200 : 503).json({
     readyForReads: storeInitialized, storage: storeInitialized ? storageStatus() : 'starting',
   });
+});
+
+/**
+ * GET /api/admin/verify
+ * Validates the currently active admin session token
+ */
+app.get('/api/admin/verify', (req: Request, res: Response) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader?.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : (req.headers['x-admin-token'] as string);
+
+  const result = verifyAdminToken(token);
+  if (result.valid) {
+    return res.json({
+      success: true,
+      user: result.user,
+      message: 'Admin session is active and valid.',
+    });
+  }
+
+  return res.status(401).json({
+    success: false,
+    error: result.error || 'Invalid or expired admin session token.',
+    requiresLogin: true,
+  });
+});
+
+/**
+ * POST /api/admin/login
+ * Authenticates admin with persistent rate limiting, timing-safe password verification, and HMAC token generation
+ */
+app.post('/api/admin/login', (req: Request, res: Response) => {
+  try {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const rateCheck = checkLoginRateLimit(ip);
+    if (!rateCheck.allowed) {
+      return res.status(429).json({
+        success: false,
+        error: `Too many failed login attempts. Please wait ${rateCheck.waitSeconds} seconds before trying again.`,
+      });
+    }
+
+    const { email, password } = req.body;
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+      return res.status(400).json({ success: false, error: 'Email and password are required.' });
+    }
+
+    const normEmail = email.trim().toLowerCase();
+    const isUserAllowed =
+      ALLOWED_ADMIN_USERS.includes(normEmail);
+
+    if (!isUserAllowed) {
+      recordFailedLogin(ip);
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid credentials. Please enter authorized credentials.',
+      });
+    }
+
+    const passwordCheck = verifyAdminPassword(password);
+    if (!passwordCheck.valid) {
+      recordFailedLogin(ip);
+      return res.status(401).json({
+        success: false,
+        error: passwordCheck.error || 'Invalid credentials. Please enter authorized credentials.',
+      });
+    }
+
+    recordSuccessfulLogin(ip);
+    const { token, expiresAt } = createAdminSession(normEmail);
+
+    res.json({
+      success: true,
+      message: 'Authenticated successfully.',
+      token,
+      expiresAt,
+      user: normEmail,
+    });
+  } catch (err: any) {
+    sendFailure(res, err);
+  }
+});
+
+/**
+ * POST /api/admin/logout
+ */
+app.post('/api/admin/logout', (req: Request, res: Response) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader?.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : (req.headers['x-admin-token'] as string);
+
+  if (token) {
+    revokeAdminSession(token);
+  }
+  res.json({ success: true, message: 'Logged out successfully.' });
 });
 
 // HTML and immutable assets can be served while durable state is loading.
@@ -322,105 +424,32 @@ app.get('/api/github/status', requireAdminAuth, (_req: Request, res: Response) =
 });
 
 /**
- * GET /api/admin/verify
- * Validates the currently active admin session token
- */
-app.get('/api/admin/verify', (req: Request, res: Response) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader?.startsWith('Bearer ')
-    ? authHeader.slice(7).trim()
-    : (req.headers['x-admin-token'] as string);
-
-  const result = verifyAdminToken(token);
-  if (result.valid) {
-    return res.json({
-      success: true,
-      user: result.user,
-      message: 'Admin session is active and valid.',
-    });
-  }
-
-  return res.status(401).json({
-    success: false,
-    error: result.error || 'Invalid or expired admin session token.',
-    requiresLogin: true,
-  });
-});
-
-/**
- * POST /api/admin/login
- * Authenticates admin with persistent rate limiting, timing-safe password verification, and HMAC token generation
- */
-app.post('/api/admin/login', (req: Request, res: Response) => {
-  try {
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const rateCheck = checkLoginRateLimit(ip);
-    if (!rateCheck.allowed) {
-      return res.status(429).json({
-        success: false,
-        error: `Too many failed login attempts. Please wait ${rateCheck.waitSeconds} seconds before trying again.`,
-      });
-    }
-
-    const { email, password } = req.body;
-    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
-      return res.status(400).json({ success: false, error: 'Email and password are required.' });
-    }
-
-    const normEmail = email.trim().toLowerCase();
-    const isUserAllowed =
-      ALLOWED_ADMIN_USERS.includes(normEmail);
-
-    if (!isUserAllowed) {
-      recordFailedLogin(ip);
-      return res.status(401).json({
-        success: false,
-        error: 'Invalid credentials. Please enter authorized credentials.',
-      });
-    }
-
-    const passwordCheck = verifyAdminPassword(password);
-    if (!passwordCheck.valid) {
-      recordFailedLogin(ip);
-      return res.status(401).json({
-        success: false,
-        error: passwordCheck.error || 'Invalid credentials. Please enter authorized credentials.',
-      });
-    }
-
-    recordSuccessfulLogin(ip);
-    const { token, expiresAt } = createAdminSession(normEmail);
-
-    res.json({
-      success: true,
-      message: 'Authenticated successfully.',
-      token,
-      expiresAt,
-      user: normEmail,
-    });
-  } catch (err: any) {
-    sendFailure(res, err);
-  }
-});
-
-/**
- * POST /api/admin/logout
- */
-app.post('/api/admin/logout', (req: Request, res: Response) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader?.startsWith('Bearer ')
-    ? authHeader.slice(7).trim()
-    : (req.headers['x-admin-token'] as string);
-
-  if (token) {
-    revokeAdminSession(token);
-  }
-  res.json({ success: true, message: 'Logged out successfully.' });
-});
-
-/**
  * POST /api/portfolio/save
  */
+app.post('/api/admin/project-poster', requireAdminAuth, async (req, res) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || req.body.length > POSTER_UPLOAD_LIMIT ||
+        !POSTER_MIME_TYPES.some(mime => req.is(mime))) {
+      throw new StoreError(400, 'Upload a JPG, PNG or WebP image up to 5 MiB.');
+    }
+    const { ext, mime } = validateImageSignature(req.body);
+    if (!req.is(mime)) throw new StoreError(400, 'Image content does not match its media type.');
+    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, 'poster', mime);
+    if (!isMediaUrl(url)) throw new StoreError(503, 'Public poster storage is not configured.');
+    res.json({ url });
+  } catch (error) { sendFailure(res, error); }
+});
+
+app.post('/api/admin/project-video/authorize', requireAdminAuth, async (req, res) => {
+  try { res.json(await authorizeVideoUpload(req.body?.mime, req.body?.size)); }
+  catch (error) { sendFailure(res, error); }
+});
+
+app.post('/api/admin/project-video/finalize', requireAdminAuth, async (req, res) => {
+  try { res.json(await finalizeVideoUpload(req.body?.key, req.body?.size)); }
+  catch (error) { sendFailure(res, error); }
+});
+
 app.post('/api/portfolio/save', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { content } = req.body;
@@ -507,7 +536,7 @@ app.post('/api/portfolio/photo/rollback', requireAdminAuth, async (req: Request,
  * DELETE /api/portfolio/photo/version/:id
  * Removes a historical photo version
  */
-app.delete('/api/portfolio/photo/version/:id', requireAdminAuth, async (req: Request, res: Response) => {
+app.delete('/api/portfolio/photo/version/:id', requireAdminAuth, async (req: Request<{ id: string }>, res: Response) => {
   try {
     const { id } = req.params;
     const result = await deletePhotoVersion(id);
@@ -655,7 +684,7 @@ app.post('/api/portfolio/resume/rollback', requireAdminAuth, async (req: Request
  * DELETE /api/portfolio/resume/version/:id
  * Removes a historical resume version
  */
-app.delete('/api/portfolio/resume/version/:id', requireAdminAuth, async (req: Request, res: Response) => {
+app.delete('/api/portfolio/resume/version/:id', requireAdminAuth, async (req: Request<{ id: string }>, res: Response) => {
   try {
     const { id } = req.params;
     const result = await deleteResumeVersion(id);
@@ -924,7 +953,7 @@ app.post('/api/portfolio/reset', requireAdminAuth, async (_req: Request, res: Re
 // -------------------------------------------------------------
 
 // Explicit catch-all for unknown API endpoints: ensures they always return JSON 404
-app.all('/api/*', (_req: Request, res: Response) => {
+app.use('/api', (_req: Request, res: Response) => {
   res.status(404).json({ success: false, error: 'API endpoint not found' });
 });
 
@@ -958,10 +987,11 @@ async function startServer() {
     app.use(express.static(distPath, { index: false }));
 
     // SPA fallback: send compiled index.html for client-side routing
-    app.get('*', (req: Request, res: Response) => {
+    app.get(/.*/, (req: Request, res: Response) => {
       if (req.path.startsWith('/api/')) {
         return res.status(404).json({ success: false, error: 'API endpoint not found' });
       }
+      if (/^\/admin\/?$/i.test(req.path)) res.set('X-Robots-Tag', 'noindex, nofollow');
       if (path.extname(req.path) || !req.accepts('html')) return res.sendStatus(404);
       if (!['/', '/admin', '/admin/'].includes(req.path) && !/^\/work\/[^/]+\/?$/.test(req.path)) res.status(404);
       const indexPath = path.join(distPath, 'index.html');
@@ -973,14 +1003,22 @@ async function startServer() {
     });
   }
 
+  let stopping = false;
+  let pendingReconcile: Promise<unknown> | undefined;
+  const reconcile = () => {
+    if (stopping) return;
+    pendingReconcile ??= refreshPublication(GITHUB_USERNAME)
+      .catch(err => console.warn('[Portfolio Server] GitHub reconciliation deferred:', err.message))
+      .finally(() => { pendingReconcile = undefined; });
+  };
+  const storageRetry = setInterval(() => {
+    if (storeInitialized && storageStatus() === 'degraded') void initializePortfolioStore();
+  }, 60000);
+  const syncTimer = setInterval(reconcile, 30 * 60 * 1000);
   const server = httpServer.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`[Portfolio Server] Listening after ${Math.round(process.uptime() * 1000)} ms on http://0.0.0.0:${PORT} (mode: ${IS_PROD ? 'production' : 'development'})`);
 
-    const reconcile = () => refreshPublication(GITHUB_USERNAME)
-      .catch((err) => console.warn('[Portfolio Server] GitHub reconciliation deferred:', err.message));
     void initialStore.then(reconcile);
-    setInterval(reconcile, 30 * 60 * 1000);
-
   });
 
   server.on('error', (err: any) => {
@@ -993,8 +1031,14 @@ async function startServer() {
   });
 
   const shutdown = (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    clearInterval(syncTimer);
+    clearInterval(storageRetry);
+    setTimeout(() => process.exit(1), 25000).unref();
     console.log(`[Portfolio Server] Received ${signal}. Shutting down HTTP server cleanly...`);
-    server.close(() => {
+    server.close(async () => {
+      await pendingReconcile;
       console.log('[Portfolio Server] HTTP server closed.');
       process.exit(0);
     });

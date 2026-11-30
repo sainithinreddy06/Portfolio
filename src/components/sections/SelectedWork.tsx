@@ -1,9 +1,10 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
-import { ExternalLink, ArrowRight, Github, Award, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Github } from '../common/SocialIcons';
+import { ArrowRight, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ProjectShowcase } from './ProjectShowcase';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
 // SureStep is intentionally excluded until its current deployment is verified.
@@ -121,64 +122,28 @@ export const SelectedWork: React.FC = () => {
     });
   }, [featuredProjects, activeCategory]);
 
-  const renderProjectRows = (items: ProjectItem[], isLearningExperiment = false) => items.map((project, index) => {
+  const renderProjectShowcases = (items: ProjectItem[], isLearningExperiment = false) => items.map((project, index) => {
     const projectId = project.id.toLowerCase();
-    // SureStep's old TerraGuard deployment is stale and is intentionally hidden until a current URL is verified.
     const liveDemoUrl = projectId === 'surestep' ? undefined : project.liveUrl || knownLiveDemoUrls[projectId];
     const projectNumber = String(index + 1).padStart(2, '0');
-    const categoryLabel = project.category
-      ? project.category.toUpperCase()
-      : project.status === 'Research'
-      ? 'RESEARCH'
-      : project.stack.some((s) => /scikit|learn|ml|ai|yolo|pytorch|vision/i.test(s))
-      ? 'AI / ML'
-      : 'FULL STACK';
-    const displayedStatus = isLearningExperiment || projectId === 'tapas' ? 'Prototype' : project.isArchived ? 'Archived' : project.status;
+
+    // Apply override descriptions where applicable
     const displayedDescription = learningExperimentDescriptions[projectId] || (projectId === 'tapas'
       ? 'A public heat-safety frontend prototype combining place discovery, weather context, nearby map information, and sourced public-health references. Scientific risk layers and official relief inventories depend on separately configured, validated provider data.'
-      : project.description || project.summary);
+      : null);
+
+    const displayProject = displayedDescription
+      ? { ...project, description: displayedDescription }
+      : project;
 
     return (
-      <article
+      <ProjectShowcase
         key={project.id}
-        data-cursor="project"
-        className="group relative py-7 sm:py-9 transition-colors duration-200 hover:bg-[var(--surface-elevated)]/25 px-2 sm:px-4 -mx-2 sm:-mx-4 rounded-lg"
-      >
-        <div aria-hidden="true" className="absolute left-0 top-3 bottom-3 w-[2px] bg-[var(--accent-primary)] opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          <div className="lg:col-span-4 flex items-start gap-4">
-            <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors shrink-0 pt-0.5 select-none">{projectNumber}</span>
-            <div className="space-y-1 min-w-0">
-              <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight leading-snug">{project.name}</h3>
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <span className="text-[11px] font-mono tracking-wider uppercase text-[var(--text-secondary)] font-medium">{categoryLabel}</span>
-                <span className="text-[var(--text-muted)] text-[10px]" aria-hidden="true">·</span>
-                {project.achievementBadge ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-mono tracking-wider uppercase text-[var(--color-warning)] font-medium"><Award className="w-3 h-3 shrink-0" /><span>{project.achievementBadge}</span></span>
-                ) : (
-                  <span className={`text-[11px] font-mono tracking-wider uppercase ${displayedStatus === 'Archived' ? 'text-[var(--text-muted)]' : 'text-[var(--accent-secondary)]'}`}>{displayedStatus}</span>
-                )}
-              </div>
-              {isLearningExperiment && <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Exploratory prototype · not production software</p>}
-            </div>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed font-sans">{displayedDescription}</p>
-          </div>
-          <div className="lg:col-span-3 flex flex-col justify-between gap-4 lg:items-end">
-            {project.stack && project.stack.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 lg:justify-end">
-                {project.stack.map((tech) => <span key={tech} className="px-2 py-0.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[10px] font-mono tracking-wide text-[var(--text-secondary)]">{tech}</span>)}
-              </div>
-            )}
-            <div className="flex flex-wrap items-center gap-3 pt-1 lg:justify-end">
-              {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer" aria-label={`View source repository for ${project.name} on GitHub`}><Github className="w-3.5 h-3.5 shrink-0" /><span>CODE</span><span className="text-[11px] text-[var(--text-muted)]">↗</span></a>}
-              {liveDemoUrl && <a href={liveDemoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono font-medium tracking-wider text-[var(--color-success)] hover:underline transition-colors cursor-pointer" aria-label={`Open live demo for ${project.name}`}><ExternalLink className="w-3.5 h-3.5 shrink-0" /><span>LIVE DEMO</span><span className="text-[11px]">↗</span></a>}
-              <Link to={`/work/${project.caseStudySlug || project.id}`} data-cursor="case-study" className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono font-medium tracking-wider text-[var(--accent-primary)] hover:underline transition-colors ml-auto lg:ml-0 cursor-pointer" aria-label={`Detailed case study for ${project.name}`}><span>CASE STUDY</span><span className="text-[11px]">→</span></Link>
-            </div>
-          </div>
-        </div>
-      </article>
+        project={displayProject}
+        projectNumber={projectNumber}
+        isLearningExperiment={isLearningExperiment}
+        liveDemoUrl={liveDemoUrl}
+      />
     );
   });
 
@@ -319,9 +284,9 @@ export const SelectedWork: React.FC = () => {
             </button>
           </div>
         ) : (
-          /* Dynamic Editorial Engineering Project Index */
-          <div className="border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-            {renderProjectRows(filteredProjects)}
+          /* Unified Project Showcase Grid */
+          <div className="space-y-8">
+            {renderProjectShowcases(filteredProjects)}
           </div>
         )}
 
@@ -332,8 +297,8 @@ export const SelectedWork: React.FC = () => {
               <h3 id="learning-experiments-heading" className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">Learning Experiments</h3>
               <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-2xl">Smaller experiments and hackathon builds. These are presented as prototypes, not production-ready systems.</p>
             </div>
-            <div className="border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-              {renderProjectRows(learningExperiments, true)}
+            <div className="space-y-8">
+              {renderProjectShowcases(learningExperiments, true)}
             </div>
           </section>
         )}

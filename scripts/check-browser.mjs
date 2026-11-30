@@ -53,19 +53,127 @@ try {
       assert.equal(navigation.status(), route === '/missing' ? 404 : 200);
       await page.waitForSelector('main h1');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Horizontal overflow at ' + route);
+      if (route === '/admin') {
+        assert.equal(navigation.headers()['x-robots-tag'], 'noindex, nofollow');
+        assert.match(await page.title(), /Portfolio Admin/);
+      }
+      if (route === '/missing') assert.match(await page.title(), /Page Not Found/);
       await checkAccessibility(page, [theme, width, route].join(' '));
       if (route === '/') {
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#main-content');
+        await page.keyboard.press('Enter');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
         assert.ok(await page.$eval('picture img', img => img.naturalWidth && img.currentSrc.endsWith('.webp')));
         await page.keyboard.down('Control');
         await page.keyboard.press('k');
         await page.keyboard.up('Control');
         await page.waitForSelector('[aria-label="Command Palette"]');
-        await page.keyboard.press('Escape');
+        await page.focus('[aria-label="Close command palette"]');
+        await page.keyboard.press('Enter');
         await page.waitForSelector('[aria-label="Command Palette"]', { hidden: true });
+        const index = '[aria-label="Open index menu"]';
+        await page.click(index);
+        await page.waitForSelector('[aria-label="Site Index Navigation"]');
+        await page.keyboard.down('Control');
+        await page.keyboard.press('k');
+        await page.keyboard.up('Control');
+        assert.equal(await page.$$eval('[aria-modal="true"]', nodes => nodes.length), 1);
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(selector => document.activeElement.matches(selector), {}, index);
+        const email = await page.$eval('#contact a[href^="mailto:"]', link => link.getAttribute('href'));
+        assert.match(email, /^mailto:[^@\s]+@[^@\s]+$/);
       }
       console.log(theme, width, route, 'passed');
     }
   }
+  // Exercise the production cursor CSS across actual overlays and native controls.
+  await page.setViewport({ width: 1365, height: 820 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(origin + '/', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('main h1');
+  const cursorAt = selector => page.$eval(selector, element => getComputedStyle(element).cursor);
+  const finePointer = await page.evaluate(() => matchMedia('(any-pointer: fine) and (any-hover: hover)').matches);
+  if (finePointer) {
+    assert.match(await cursorAt('body'), /url\(/);
+    assert.equal(await page.$eval('html', el => el.classList.contains('has-custom-cursor')), false);
+    const index = '[aria-label="Open index menu"]';
+    await page.click(index);
+    const closeIndex = '[aria-label="Close index dialog"]';
+    await page.waitForSelector(closeIndex);
+    assert.match(await cursorAt(closeIndex), /url\(/);
+    await page.click(closeIndex);
+    await page.waitForSelector(closeIndex, { hidden: true });
+    await page.keyboard.down('Control');
+    await page.keyboard.press('k');
+    await page.keyboard.up('Control');
+    const closePalette = '[aria-label="Close command palette"]';
+    await page.waitForSelector(closePalette);
+    assert.match(await cursorAt(closePalette), /url\(/);
+    await page.click(closePalette);
+    await page.waitForSelector(closePalette, { hidden: true });
+
+    await page.evaluate(() => {
+      const fixture = document.createElement('div');
+      fixture.id = 'cursor-fixture';
+      fixture.innerHTML = '<button type="button"><span>Pointer</span></button><video controls></video><audio controls></audio><iframe title="Cursor fixture"></iframe><input type="range" class="cursor-pointer"><input type="text"><p>Selectable text</p><button disabled><span>Disabled</span></button>';
+      document.body.append(fixture);
+    });
+    for (const tag of ['video', 'audio', 'iframe', 'input[type=range]', 'input[type=text]', 'p']) {
+      assert.equal(await cursorAt('#cursor-fixture ' + tag), 'auto', tag + ' should keep a native cursor');
+    }
+    assert.match(await cursorAt('#cursor-fixture button:not(:disabled) span'), /url\(/);
+    assert.equal(await cursorAt('#cursor-fixture button:disabled span'), 'not-allowed');
+    if (await page.evaluate(() => document.fullscreenEnabled)) {
+      await page.click('#cursor-fixture button:not(:disabled)');
+      await page.evaluate(() => document.querySelector('#cursor-fixture').requestFullscreen());
+      await page.waitForFunction(() => document.fullscreenElement !== null);
+      assert.doesNotMatch(await cursorAt('#cursor-fixture button:not(:disabled)'), /url\(/);
+      await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => document.fullscreenElement === null);
+      assert.match(await cursorAt('#cursor-fixture button:not(:disabled)'), /url\(/);
+    }
+    await page.evaluate(() => document.querySelector('#cursor-fixture').remove());
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    assert.doesNotMatch(await cursorAt('body'), /url\(/);
+    assert.doesNotMatch(await cursorAt(index), /url\(/);
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    assert.match(await cursorAt('body'), /url\(/);
+    console.log('Global cursor, overlays, media fallback and reduced motion passed');
+  } else {
+    assert.doesNotMatch(await cursorAt('body'), /url\(/);
+    console.log('Native cursor fallback passed; fine-pointer checks unavailable');
+  }
+
+  const sitemap = await (await fetch(origin + '/sitemap.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+  const home = urls.find(url => url.pathname === '/');
+  assert.ok(home);
+  const studies = urls.filter(url => url.pathname.startsWith('/work/'));
+  assert.ok(studies.length);
+  for (const url of studies) {
+    const response = await page.goto(origin + url.pathname, { waitUntil: 'networkidle2' });
+    assert.equal(response.status(), 200);
+    await page.waitForFunction(() => document.title.endsWith('| Sai Nithin Reddy'));
+    assert.equal(await page.$eval('link[rel="canonical"]', el => el.href), url.href);
+    assert.equal(await page.$eval('meta[property="og:url"]', el => el.content), url.href);
+    assert.equal(await page.$$eval('main [aria-modal="true"]', nodes => nodes.length), 0);
+    await page.click('main a[href="/"]');
+    await page.waitForSelector('picture img');
+    assert.equal(await page.$eval('link[rel="canonical"]', el => el.href), home.href);
+    assert.equal(await page.$eval('meta[property="og:url"]', el => el.content), home.href);
+  }
+  assert.equal(await page.$$eval('meta[property="og:image:width"]', nodes => nodes.length), 1);
+  const preview = new URL(await page.$eval('meta[property="og:image"]', el => el.content));
+  const previewResponse = await fetch(origin + preview.pathname);
+  assert.equal(previewResponse.status, 200);
+  const png = Buffer.from(await previewResponse.arrayBuffer());
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  await page.goto(origin + '/work/constructor', { waitUntil: 'networkidle2' });
+  assert.equal(await page.$eval('main h1', el => el.textContent), 'Case Study Not Found');
+  assert.equal(await page.$eval('meta[name="robots"]', el => el.content), 'noindex');
+  console.log(studies.length, 'sitemap case studies, return navigation and social preview passed');
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   await page.goto(origin + '/admin', { waitUntil: 'networkidle2' });
   await page.type('#admin-email', 'editor@example.invalid');
@@ -79,11 +187,15 @@ try {
   assert.deepEqual(errors, []);
   const { lhr } = await lighthouse(origin, {
     port: Number(new URL(browser.wsEndpoint()).port), onlyCategories: ['performance', 'seo'],
-    blockedUrlPatterns: ['https://fonts.googleapis.com/*', 'https://fonts.gstatic.com/*'], logLevel: 'error',
+    logLevel: 'error',
   });
   assert.equal(lhr.runtimeError, undefined, lhr.runtimeError?.message);
   const audits = lhr.audits;
-  console.log('Mobile Lighthouse', Object.fromEntries(['largest-contentful-paint', 'cumulative-layout-shift', 'total-byte-weight'].map(k => [k, audits[k].numericValue])));
+  const externalTypography = audits['network-requests'].details.items.filter(item =>
+    ['Font', 'Stylesheet'].includes(item.resourceType) && new URL(item.url).origin !== origin);
+  assert.deepEqual(externalTypography.map(item => item.url), [], 'External font or stylesheet on homepage');
+  console.log('Mobile Lighthouse', Object.fromEntries(['largest-contentful-paint', 'first-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time', 'total-byte-weight'].map(k => [k, audits[k].numericValue])));
+  console.log('Homepage requests', audits['network-requests'].details.items.length);
   assert.ok(audits['total-byte-weight'].numericValue < 450000, 'Homepage transfer exceeded 450 kB');
   assert.equal(audits['document-title'].score, 1);
 } finally {

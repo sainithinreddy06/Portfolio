@@ -98,17 +98,15 @@ export const AdminPage: React.FC = () => {
 
   // Robots meta tag for admin privacy
   useEffect(() => {
-    let metaNoIndex = document.querySelector('meta[name="robots"]');
-    if (!metaNoIndex) {
-      metaNoIndex = document.createElement('meta');
-      metaNoIndex.setAttribute('name', 'robots');
-      metaNoIndex.setAttribute('content', 'noindex, nofollow');
-      document.head.appendChild(metaNoIndex);
-    } else {
-      metaNoIndex.setAttribute('content', 'noindex, nofollow');
-    }
+    const previousTitle = document.title;
+    document.title = 'Portfolio Admin | Sai Nithin Reddy';
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
     return () => {
-      metaNoIndex?.setAttribute('content', 'index, follow');
+      meta.remove();
+      document.title = previousTitle;
     };
   }, []);
 
@@ -805,8 +803,10 @@ export const AdminPage: React.FC = () => {
       await refreshServerPortfolio();
       setSuccessMessage(message);
       setTimeout(() => setSuccessMessage(''), 4000);
+      return true;
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to persist changes.');
+      return false;
     }
   };
 
@@ -814,11 +814,12 @@ export const AdminPage: React.FC = () => {
   const handleSaveNewProject = async (newProject: ProjectItem) => {
     const updatedProjects = [...draft.projects, newProject];
     const updatedContent = { ...draft, projects: updatedProjects };
-    await persistPortfolioChanges(
+    const saved = await persistPortfolioChanges(
       updatedContent,
       `Project "${newProject.name}" added to portfolio.`
     );
-    setIsAddingProject(false);
+    if (saved) setIsAddingProject(false);
+    return saved;
   };
 
   const handleUpdateProject = async (updatedProject: ProjectItem) => {
@@ -826,11 +827,12 @@ export const AdminPage: React.FC = () => {
       p.id === updatedProject.id ? updatedProject : p
     );
     const updatedContent = { ...draft, projects: updatedProjects };
-    await persistPortfolioChanges(
+    const saved = await persistPortfolioChanges(
       updatedContent,
       `Project "${updatedProject.name}" updated successfully.`
     );
-    setEditingProject(null);
+    if (saved) setEditingProject(null);
+    return saved;
   };
 
   const handleDeleteProject = async (project: ProjectItem) => {
@@ -1829,6 +1831,7 @@ export const AdminPage: React.FC = () => {
             {isAddingProject && (
               <ProjectForm
                 mode="add"
+                authFetch={authFetch}
                 onSave={handleSaveNewProject}
                 onCancel={() => setIsAddingProject(false)}
               />
@@ -1837,6 +1840,7 @@ export const AdminPage: React.FC = () => {
             {editingProject && (
               <ProjectForm
                 mode="edit"
+                authFetch={authFetch}
                 initialProject={editingProject}
                 onSave={handleUpdateProject}
                 onCancel={() => setEditingProject(null)}

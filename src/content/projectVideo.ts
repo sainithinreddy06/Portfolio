@@ -1,0 +1,78 @@
+import type { ProjectItem } from './types';
+
+type VideoFields = Pick<ProjectItem, 'videoUrl' | 'videoMimeType' | 'videoPoster' | 'videoCaptions'>;
+const empty = (value: unknown) => value == null || (typeof value === 'string' && !value.trim());
+
+export function isMediaUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || !value || value !== value.trim() || /[\s\\\u0000-\u001f]/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch { return false; }
+}
+
+// Only recognized file links on Google's exact Drive origin may become iframe URLs.
+export function getDrivePreviewUrl(value: unknown): string | undefined {
+  if (!isMediaUrl(value)) return undefined;
+  const url = new URL(value);
+  if (url.origin !== 'https://drive.google.com') return undefined;
+  const file = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/(?:view|preview))?\/?$/);
+  const id = file?.[1] || (['/open', '/uc'].includes(url.pathname) ? url.searchParams.get('id') : null);
+  if (!id || !/^[A-Za-z0-9_-]{10,200}$/.test(id)) return undefined;
+  const preview = new URL('https://drive.google.com/file/d/' + id + '/preview');
+  const resourceKey = url.searchParams.get('resourcekey');
+  if (resourceKey) {
+    if (!/^[A-Za-z0-9_-]{1,200}$/.test(resourceKey)) return undefined;
+    preview.searchParams.set('resourcekey', resourceKey);
+  }
+  return preview.href;
+}
+
+// Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged
+// so existing projects automatically benefit and admins can edit the original link.
+export function getPosterImageUrl(value: unknown): string | undefined {
+  if (!isMediaUrl(value)) return undefined;
+  const preview = getDrivePreviewUrl(value);
+  if (!preview) return value;
+  const file = new URL(preview);
+  const thumbnail = new URL('https://drive.google.com/thumbnail');
+  thumbnail.searchParams.set('id', file.pathname.split('/')[3]);
+  thumbnail.searchParams.set('sz', 'w1280');
+  const resourceKey = file.searchParams.get('resourcekey');
+  if (resourceKey) thumbnail.searchParams.set('resourcekey', resourceKey);
+  return thumbnail.href;
+}
+
+export function projectVideoError(project: VideoFields): string | undefined {
+  if (empty(project.videoUrl)) {
+    return [project.videoMimeType, project.videoPoster, project.videoCaptions].every(empty)
+      ? undefined : 'Provide a video URL or remove its media settings.';
+  }
+  if (!isMediaUrl(project.videoUrl)) return 'Use a direct HTTPS video URL without credentials or spaces.';
+  if (!empty(project.videoPoster) && !isMediaUrl(project.videoPoster)) return 'Poster must use an HTTPS URL without credentials or spaces.';
+  if (new URL(project.videoUrl).hostname === 'drive.google.com') {
+    if (!getDrivePreviewUrl(project.videoUrl)) return 'Use a Google Drive file sharing link, not a folder or other Drive page.';
+    if (![project.videoMimeType, project.videoCaptions].every(empty)) return 'Google Drive manages its own video format and captions. Remove custom format and captions.';
+    return undefined;
+  }
+  const extension = new URL(project.videoUrl).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
+  if (!empty(project.videoMimeType) && !['video/mp4', 'video/webm'].includes(project.videoMimeType!)) return 'Video format must be MP4 or WebM.';
+  if (!extension && empty(project.videoMimeType)) return 'Select MP4 or WebM when the video URL has no file extension.';
+  if (extension && !empty(project.videoMimeType) && project.videoMimeType !== `video/${extension}`) return 'The video format must match its file extension.';
+  if (!empty(project.videoCaptions) && !isMediaUrl(project.videoCaptions)) return 'Captions must use an HTTPS URL without credentials or spaces.';
+  if (!empty(project.videoCaptions) && !new URL(project.videoCaptions!).pathname.toLowerCase().endsWith('.vtt')) return 'Captions must link to a WebVTT (.vtt) file.';
+}
+
+export function getProjectVideo(project: VideoFields) {
+  if (empty(project.videoUrl) || projectVideoError(project)) return undefined;
+  const url = project.videoUrl!;
+  const drivePreview = getDrivePreviewUrl(url);
+  const extension = new URL(url).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
+  return {
+    url,
+    drivePreview,
+    mime: drivePreview ? undefined : (project.videoMimeType || (extension ? `video/${extension}` : undefined)),
+    poster: getPosterImageUrl(project.videoPoster?.trim()),
+    captions: project.videoCaptions?.trim() || undefined,
+  };
+}

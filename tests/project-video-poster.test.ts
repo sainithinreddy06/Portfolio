@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ProjectVideo } from '../src/components/sections/ProjectShowcase';
+import type { ProjectItem } from '../src/content/types';
+
+const project: ProjectItem = {
+  id: 'example', name: 'Example project', tagline: 'A real project tagline',
+  category: 'Full stack', stack: [], description: 'Example', summary: 'Example',
+  status: 'Prototype', features: [], hasArchitecture: false,
+};
+const drive = 'https://drive.google.com/file/d/abcDEF0123_-example/view';
+
+test('all supported video sources use a project-specific cover or custom image', () => {
+  for (const videoUrl of [drive, 'https://example.invalid/demo.mp4', 'https://example.invalid/demo.webm']) {
+    const render = (videoPoster?: string) => renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl, videoPoster } }));
+    const automatic = render();
+    assert.match(automatic, /Example project/);
+    assert.match(automatic, /A real project tagline/);
+    assert.match(automatic, /Full stack/);
+    assert.match(automatic, /Watch demo/);
+    assert.doesNotMatch(automatic, /<iframe/);
+    const custom = render('https://example.invalid/cover.webp');
+    assert.match(custom, /<img[^>]*src="https:\/\/example\.invalid\/cover\.webp"/);
+    assert.doesNotMatch(custom, /A real project tagline/);
+    if (videoUrl === drive) assert.doesNotMatch(custom, /<video/);
+    else {
+      assert.match(custom, /<video[^>]*preload="none"/);
+      assert.doesNotMatch(custom, /<video[^>]*hidden/);
+    }
+  }
+  assert.equal(renderToStaticMarkup(createElement(ProjectVideo, { project })), '');
+});
+
+test('admin preview reports custom poster loading without showing diagnostics publicly', () => {
+  for (const videoUrl of [drive, 'https://example.invalid/demo.mp4']) {
+    const props = { project: { ...project, videoUrl, videoPoster: 'https://example.invalid/cover.webp' } };
+    assert.match(renderToStaticMarkup(createElement(ProjectVideo, { ...props, showPosterStatus: true })), /Checking custom poster image/);
+    assert.doesNotMatch(renderToStaticMarkup(createElement(ProjectVideo, props)), /Checking custom poster image/);
+  }
+});
+
+test('existing saved Drive poster links render a thumbnail rather than the sharing page', () => {
+  const videoPoster = 'https://drive.google.com/file/d/abcDEF0123_-example/view?usp=sharing';
+  const html = renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl: drive, videoPoster } }));
+  assert.match(html, /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w1280"/);
+  assert.doesNotMatch(html, /src="https:\/\/drive\.google\.com\/file\/d\//);
+});

@@ -79,6 +79,12 @@ export interface ProjectItem {
   isArchived?: boolean;
   isUnavailable?: boolean;
   isManualOverride?: boolean;
+
+  // Optional video demo fields
+  videoUrl?: string | null;
+  videoMimeType?: 'video/webm' | 'video/mp4' | null;
+  videoPoster?: string | null;
+  videoCaptions?: string | null;
 }
 
 export interface SkillCategory {
