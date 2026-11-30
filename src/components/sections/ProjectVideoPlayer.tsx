@@ -45,6 +45,8 @@ function ProjectVideoPoster({ project, poster, onPlay, showPosterStatus }: { pro
 
 function DriveProjectVideo({ media, project, showPosterStatus }: { media: Media; project: ProjectItem; showPosterStatus?: boolean }) {
   const [opened, setOpened] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const close = useRef(() => setOpened(false));
   const shell = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(false);
@@ -55,20 +57,30 @@ function DriveProjectVideo({ media, project, showPosterStatus }: { media: Media;
       restoreFocus.current = false;
     }
   }, [opened]);
+  useEffect(() => { if (opened) closeButton.current?.focus(); }, [opened, showPreview]);
   return <div ref={shell} className="mx-auto w-full max-w-[1024px] space-y-2">
     {opened ? <>
-      <iframe src={media.drivePreview} title={`Demonstration of ${project.name} (Google Drive)`}
+      {showPreview ? <iframe src={media.drivePreview} title={`Demonstration of ${project.name} (Google Drive)`}
         allowFullScreen allow="fullscreen; autoplay; encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation"
-        referrerPolicy="no-referrer" className="block aspect-video w-full rounded-lg border-0 bg-black" />
+        referrerPolicy="no-referrer" className="block aspect-video w-full rounded-lg border-0 bg-black" /> :
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 text-left text-sm text-[var(--text-primary)]">
+          <p className="font-medium">This demonstration is hosted on Google Drive.</p>
+          <p className="mt-2 text-xs text-[var(--text-secondary)]">Drive's inline controls may not display correctly on phones. Open the original player, or try the inline preview.</p>
+          <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center rounded-md bg-[var(--text-primary)] px-3 text-xs font-medium text-[var(--bg-primary)]">Open in Google Drive</a>
+        </div>}
       <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
-        <button type="button" className="min-h-11 underline" onClick={() => { restoreFocus.current = true; close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
-        <span>Drive controls playback; you may need to press play in its preview.</span>
-        <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Open in Google Drive</a>
+        <button ref={closeButton} type="button" className="min-h-11 underline" onClick={() => { restoreFocus.current = true; close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
+        {showPreview ? <>
+          <span>Drive controls playback; you may need to press play in its preview.</span>
+          <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Open in Google Drive</a>
+        </> : <button type="button" className="min-h-11 underline" onClick={() => setShowPreview(true)}>Try inline preview</button>}
       </div>
     </> : <div className="mx-auto max-w-[480px]"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
       activeVideo?.pause();
       if (closeActiveDrive !== close.current) closeActiveDrive?.();
       closeActiveDrive = close.current;
+      // The cross-origin Drive UI cannot be repaired by portfolio CSS on touch screens.
+      setShowPreview(!window.matchMedia('(max-width: 767px), (pointer: coarse)').matches);
       setOpened(true);
     }} /></div>}
   </div>;
