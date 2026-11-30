@@ -267,6 +267,19 @@ try {
     await page.$eval('iframe[title*="Google Drive"]', frame => frame.parentElement.querySelector('button').focus());
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Play demonstration of TRAFFIQ');
+    await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
+    await page.goto(origin + '/', { waitUntil: 'networkidle2' });
+    await page.click('button[aria-label="Play demonstration of TRAFFIQ"]');
+    await page.waitForFunction(() => document.body.innerText.includes('Try inline preview'));
+    assert.equal(await page.$('iframe[title*="Google Drive"]'), null, 'Mobile must not mount Drive before explicit preview');
+    const external = await page.$eval('a', links => links.find(link => link.textContent === 'Open in Google Drive')?.href);
+    assert.equal(external, 'https://drive.google.com/file/d/abcDEF0123_-example/view');
+    await page.evaluate(() => [...document.querySelectorAll('button')].find(button => button.textContent === 'Try inline preview').click());
+    await page.waitForSelector('iframe[title*="Google Drive"]');
+    await page.$eval('iframe[title*="Google Drive"]', frame => frame.parentElement.querySelector('button').focus());
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Play demonstration of TRAFFIQ');
+    assert.equal(await page.$('iframe[title*="Google Drive"]'), null);
   }
   console.log(JSON.stringify({ mode: measureOnly ? 'measure-only' : 'verification', fixtureBytes: media.length, measurements }, null, 2));
   await page.close();

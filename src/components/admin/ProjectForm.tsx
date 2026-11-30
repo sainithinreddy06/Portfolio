@@ -436,7 +436,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
               </div>
               )}
 
-              {driveLink ? <p role="status" className="text-xs text-[var(--text-secondary)]">Google Drive detected. Set sharing to Anyone with the link (Viewer), then test playback in the showcase preview. Drive manages video format and captions.</p> : <>
+              {driveLink ? <p role="status" className="text-xs text-[var(--text-secondary)]">Google Drive detected. Its embedded controls may not work correctly on phones. For reliable inline playback, choose Upload video and select the original MP4/WebM (up to 50 MiB), or use a direct HTTPS media URL. Drive links remain supported with an external player option on mobile. Set sharing to Anyone with the link (Viewer) and test signed out.</p> : <>
               <div>
                 <div>
                   <label className="block text-xs font-mono text-[var(--text-secondary)] mb-1.5 uppercase">
