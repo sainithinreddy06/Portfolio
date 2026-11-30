@@ -94,6 +94,8 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   const wasOpened = useRef(false);
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [nativeControls, setNativeControls] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px), (pointer: coarse)').matches);
   const [loading, setLoading] = useState(false);
   const [hasFrame, setHasFrame] = useState(false);
   const [error, setError] = useState(false);
@@ -114,6 +116,13 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   const [featureError, setFeatureError] = useState('');
   const canPip = typeof document !== 'undefined' && Boolean(document.pictureInPictureEnabled);
   const canFullscreen = typeof document !== 'undefined' && (document.fullscreenEnabled || (typeof HTMLVideoElement !== 'undefined' && 'webkitEnterFullscreen' in HTMLVideoElement.prototype));
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px), (pointer: coarse)');
+    const update = () => { setNativeControls(query.matches); setSettingsOpen(false); };
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -208,7 +217,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
       event.preventDefault();
       return;
     }
-    if (!opened || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName) || target.isContentEditable || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!opened || (nativeControls && target === videoRef.current) || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName) || target.isContentEditable || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (key === ' ' || key === 'k') togglePlay();
     else if (key === 'arrowleft' || key === 'j') skip(-10);
@@ -243,18 +252,18 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   const playedPercent = duration ? currentTime / duration * 100 : 0;
   const bufferedPercent = duration ? buffered / duration * 100 : 0;
   return <div className="mx-auto w-full max-w-[1024px]">
-    <div ref={shellRef} tabIndex={opened ? 0 : -1} onKeyDown={onKeyDown} onPointerMove={() => { if (opened) reveal(); }}
-      onPointerDown={event => { if (opened && playing && (event.target === event.currentTarget || event.target === videoRef.current)) setVisible(value => !value); }}
-      className={`relative mx-auto w-full overflow-hidden rounded-lg bg-black text-white sm:aspect-video ${opened ? '' : 'max-w-[480px]'}`}>
+    <div ref={shellRef} tabIndex={opened ? 0 : -1} onKeyDown={onKeyDown} onPointerMove={() => { if (opened && !nativeControls) reveal(); }}
+      onPointerDown={event => { if (!nativeControls && opened && playing && (event.target === event.currentTarget || event.target === videoRef.current)) setVisible(value => !value); }}
+      className={`relative mx-auto w-full overflow-hidden rounded-lg bg-black text-white ${nativeControls ? '' : 'sm:aspect-video'} ${opened ? '' : 'max-w-[480px]'}`}>
       <div className="relative aspect-video w-full overflow-hidden">
-      <video ref={videoRef} playsInline preload="none" aria-label={`Demonstration of ${project.name}`}
+      <video ref={videoRef} playsInline controls={opened && nativeControls} preload="none" aria-label={`Demonstration of ${project.name}`}
         crossOrigin={media.captions ? 'anonymous' : undefined}
         className="absolute inset-0 h-full w-full object-contain"
         onLoadedMetadata={event => { const video = event.currentTarget; setDuration(Number.isFinite(video.duration) ? video.duration : 0); setResolution(video.videoHeight ? `${video.videoWidth} × ${video.videoHeight}` : ''); }}
         onDurationChange={event => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
         onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)}
         onProgress={event => { const video = event.currentTarget; if (video.buffered.length) setBuffered(video.buffered.end(video.buffered.length - 1)); }}
-        onPlay={event => { if (activeVideo && activeVideo !== event.currentTarget) activeVideo.pause(); activeVideo = event.currentTarget; setPlaying(true); }}
+        onPlay={event => { closeActiveDrive?.(); closeActiveDrive = undefined; if (activeVideo && activeVideo !== event.currentTarget) activeVideo.pause(); activeVideo = event.currentTarget; setBlocked(false); setPlaying(true); }}
         onPlaying={() => { setPlaying(true); setLoading(false); setHasFrame(true); reveal(); }}
         onPause={() => { setPlaying(false); setLoading(false); setVisible(true); }}
         onWaiting={() => setLoading(true)} onStalled={() => setLoading(true)}
@@ -269,7 +278,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
         Your browser does not support HTML5 video.
       </video>
       {!opened && <div className="absolute inset-0"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} showPosterStatus={showPosterStatus} onPlay={play} /></div>}
-      {opened && !hasFrame && !error && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+      {opened && !nativeControls && !hasFrame && !error && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--surface-elevated)] text-[var(--text-primary)]">
         <PosterArtwork project={project} poster={media.poster} failed={posterFailed} onLoad={() => {}} onError={() => setPosterFailed(true)} />
       </div>}
       {opened && loading && !error && <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center"><span className="rounded bg-black/80 px-3 py-2 text-sm">Loading video…</span></div>}
@@ -277,17 +286,20 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
         <p>{error ? 'Video unavailable or unsupported. Check the source and connection.' : 'Playback was blocked. Press play to continue.'}</p>
         <button type="button" className={`${buttonClass} gap-2 px-3`} onClick={() => { if (error) videoRef.current?.load(); play(); }}><RotateCcw aria-hidden="true" className="h-5 w-5" /> Retry</button>
       </div>}
-      {opened && !playing && !loading && !error && !blocked && <button type="button" onClick={togglePlay} aria-label={currentTime >= duration && duration ? 'Replay video' : 'Play video'}
+      {opened && !nativeControls && !playing && !loading && !error && !blocked && <button type="button" onClick={togglePlay} aria-label={currentTime >= duration && duration ? 'Replay video' : 'Play video'}
         className="absolute left-1/2 top-1/2 inline-flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/85 text-white focus-visible:outline-2 focus-visible:outline-white">
         {currentTime >= duration && duration ? <RotateCcw aria-hidden="true" /> : <Play aria-hidden="true" />}
       </button>}
-      {opened && playing && controlsShown && <div className="absolute left-1/2 top-1/3 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 sm:hidden">
+      {opened && !nativeControls && playing && controlsShown && <div className="absolute left-1/2 top-1/3 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 sm:hidden">
         <button type="button" className={`${buttonClass} bg-black/80`} aria-label="Rewind 10 seconds" onClick={() => skip(-10)}><SkipBack aria-hidden="true" className="h-5 w-5" /></button>
         <button type="button" className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-black/85 focus-visible:outline-2 focus-visible:outline-white" aria-label="Pause video" onClick={togglePlay}><Pause aria-hidden="true" /></button>
         <button type="button" className={`${buttonClass} bg-black/80`} aria-label="Forward 10 seconds" onClick={() => skip(10)}><SkipForward aria-hidden="true" className="h-5 w-5" /></button>
       </div>}
       </div>
-      {opened && <div ref={controlsRef} onFocus={reveal} onBlur={() => reveal()} onPointerEnter={reveal}
+      {opened && nativeControls && <div className="flex justify-end px-2 py-1">
+        <button type="button" className={`${buttonClass} gap-2 px-2 text-sm`} aria-label="Close video" onClick={close}><X aria-hidden="true" className="h-4 w-4" /> Close video</button>
+      </div>}
+      {opened && !nativeControls && <div ref={controlsRef} onFocus={reveal} onBlur={() => reveal()} onPointerEnter={reveal}
         className={`relative bg-black px-2 pb-2 pt-1 transition-opacity sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-black sm:via-black/90 sm:to-transparent sm:px-3 sm:pt-8 ${controlsShown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
         <div className="relative px-1">
           {preview && <span className="pointer-events-none absolute bottom-10 z-10 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs" style={{ left: preview.left }}>{timeLabel(preview.time)}</span>}
@@ -319,7 +331,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
         </div>
       </div>}
     </div>
-    {opened && settingsOpen && <div className="mt-2 ml-auto w-full max-w-xs rounded-md border border-white/30 bg-black p-3 text-sm text-white" onPointerEnter={reveal}
+    {opened && !nativeControls && settingsOpen && <div className="mt-2 ml-auto w-full max-w-xs rounded-md border border-white/30 bg-black p-3 text-sm text-white" onPointerEnter={reveal}
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setSettingsOpen(false); controlsRef.current?.querySelector<HTMLButtonElement>('button[aria-label="Player settings"]')?.focus(); } }}>
           <label className="flex items-center justify-between gap-3">Speed
             <select value={speed} aria-label="Playback speed" onChange={event => { if (videoRef.current) videoRef.current.playbackRate = Number(event.currentTarget.value); reveal(); }} className="rounded bg-black p-2 text-white">

@@ -176,7 +176,18 @@ try {
     assert.ok(result.width <= 1024 && Math.abs(result.width / result.height - 16 / 9) < 0.02, JSON.stringify(result));
     measurements.push({ viewport: width, ...result });
     if (!measureOnly) {
-      assert.equal(await page.$eval('video', element => element.controls), false);
+      const native = width < 768;
+      assert.equal(await page.$eval('video', element => element.controls), native);
+      assert.equal(await page.$eval('video', element => element.playsInline), true);
+      if (native) {
+        assert.equal(await page.$('button[aria-label="Player settings"]'), null);
+        assert.equal(await page.$('input[aria-label="Seek video"]'), null);
+        assert.equal(await page.$('iframe[title*="Google Drive"]'), null);
+        await page.$eval('video', video => video.pause());
+        assert.equal(await page.$eval('video', video => video.paused), true);
+        await page.$eval('video', async video => { video.currentTime = 1; await video.play(); });
+        assert.equal(await page.$eval('video', video => video.paused), false);
+      }
       if (process.argv.includes('--screenshots') && [375, 1440].includes(width)) {
         await page.screenshot({ path: path.join(browserTools, `portfolio-player-${width}.png`) });
       }
@@ -227,17 +238,20 @@ try {
           if (await page.evaluate(() => Boolean(document.pictureInPictureElement))) await page.evaluate(() => document.exitPictureInPicture());
         }
       }
-      await page.focus('button[aria-label="Player settings"]');
-      await page.keyboard.press('Enter');
-      await page.waitForSelector('select[aria-label="Playback speed"]', { timeout: 2000 });
-      await page.select('select[aria-label="Playback speed"]', '1.5');
-      assert.equal(await page.$eval('video', element => element.playbackRate), 1.5);
-      await page.focus('button[aria-label="Player settings"]');
-      await page.keyboard.press('Enter');
-      if (width === 768) {
-        await page.click('button[aria-label^="Play demonstration"]');
+      if (!native) {
+        await page.focus('button[aria-label="Player settings"]');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('select[aria-label="Playback speed"]', { timeout: 2000 });
+        await page.select('select[aria-label="Playback speed"]', '1.5');
+        assert.equal(await page.$eval('video', element => element.playbackRate), 1.5);
+        await page.focus('button[aria-label="Player settings"]');
+        await page.keyboard.press('Enter');
+      }
+      if (width === 375 || width === 768) {
+        await page.click('button[aria-label="Play demonstration of TAPAS"]');
         await page.waitForFunction(() => { const videos = [...document.querySelectorAll('video')]; return videos.some(video => video.querySelector('source[src$=".mp4"]') && !video.paused && video.videoWidth > 0); }, { timeout: 10000 });
         assert.equal(await page.$eval('video:has(source[src$=".webm"])', video => video.paused), true, 'Starting MP4 must pause WebM');
+        assert.equal(await page.$eval('video:has(source[src$=".mp4"])', video => video.controls), native);
         await page.$eval('video:has(source[src$=".mp4"])', video => video.parentElement.parentElement.querySelector('button[aria-label="Close video"]').focus());
         await page.keyboard.press('Enter');
       }
