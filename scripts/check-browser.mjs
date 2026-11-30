@@ -87,6 +87,64 @@ try {
       console.log(theme, width, route, 'passed');
     }
   }
+  // Exercise the production cursor CSS across actual overlays and native controls.
+  await page.setViewport({ width: 1365, height: 820 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(origin + '/', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('main h1');
+  const cursorAt = selector => page.$eval(selector, element => getComputedStyle(element).cursor);
+  const finePointer = await page.evaluate(() => matchMedia('(any-pointer: fine) and (any-hover: hover)').matches);
+  if (finePointer) {
+    assert.match(await cursorAt('body'), /url\(/);
+    assert.equal(await page.$eval('html', el => el.classList.contains('has-custom-cursor')), false);
+    const index = '[aria-label="Open index menu"]';
+    await page.click(index);
+    const closeIndex = '[aria-label="Close index dialog"]';
+    await page.waitForSelector(closeIndex);
+    assert.match(await cursorAt(closeIndex), /url\(/);
+    await page.click(closeIndex);
+    await page.waitForSelector(closeIndex, { hidden: true });
+    await page.keyboard.down('Control');
+    await page.keyboard.press('k');
+    await page.keyboard.up('Control');
+    const closePalette = '[aria-label="Close command palette"]';
+    await page.waitForSelector(closePalette);
+    assert.match(await cursorAt(closePalette), /url\(/);
+    await page.click(closePalette);
+    await page.waitForSelector(closePalette, { hidden: true });
+
+    await page.evaluate(() => {
+      const fixture = document.createElement('div');
+      fixture.id = 'cursor-fixture';
+      fixture.innerHTML = '<button type="button"><span>Pointer</span></button><video controls></video><audio controls></audio><iframe title="Cursor fixture"></iframe><input type="range" class="cursor-pointer"><input type="text"><p>Selectable text</p><button disabled><span>Disabled</span></button>';
+      document.body.append(fixture);
+    });
+    for (const tag of ['video', 'audio', 'iframe', 'input[type=range]', 'input[type=text]', 'p']) {
+      assert.equal(await cursorAt('#cursor-fixture ' + tag), 'auto', tag + ' should keep a native cursor');
+    }
+    assert.match(await cursorAt('#cursor-fixture button:not(:disabled) span'), /url\(/);
+    assert.equal(await cursorAt('#cursor-fixture button:disabled span'), 'not-allowed');
+    if (await page.evaluate(() => document.fullscreenEnabled)) {
+      await page.click('#cursor-fixture button:not(:disabled)');
+      await page.evaluate(() => document.querySelector('#cursor-fixture').requestFullscreen());
+      await page.waitForFunction(() => document.fullscreenElement !== null);
+      assert.doesNotMatch(await cursorAt('#cursor-fixture button:not(:disabled)'), /url\(/);
+      await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => document.fullscreenElement === null);
+      assert.match(await cursorAt('#cursor-fixture button:not(:disabled)'), /url\(/);
+    }
+    await page.evaluate(() => document.querySelector('#cursor-fixture').remove());
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    assert.doesNotMatch(await cursorAt('body'), /url\(/);
+    assert.doesNotMatch(await cursorAt(index), /url\(/);
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    assert.match(await cursorAt('body'), /url\(/);
+    console.log('Global cursor, overlays, media fallback and reduced motion passed');
+  } else {
+    assert.doesNotMatch(await cursorAt('body'), /url\(/);
+    console.log('Native cursor fallback passed; fine-pointer checks unavailable');
+  }
+
   const sitemap = await (await fetch(origin + '/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
   const home = urls.find(url => url.pathname === '/');
