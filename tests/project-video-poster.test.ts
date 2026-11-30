@@ -25,7 +25,10 @@ test('all supported video sources use a project-specific cover or custom image',
     assert.match(custom, /<img[^>]*src="https:\/\/example\.invalid\/cover\.webp"/);
     assert.doesNotMatch(custom, /A real project tagline/);
     if (videoUrl === drive) assert.doesNotMatch(custom, /<video/);
-    else assert.match(custom, /<video[^>]*hidden/);
+    else {
+      assert.match(custom, /<video[^>]*preload="none"/);
+      assert.doesNotMatch(custom, /<video[^>]*hidden/);
+    }
   }
   assert.equal(renderToStaticMarkup(createElement(ProjectVideo, { project })), '');
 });

@@ -67,10 +67,11 @@ export function getProjectVideo(project: VideoFields) {
   if (empty(project.videoUrl) || projectVideoError(project)) return undefined;
   const url = project.videoUrl!;
   const drivePreview = getDrivePreviewUrl(url);
+  const extension = new URL(url).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
   return {
     url,
     drivePreview,
-    mime: drivePreview ? undefined : ( project.videoMimeType || (new URL(url).pathname.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4')),
+    mime: drivePreview ? undefined : (project.videoMimeType || (extension ? `video/${extension}` : undefined)),
     poster: getPosterImageUrl(project.videoPoster?.trim()),
     captions: project.videoCaptions?.trim() || undefined,
   };

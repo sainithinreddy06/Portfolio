@@ -1,111 +1,11 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import type { ProjectItem } from '../../content/types';
 import { getProjectVideo } from '../../content/projectVideo';
 import { Github } from '../common/SocialIcons';
-import { ExternalLink, Award, Play } from 'lucide-react';
-
-let currentlyPlaying: HTMLVideoElement | null = null;
-let closeActiveDrive: (() => void) | undefined;
-
-function ProjectVideoPoster({ project, poster, onPlay, showPosterStatus }: { project: ProjectItem; poster?: string; onPlay: () => void; showPosterStatus?: boolean }) {
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
-  const custom = Boolean(poster && status !== 'failed');
-  return (
-    <>
-    <button type="button" onClick={onPlay} aria-label={`Play demonstration of ${project.name}`}
-      className="relative w-full aspect-video overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] text-left focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]">
-      {custom ? <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
-        onLoad={() => setStatus('loaded')} onError={() => setStatus('failed')} className="absolute inset-0 h-full w-full object-cover" /> :
-        <span className="absolute inset-0 flex flex-col justify-center gap-1 px-4 sm:px-6 pb-10 overflow-hidden">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)] line-clamp-1">{project.category || 'Project demonstration'}</span>
-          <span className="text-base sm:text-2xl font-bold leading-tight break-words line-clamp-2">{project.name || 'Untitled project'}</span>
-          {project.tagline && <span className="text-[11px] sm:text-sm text-[var(--text-secondary)] leading-snug break-words line-clamp-2">{project.tagline}</span>}
-        </span>}
-      <span className={`absolute bottom-3 left-4 sm:left-6 inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium ${custom ? 'bg-black text-white' : 'bg-[var(--text-primary)] text-[var(--bg-primary)]'}`}>
-        <Play aria-hidden="true" className="w-4 h-4 shrink-0" /> Watch demo
-      </span>
-    </button>
-    {showPosterStatus && poster && <p role="status" className={`mt-2 text-xs ${status === 'failed' ? 'text-[var(--color-danger)]' : 'text-[var(--text-secondary)]'}`}>
-      {status === 'failed' ? 'Custom poster could not load. Use a public direct image URL; the built-in cover is shown instead.' : status === 'loaded' ? 'Custom poster loaded successfully.' : 'Checking custom poster image…'}
-    </p>}
-    </>
-  );
-}
-
-function DriveProjectVideo({ url, project, poster, showPosterStatus }: { url: string; project: ProjectItem; poster?: string; showPosterStatus?: boolean }) {
-  const [opened, setOpened] = useState(false);
-  const close = useRef(() => setOpened(false));
-  useEffect(() => () => { if (closeActiveDrive === close.current) closeActiveDrive = undefined; }, []);
-  return (
-    <div className="w-full max-w-[480px] mx-auto space-y-2">
-      {opened ? <>
-        <iframe src={url} title={`Demonstration of ${project.name} (Google Drive)`}
-          loading="lazy" allowFullScreen allow="fullscreen; autoplay; encrypted-media"
-          sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="no-referrer"
-          className="block w-full aspect-video rounded-lg bg-black border-0" />
-        <button type="button" className="min-h-11 text-xs underline" onClick={() => { close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
-        <a href={url.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs underline ml-4">Open in Google Drive</a>
-      </> : <ProjectVideoPoster key={poster || ''} project={project} poster={poster} showPosterStatus={showPosterStatus} onPlay={() => {
-        currentlyPlaying?.pause();
-        if (closeActiveDrive !== close.current) closeActiveDrive?.();
-        closeActiveDrive = close.current;
-        setOpened(true);
-      }} />}
-    </div>
-  );
-}
-
-export const ProjectVideo: React.FC<{ project: ProjectItem; showPosterStatus?: boolean }> = ({ project, showPosterStatus }) => {
-  const media = getProjectVideo(project);
-  const ref = useRef<HTMLVideoElement>(null);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [opened, setOpened] = useState(false);
-  useEffect(() => {
-    const video = ref.current;
-    return () => {
-      video?.pause();
-      if (currentlyPlaying === video) currentlyPlaying = null;
-    };
-  }, []);
-  useEffect(() => { if (opened) ref.current?.focus(); }, [opened]);
-  if (!media) return null;
-  if (media.drivePreview) return <DriveProjectVideo url={media.drivePreview} project={project} poster={media.poster} showPosterStatus={showPosterStatus} />;
-  return (
-    <div className="w-full max-w-[480px] mx-auto">
-      {!opened && <ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
-        closeActiveDrive?.();
-        closeActiveDrive = undefined;
-        if (currentlyPlaying && currentlyPlaying !== ref.current) currentlyPlaying.pause();
-        setOpened(true);
-        void ref.current?.play().catch(() => { /* Native controls remain available if playback is blocked. */ });
-      }} />}
-      <video ref={ref} controls playsInline preload="none" hidden={!opened} poster={media.poster}
-        aria-label={`Demonstration of ${project.name}`}
-        crossOrigin={media.captions ? 'anonymous' : undefined}
-        className={`${opened ? 'block' : 'hidden'} w-full aspect-video object-contain rounded-lg bg-black focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]`}
-        onPlay={() => {
-          closeActiveDrive?.();
-          closeActiveDrive = undefined;
-          if (currentlyPlaying && currentlyPlaying !== ref.current) currentlyPlaying.pause();
-          currentlyPlaying = ref.current;
-        }}
-        onWaiting={() => setLoading(true)}
-        onPlaying={() => setLoading(false)}
-        onCanPlay={() => setLoading(false)}
-        onError={() => { setError(true); setLoading(false); }}>
-        <source src={media.url} type={media.mime} onError={() => { setError(true); setLoading(false); }} />
-        {media.captions && <track kind="captions" src={media.captions} srcLang="en" label="English" default />}
-        Your browser does not support HTML5 video.
-      </video>
-      {opened && <button type="button" className="min-h-11 text-xs underline mt-2" onClick={() => { ref.current?.pause(); setOpened(false); }}>Close video</button>}
-      <p role="status" className="text-sm text-[var(--text-secondary)]">
-        {error ? 'Video unavailable. Check your connection and try again later.' : loading ? 'Loading video...' : ''}
-      </p>
-    </div>
-  );
-};
+import { ExternalLink, Award } from 'lucide-react';
+import { ProjectVideo } from './ProjectVideoPlayer';
+export { ProjectVideo } from './ProjectVideoPlayer';
 
 export interface ProjectShowcaseProps {
   project: ProjectItem;
@@ -141,7 +41,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
   return (
     <article
       data-cursor="project"
-      className="group w-full max-w-[1000px] mx-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] transition-colors duration-200 hover:border-[var(--accent-primary)]/30"
+      className={`group w-full ${showVideo ? 'max-w-[1090px]' : 'max-w-[1000px]'} mx-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] transition-colors duration-200 hover:border-[var(--accent-primary)]/30`}
     >
       <div className="p-4 sm:p-6 md:p-8 space-y-0">
         {/* ---- Header: number + name + category + status ---- */}

@@ -41,7 +41,7 @@
     --surface-card: #f7f6f2;
     --surface-elevated: #eae6dd;
     --text-primary: #17191d;
-    --text-secondary: #626873;
+    --text-secondary: #606671;
     --text-muted: #596373;
     --border-subtle: rgba(20, 18, 15, 0.12);
     --border-card: rgba(20, 18, 15, 0.15);
@@ -124,6 +124,37 @@
     linear-gradient(to bottom, var(--grid-precision-minor) 1px, transparent 1px);
   background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
   background-position: 0 0, 0 0, 0 0, 0 0;
+}
+
+.project-video-seek {
+  appearance: none;
+}
+
+.project-video-seek::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+
+.project-video-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.project-video-seek::-moz-range-track {
+  height: 6px;
+  background: transparent;
+}
+
+.project-video-seek::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
