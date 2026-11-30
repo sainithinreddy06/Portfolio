@@ -178,6 +178,19 @@ try {
     if (!measureOnly) {
       const native = width < 768;
       assert.equal(await page.$eval('video', element => element.controls), native);
+      const overlay = await page.$eval('video', video => {
+        const rect = video.getBoundingClientRect();
+        const player = video.parentElement.parentElement;
+        const shell = player.getBoundingClientRect();
+        const controls = player.querySelector('.project-video-controls') || player.querySelector('button[aria-label="Close video"]');
+        const bounds = controls.getBoundingClientRect();
+        return { contained: bounds.top >= rect.top - 1 && bounds.bottom <= rect.bottom + 1 && bounds.left >= rect.left - 1 && bounds.right <= rect.right + 1,
+          extraHeight: Math.abs(shell.height - rect.height),
+          position: getComputedStyle(controls).position };
+      });
+      assert.equal(overlay.contained, true, 'Controls must overlay the video, not sit below it');
+      assert.ok(overlay.extraHeight <= 1, 'Player must not add a separate control strip');
+      assert.equal(overlay.position, 'absolute');
       assert.equal(await page.$eval('video', element => element.playsInline), true);
       if (native) {
         assert.equal(await page.$('button[aria-label="Player settings"]'), null);
@@ -242,6 +255,11 @@ try {
         await page.focus('button[aria-label="Player settings"]');
         await page.keyboard.press('Enter');
         await page.waitForSelector('select[aria-label="Playback speed"]', { timeout: 2000 });
+        assert.equal(await page.$eval('select[aria-label="Playback speed"]', select => {
+          const video = document.querySelector('video').getBoundingClientRect();
+          const menu = select.closest('div').getBoundingClientRect();
+          return menu.top >= video.top - 1 && menu.bottom <= video.bottom + 1 && menu.right <= video.right + 1;
+        }), true, 'Settings must stay inside the video');
         await page.select('select[aria-label="Playback speed"]', '1.5');
         assert.equal(await page.$eval('video', element => element.playbackRate), 1.5);
         await page.focus('button[aria-label="Player settings"]');

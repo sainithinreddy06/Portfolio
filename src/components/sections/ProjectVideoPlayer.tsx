@@ -254,7 +254,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   return <div className="mx-auto w-full max-w-[1024px]">
     <div ref={shellRef} tabIndex={opened ? 0 : -1} onKeyDown={onKeyDown} onPointerMove={() => { if (opened && !nativeControls) reveal(); }}
       onPointerDown={event => { if (!nativeControls && opened && playing && (event.target === event.currentTarget || event.target === videoRef.current)) setVisible(value => !value); }}
-      className={`relative mx-auto w-full overflow-hidden rounded-lg bg-black text-white ${nativeControls ? '' : 'sm:aspect-video'} ${opened ? '' : 'max-w-[480px]'}`}>
+      className={`relative mx-auto w-full overflow-hidden rounded-lg bg-black text-white ${opened ? '' : 'max-w-[480px]'}`}>
       <div className="relative aspect-video w-full overflow-hidden">
       <video ref={videoRef} playsInline controls={opened && nativeControls} preload="none" aria-label={`Demonstration of ${project.name}`}
         crossOrigin={media.captions ? 'anonymous' : undefined}
@@ -296,11 +296,9 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
         <button type="button" className={`${buttonClass} bg-black/80`} aria-label="Forward 10 seconds" onClick={() => skip(10)}><SkipForward aria-hidden="true" className="h-5 w-5" /></button>
       </div>}
       </div>
-      {opened && nativeControls && <div className="flex justify-end px-2 py-1">
-        <button type="button" className={`${buttonClass} gap-2 px-2 text-sm`} aria-label="Close video" onClick={close}><X aria-hidden="true" className="h-4 w-4" /> Close video</button>
-      </div>}
+      {opened && nativeControls && <button type="button" className={`${buttonClass} absolute right-2 top-2 z-10 bg-black/60`} aria-label="Close video" onClick={close}><X aria-hidden="true" className="h-5 w-5" /></button>}
       {opened && !nativeControls && <div ref={controlsRef} onFocus={reveal} onBlur={() => reveal()} onPointerEnter={reveal}
-        className={`relative bg-black px-2 pb-2 pt-1 transition-opacity sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-black sm:via-black/90 sm:to-transparent sm:px-3 sm:pt-8 ${controlsShown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+        className={`project-video-controls absolute inset-x-0 bottom-0 px-3 pb-2 pt-5 transition-opacity ${controlsShown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
         <div className="relative px-1">
           {preview && <span className="pointer-events-none absolute bottom-10 z-10 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs" style={{ left: preview.left }}>{timeLabel(preview.time)}</span>}
           <input type="range" min="0" max={duration || 1} step="0.1" value={Math.min(currentTime, duration || 1)}
@@ -308,7 +306,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
             onPointerMove={showPreview} onPointerLeave={() => setPreview(null)}
             onChange={event => { if (videoRef.current) videoRef.current.currentTime = Number(event.currentTarget.value); reveal(); }}
             className="project-video-seek h-11 w-full cursor-pointer"
-            style={{ background: `linear-gradient(to right, var(--accent-primary) ${playedPercent}%, #aaa ${playedPercent}% ${bufferedPercent}%, #555 ${bufferedPercent}%) center / 100% 6px no-repeat` }} />
+            style={{ background: `linear-gradient(to right, #fff ${playedPercent}%, rgba(255,255,255,.55) ${playedPercent}% ${bufferedPercent}%, rgba(255,255,255,.28) ${bufferedPercent}%) center / 100% 6px no-repeat` }} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <div className="flex min-w-0 items-center gap-0 sm:gap-1">
@@ -317,7 +315,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
             <button type="button" className={`${buttonClass} max-sm:hidden`} aria-label="Forward 10 seconds" onClick={() => skip(10)}><SkipForward aria-hidden="true" className="h-5 w-5" /></button>
             <button type="button" className={`${buttonClass} max-sm:hidden`} aria-label={muted ? 'Unmute video' : 'Mute video'} aria-pressed={muted} onClick={() => { if (videoRef.current) videoRef.current.muted = !videoRef.current.muted; }}>{muted ? <VolumeX aria-hidden="true" className="h-5 w-5" /> : <Volume2 aria-hidden="true" className="h-5 w-5" />}</button>
             <input type="range" min="0" max="1" step="0.05" value={muted ? 0 : volume} aria-label="Volume" aria-valuetext={`${Math.round((muted ? 0 : volume) * 100)} percent`}
-              onChange={event => { if (videoRef.current) { videoRef.current.volume = Number(event.currentTarget.value); videoRef.current.muted = false; } }} className="hidden w-16 cursor-pointer accent-[var(--accent-primary)] sm:block [@media(pointer:coarse)]:hidden" />
+              onChange={event => { if (videoRef.current) { videoRef.current.volume = Number(event.currentTarget.value); videoRef.current.muted = false; } }} className="hidden w-16 cursor-pointer accent-white sm:block [@media(pointer:coarse)]:hidden" />
             <span className="whitespace-nowrap px-1 font-mono text-[11px] sm:text-xs">{timeLabel(currentTime)} / {timeLabel(duration)}</span>
           </div>
           <span className="hidden min-w-0 flex-1 truncate px-2 text-center text-xs md:block" title={project.name}>{project.name}</span>
@@ -330,8 +328,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
           </div>
         </div>
       </div>}
-    </div>
-    {opened && !nativeControls && settingsOpen && <div className="mt-2 ml-auto w-full max-w-xs rounded-md border border-white/30 bg-black p-3 text-sm text-white" onPointerEnter={reveal}
+    {opened && !nativeControls && settingsOpen && <div className="absolute bottom-28 right-2 z-10 max-h-[60%] w-[calc(100%-1rem)] max-w-xs overflow-y-auto rounded-md border border-white/30 bg-black/90 p-3 text-sm text-white" onPointerEnter={reveal}
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setSettingsOpen(false); controlsRef.current?.querySelector<HTMLButtonElement>('button[aria-label="Player settings"]')?.focus(); } }}>
           <label className="flex items-center justify-between gap-3">Speed
             <select value={speed} aria-label="Playback speed" onChange={event => { if (videoRef.current) videoRef.current.playbackRate = Number(event.currentTarget.value); reveal(); }} className="rounded bg-black p-2 text-white">
@@ -343,6 +340,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
           <button type="button" className="min-h-11 w-full text-left sm:hidden" onClick={() => { if (videoRef.current) videoRef.current.muted = !videoRef.current.muted; }}>{muted ? 'Unmute' : 'Mute'}</button>
           {canPip && <button type="button" className="min-h-11 w-full text-left sm:hidden" onClick={() => { void videoRef.current?.requestPictureInPicture?.().catch(() => setFeatureError('Picture in picture is unavailable.')); }}>Picture in picture</button>}
     </div>}
+    </div>
     {featureError && <p role="status" className="mt-2 text-xs text-[var(--color-danger)]">{featureError}</p>}
     {opened && <p role="status" className="sr-only">{error ? 'Video unavailable.' : blocked ? 'Playback blocked.' : loading ? 'Loading video.' : playing ? 'Playing video.' : 'Video paused.'}</p>}
   </div>;
