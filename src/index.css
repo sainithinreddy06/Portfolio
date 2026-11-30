@@ -152,6 +152,10 @@
   background-position: 0 0, 0 0, 0 0, 0 0;
 }
 
+.project-video-controls {
+  background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .36) 65%, transparent);
+}
+
 .project-video-seek {
   appearance: none;
 }
@@ -167,7 +171,7 @@
   height: 16px;
   margin-top: -5px;
   border-radius: 50%;
-  background: var(--accent-primary);
+  background: #fff;
 }
 
 .project-video-seek::-moz-range-track {
@@ -180,7 +184,7 @@
   height: 16px;
   border: 0;
   border-radius: 50%;
-  background: var(--accent-primary);
+  background: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
