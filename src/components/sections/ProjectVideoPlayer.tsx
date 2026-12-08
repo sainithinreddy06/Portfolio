@@ -31,11 +31,18 @@ function ProjectVideoPoster({ project, poster, onPlay, showPosterStatus }: { pro
   const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
   return <>
     <button type="button" onClick={onPlay} aria-label={`Play demonstration of ${project.name}`}
-      className="relative block aspect-video w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-left text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]">
-      <PosterArtwork project={project} poster={poster} failed={status === 'failed'} onLoad={() => setStatus('loaded')} onError={() => setStatus('failed')} />
-      <span className={`absolute bottom-3 left-4 inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-xs font-medium sm:left-6 ${poster && status !== 'failed' ? 'bg-black text-white' : 'bg-[var(--text-primary)] text-[var(--bg-primary)]'}`}>
-        <Play aria-hidden="true" className="h-4 w-4 shrink-0" /> Watch demo
+      className="group/poster relative block aspect-video w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-left text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]">
+      <span className="absolute inset-0 overflow-hidden rounded-md bg-[var(--surface-card)] transition-[inset] duration-200 ease-out group-hover/poster:inset-2 group-focus-visible/poster:inset-2 motion-reduce:transition-none">
+        <PosterArtwork project={project} poster={poster} failed={status === 'failed'} onLoad={() => setStatus('loaded')} onError={() => setStatus('failed')} />
       </span>
+      <span className="absolute bottom-3 left-4 inline-flex min-h-11 items-center gap-2 rounded-md border border-black/15 bg-white px-3 text-xs font-medium text-black sm:left-6">
+        <Play aria-hidden="true" className="h-4 w-4 shrink-0" /> Play demo
+      </span>
+      {poster && status === 'loaded' && project.tagline && (
+        <span className="absolute inset-x-4 top-4 w-fit max-w-[calc(100%-2rem)] truncate rounded bg-[var(--surface-card)] px-2 py-1 text-xs opacity-0 transition-opacity duration-200 group-hover/poster:opacity-100 group-focus-visible/poster:opacity-100 motion-reduce:transition-none">
+          {project.tagline}
+        </span>
+      )}
     </button>
     {showPosterStatus && poster && <p role="status" className={`mt-2 text-xs ${status === 'failed' ? 'text-[var(--color-danger)]' : 'text-[var(--text-secondary)]'}`}>
       {status === 'failed' ? 'Custom poster could not load. The built-in cover is shown instead.' : status === 'loaded' ? 'Custom poster loaded successfully.' : 'Checking custom poster image…'}
@@ -45,7 +52,6 @@ function ProjectVideoPoster({ project, poster, onPlay, showPosterStatus }: { pro
 
 function DriveProjectVideo({ media, project, showPosterStatus }: { media: Media; project: ProjectItem; showPosterStatus?: boolean }) {
   const [opened, setOpened] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const close = useRef(() => setOpened(false));
   const shell = useRef<HTMLDivElement>(null);
@@ -57,30 +63,21 @@ function DriveProjectVideo({ media, project, showPosterStatus }: { media: Media;
       restoreFocus.current = false;
     }
   }, [opened]);
-  useEffect(() => { if (opened) closeButton.current?.focus(); }, [opened, showPreview]);
+  useEffect(() => { if (opened) closeButton.current?.focus(); }, [opened]);
   return <div ref={shell} className="mx-auto w-full max-w-[1024px] space-y-2">
     {opened ? <>
-      {showPreview ? <iframe src={media.drivePreview} title={`Demonstration of ${project.name} (Google Drive)`}
+      <iframe src={media.drivePreview} title={`Demonstration of ${project.name} (Google Drive)`}
         allowFullScreen allow="fullscreen; autoplay; encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation"
-        referrerPolicy="no-referrer" className="block aspect-video w-full rounded-lg border-0 bg-black" /> :
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 text-left text-sm text-[var(--text-primary)]">
-          <p className="font-medium">This demonstration is hosted on Google Drive.</p>
-          <p className="mt-2 text-xs text-[var(--text-secondary)]">Drive's inline controls may not display correctly on phones. Open the original player, or try the inline preview.</p>
-          <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center rounded-md bg-[var(--text-primary)] px-3 text-xs font-medium text-[var(--bg-primary)]">Open in Google Drive</a>
-        </div>}
+        referrerPolicy="no-referrer" className="block aspect-video w-full rounded-lg border-0 bg-black" />
       <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
         <button ref={closeButton} type="button" className="min-h-11 underline" onClick={() => { restoreFocus.current = true; close.current(); if (closeActiveDrive === close.current) closeActiveDrive = undefined; }}>Close video</button>
-        {showPreview ? <>
           <span>Drive controls playback; you may need to press play in its preview.</span>
           <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Open in Google Drive</a>
-        </> : <button type="button" className="min-h-11 underline" onClick={() => setShowPreview(true)}>Try inline preview</button>}
       </div>
     </> : <div className="mx-auto max-w-[480px]"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
       activeVideo?.pause();
       if (closeActiveDrive !== close.current) closeActiveDrive?.();
       closeActiveDrive = close.current;
-      // The cross-origin Drive UI cannot be repaired by portfolio CSS on touch screens.
-      setShowPreview(!window.matchMedia('(max-width: 767px), (pointer: coarse)').matches);
       setOpened(true);
     }} /></div>}
   </div>;
