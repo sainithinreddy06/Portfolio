@@ -74,12 +74,12 @@ function DriveProjectVideo({ media, project, showPosterStatus }: { media: Media;
           <span>Drive controls playback; you may need to press play in its preview.</span>
           <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Open in Google Drive</a>
       </div>
-    </> : <div className="mx-auto max-w-[480px]"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
+    </> : <div className="mx-auto max-w-[480px]"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster && new URL(media.poster).hostname === 'drive.google.com' && !showPosterStatus ? undefined : media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
       activeVideo?.pause();
       if (closeActiveDrive !== close.current) closeActiveDrive?.();
       closeActiveDrive = close.current;
       setOpened(true);
-    }} /></div>}
+    }} /><p className="mt-2 text-xs text-[var(--text-secondary)]">Playing this video loads Google Drive, which may process your IP address and browser data. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">Google privacy policy</a>.</p></div>}
   </div>;
 }
 
