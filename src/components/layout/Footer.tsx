@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { legalRoutes } from '../../content/legalRoutes';
 import { usePortfolio } from '../../content';
 import { Github, Linkedin } from '../common/SocialIcons';
 import { Mail, Code2, ShieldCheck } from 'lucide-react';
@@ -89,6 +90,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
           </Link>
         </div>
       </div>
+      <nav aria-label="Privacy and legal" className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-1 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-secondary)]">
+        {legalRoutes.map(route => <Link key={route.path} to={route.path} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--text-primary)]">{route.title}</Link>)}
+      </nav>
     </footer>
   );
 };

@@ -6,6 +6,8 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { CommandPalette } from './components/common/CommandPalette';
 import { ResumeModal } from './components/common/ResumeModal';
+import { legalRoutes } from './content/legalRoutes';
+const LegalPage = lazy(() => import('./pages/LegalPage').then(module => ({ default: module.LegalPage })));
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((module) => ({ default: module.CaseStudyPage })));
@@ -39,6 +41,7 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/work/:slug" element={<CaseStudyPage />} />
                   <Route path="/admin" element={<AdminPage />} />
+                  {legalRoutes.map(route => <Route key={route.path} path={route.path} element={<LegalPage />} />)}
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>

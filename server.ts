@@ -101,6 +101,7 @@ import {
 } from './server/assetManager';
 import { getStorageProviderStatus, uploadAssetToStorage } from './server/cloudStorage';
 import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from './src/content/posterUpload';
+import { isLegalRoute } from './src/content/legalRoutes';
 import { isMediaUrl } from './src/content/projectVideo';
 import { authorizeVideoUpload, finalizeVideoUpload } from './server/projectVideoStorage';
 
@@ -993,7 +994,7 @@ async function startServer() {
       }
       if (/^\/admin\/?$/i.test(req.path)) res.set('X-Robots-Tag', 'noindex, nofollow');
       if (path.extname(req.path) || !req.accepts('html')) return res.sendStatus(404);
-      if (!['/', '/admin', '/admin/'].includes(req.path) && !/^\/work\/[^/]+\/?$/.test(req.path)) res.status(404);
+      if (!isLegalRoute(req.path) && !['/', '/admin', '/admin/'].includes(req.path) && !/^\/work\/[^/]+\/?$/.test(req.path)) res.status(404);
       const indexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(indexPath)) {
         res.sendFile(indexPath);
