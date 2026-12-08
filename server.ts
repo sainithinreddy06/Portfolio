@@ -112,6 +112,7 @@ const initialStore = initializePortfolioStore().then(() => {
 });
 
 import { isPortfolioContent, isSafeAssetUrl } from './server/portfolioValidation';
+import { publicProjectPages, sitemapXml, llmsText, projectMetadata } from './server/discovery';
 
 function sendFailure(res: Response, error: unknown) {
   const expected = error instanceof StoreError;
@@ -962,6 +963,15 @@ app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
   sendFailure(res, err);
 });
 
+// Discovery endpoints follow the same publication policy as public API reads.
+app.get(['/sitemap.xml', '/llms.txt'], async (req, res) => {
+  await initialStore;
+  const pages = publicProjectPages(publicSnapshot().content);
+  res.set('Cache-Control', 'no-store');
+  if (req.path === '/sitemap.xml') return res.type('application/xml').send(sitemapXml(pages.map(page => page.path)));
+  return res.type('text/plain').send(llmsText(pages));
+});
+
 async function startServer() {
   const httpServer = http.createServer(app);
 
@@ -987,7 +997,7 @@ async function startServer() {
     app.use(express.static(distPath, { index: false }));
 
     // SPA fallback: send compiled index.html for client-side routing
-    app.get(/.*/, (req: Request, res: Response) => {
+    app.get(/.*/, async (req: Request, res: Response) => {
       if (req.path.startsWith('/api/')) {
         return res.status(404).json({ success: false, error: 'API endpoint not found' });
       }
@@ -996,6 +1006,16 @@ async function startServer() {
       if (!['/', '/admin', '/admin/'].includes(req.path) && !/^\/work\/[^/]+\/?$/.test(req.path)) res.status(404);
       const indexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(indexPath)) {
+        if (req.path.startsWith('/work/')) {
+          await initialStore;
+          const page = publicProjectPages(publicSnapshot().content).find(item => item.path === req.path.replace(/\/$/, ''));
+          res.set('Cache-Control', 'no-store');
+          if (!page) {
+            res.set('X-Robots-Tag', 'noindex');
+            return res.status(404).sendFile(indexPath);
+          }
+          return res.type('html').send(projectMetadata(fs.readFileSync(indexPath, 'utf8'), page));
+        }
         res.sendFile(indexPath);
       } else {
         res.status(404).send('Application bundle not built. Please run npm run build.');
