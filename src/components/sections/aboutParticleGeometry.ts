@@ -1,4 +1,4 @@
-// Project a slowly rotating 3D point cloud, with a dense shell and a filled spherical volume.
+// A rotating filled 3D sphere exchanges particles with the surrounding page.
 export function getNebulaParticleCount(width: number, day = false) {
   return width <= 600 ? (day ? 4400 : 3500) : (day ? 15000 : 12000);
 }
@@ -18,9 +18,10 @@ export function createNebulaParticle(index: number) {
     speed: .78 + random(4) * .44,
     depth: random(5),
     wobble: random(6) * Math.PI * 2,
-    field: band < 4,
-    surface: band >= 4 && band < 12,
-    escaping: band === 19,
+    field: band < 2,
+    surface: band >= 2 && band < 9,
+    escaping: band >= 14 && band < 17,
+    joining: band >= 17,
     u: random(7),
     v: random(8),
     unitX: plane * Math.cos(angle),
@@ -63,11 +64,9 @@ export function getNebulaPoint(
   }
 
   const age = (particle.age + phase * particle.speed) % 1;
-  const radius = particle.escaping
-    ? .76 + age * .36
-    : particle.surface
-      ? .91 + .08 * particle.u
-      : .94 * Math.cbrt(particle.u);
+  const flowing = particle.escaping || particle.joining;
+  const radius = flowing ? .88 + .10 * particle.u
+    : particle.surface ? .91 + .08 * particle.u : .94 * Math.cbrt(particle.u);
   const x = particle.unitX * pose.cosYaw + particle.unitZ * pose.sinYaw;
   const rotatedZ = -particle.unitX * pose.sinYaw + particle.unitZ * pose.cosYaw;
   const y = particle.unitY * pose.cosPitch - rotatedZ * pose.sinPitch;
@@ -75,12 +74,34 @@ export function getNebulaPoint(
   const scale = radius * (1 + .075 * z * radius);
   const front = (z + 1) / 2;
   const shimmer = .91 + .09 * Math.sin(phase * .9 + particle.wobble);
-  const fade = particle.escaping ? Math.min(1, age / .10, (1 - age) / .24) : 1;
+  const startX = x * pose.sphereRadius * scale;
+  const startY = y * pose.sphereRadius * scale;
+  if (flowing) {
+    // Travel between the projected sphere and a point near the edge of the section.
+    const length = Math.hypot(startX, startY);
+    const dx = length > .001 ? startX / length : Math.cos(particle.angle);
+    const dy = length > .001 ? startY / length : Math.sin(particle.angle);
+    const edge = Math.min(
+      dx > 0 ? (pose.width - pose.x - 2) / dx : dx < 0 ? (2 - pose.x) / dx : Infinity,
+      dy > 0 ? (pose.height - pose.y - 2) / dy : dy < 0 ? (2 - pose.y) / dy : Infinity,
+    );
+    const reach = length + (edge - length) * (.65 + .32 * particle.v);
+    const travel = particle.joining ? 1 - age : age;
+    const distance = length + (reach - length) * travel;
+    const fade = Math.min(1, age / .08, (1 - age) / .12);
+    return {
+      x: pose.x + dx * distance, y: pose.y + dy * distance,
+      radius: distance / pose.sphereRadius, z,
+      opacity: fade * (.28 + .44 * particle.depth) * (1 - .38 * travel),
+      size: baseSize + .07 * front,
+      color: particle.ink,
+    };
+  }
   return {
-    x: pose.x + x * pose.sphereRadius * scale,
-    y: pose.y + y * pose.sphereRadius * scale,
+    x: pose.x + startX,
+    y: pose.y + startY,
     radius, z,
-    opacity: fade * shimmer * (.18 + .27 * particle.depth + .30 * front),
+    opacity: shimmer * (.18 + .27 * particle.depth + .30 * front),
     size: baseSize + .10 * front,
     color: particle.ink,
   };

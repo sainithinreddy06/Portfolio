@@ -22,14 +22,18 @@ test('nebula remains finite and confined to About on mobile and desktop', () => 
   }
 });
 
-test('escaping specks drift outward and recycle invisibly', () => {
-  const particle = { ...createNebulaParticle(19), field: false, surface: false, escaping: true, age: 0, speed: 1 };
+test('particles flow in both directions and recycle invisibly', () => {
   const pose = getNebulaPose(1440, 950, 0);
-  assert.ok(getNebulaPoint(particle, pose, .6).radius > getNebulaPoint(particle, pose, .2).radius);
-  assert.ok(getNebulaPoint(particle, pose, .999999).opacity < .00001);
-  assert.equal(getNebulaPoint(particle, pose, 1).opacity, 0);
-  assert.ok(getNebulaPoint(particle, pose, 1.000001).opacity < .00002);
-  assert.deepEqual(createNebulaParticle(19), createNebulaParticle(19));
+  for (const index of [14, 17]) {
+    const particle = { ...createNebulaParticle(index), age: 0, speed: 1 };
+    const near = getNebulaPoint(particle, pose, .1);
+    const far = getNebulaPoint(particle, pose, .9);
+    assert.ok(particle.joining ? near.radius > far.radius : near.radius < far.radius);
+    assert.ok(getNebulaPoint(particle, pose, .999999).opacity < .00001);
+    assert.equal(getNebulaPoint(particle, pose, 1).opacity, 0);
+    assert.ok(getNebulaPoint(particle, pose, 1.000001).opacity < .00002);
+    assert.deepEqual(createNebulaParticle(index), createNebulaParticle(index));
+  }
 });
 
 test('dust field covers every region of the page', () => {
@@ -42,7 +46,7 @@ test('dust field covers every region of the page', () => {
     const point = getNebulaPoint(particle, pose, 12);
     bins[Math.floor(point.y / height * 4) * 4 + Math.floor(point.x / width * 4)]++;
   }
-  assert.ok(bins.every((count) => count > 90));
+  assert.ok(bins.every((count) => count > 45));
 });
 
 test('Day mode has a denser particle budget without changing Night mode', () => {
@@ -67,7 +71,7 @@ test('Day mode has a denser particle budget without changing Night mode', () => 
 
 test('the globe fills its interior and rotates in three dimensions', () => {
   const pose = getNebulaPose(1440, 950, .65);
-  const layers = [0, 0, 0, 0];
+  const layers = [0, 0, 0, 0, 0];
   let interior = 0;
   let front = 0;
   let back = 0;
@@ -77,17 +81,18 @@ test('the globe fills its interior and rotates in three dimensions', () => {
     if (particle.field) { layers[0]++; continue; }
     if (particle.surface) layers[1]++;
     else if (particle.escaping) layers[3]++;
+    else if (particle.joining) layers[4]++;
     else layers[2]++;
     const distance = Math.hypot(point.x - pose.x, point.y - pose.y) / pose.sphereRadius;
-    if (!particle.escaping) {
+    if (!particle.escaping && !particle.joining) {
       assert.ok(distance <= 1.08);
       if (distance < .60) interior++;
       if (point.z > .25) front++;
       if (point.z < -.25) back++;
     }
   }
-  assert.deepEqual(layers, [3000, 6000, 5250, 750]);
-  assert.ok(interior > 3000 && front > 3000 && back > 3000);
+  assert.deepEqual(layers, [1500, 5250, 3750, 2250, 2250]);
+  assert.ok(interior > 2500 && front > 2500 && back > 2500);
   const particle = createNebulaParticle(5);
   const before = getNebulaPoint(particle, pose, .65);
   const after = getNebulaPoint(particle, getNebulaPose(1440, 950, 2), 2);
