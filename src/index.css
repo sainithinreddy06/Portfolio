@@ -349,23 +349,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 
 /* 03 / Project exhibition: strong project mastheads and wide media stages. */
 #work h2 { font-size: clamp(2rem, 1.55rem + 2.3vw, 3.5rem); line-height: 1; }
-#work [aria-label="Filter projects by category"] {
-  padding: .25rem 0;
-  gap: .25rem;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--chapter-stroke);
-  border-radius: 0;
-}
-#work [aria-label="Filter projects by category"] button {
-  min-height: 44px;
-  border-radius: 0;
-  border: 1px solid transparent;
-}
-#work [aria-label="Filter projects by category"] button[aria-pressed="true"] {
-  border-bottom: 2px solid var(--chapter-accent);
-  box-shadow: none;
-}
 #work article[data-cursor="project"] {
   border-radius: 4px;
   border-color: var(--chapter-stroke);
@@ -387,11 +370,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   border-top: 1px solid var(--chapter-stroke);
 }
 #work article[data-cursor="project"] > div > div:last-child a { text-underline-offset: .35em; }
-#work #learning-experiments-heading {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
-}
+
 
 /* 04 / Tool inventory: numbered instrument panels, compact skill rows. */
 #engineering h2 { font-size: var(--chapter-heading); }
@@ -726,3 +705,45 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #about > div { max-width: 90rem; padding-inline: clamp(1rem, 5.5vw, 5.5rem); }
 #about .about-opening { padding-bottom: clamp(2rem, 5vw, 4.5rem); }
 #about .about-opening h2 { font-size: clamp(2rem, 3.8vw, 3.75rem); letter-spacing: -.045em; }
+
+/* 03 / Work — a single drag-controlled vertical helix, with interactive media only at its front. */
+#work { overflow: hidden; }
+#work > div { max-width: 96rem; }
+#work .work-spiral-heading { margin-bottom: 1.1rem; }
+#work .work-spiral-heading h2 { font-size: .85rem; line-height: 1.5; letter-spacing: .16em; color: var(--chapter-accent); }
+.work-spiral-top { display: flex; align-items: center; gap: 1rem; justify-content: space-between; color: var(--text-secondary); }
+.work-spiral-top p { font-size: .8rem; text-align: center; margin: 0; }
+.work-spiral-count { font: 600 .8rem/1.4 var(--font-mono, monospace); color: var(--chapter-accent); white-space: nowrap; }
+.work-spiral-controls { display: flex; gap: .35rem; }
+.work-spiral-controls button, .work-spiral-footer button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
+.work-spiral-controls button:disabled, .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
+.work-spiral-controls button:not(:disabled):hover { background: var(--surface-elevated); }
+.work-spiral-stage { position: relative; display: grid; place-items: center; min-height: 540px; padding: clamp(4rem, 8vw, 7rem) 0; perspective: 1200px; isolation: isolate; touch-action: pan-y; cursor: grab; }
+.work-spiral-stage[data-dragging="true"] { cursor: grabbing; user-select: none; }
+.work-spiral-track { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
+.work-spiral-axis { stroke: var(--chapter-stroke); stroke-width: 9; vector-effect: non-scaling-stroke; opacity: .7; }
+.work-spiral-helix { fill: none; stroke: var(--chapter-accent); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .55; }
+.work-spiral-plane { position: absolute; width: 39%; min-height: 10rem; display: flex; flex-direction: column; justify-content: center; gap: .55rem; padding: 1.4rem; border: 1px solid var(--chapter-stroke); border-left: 3px solid var(--chapter-accent); background: var(--chapter-panel); color: var(--text-primary); border-radius: 4px; pointer-events: none; transition: top .38s ease, left .38s ease, transform .38s ease, opacity .25s; overflow-wrap: anywhere; }
+.work-spiral-plane > span { font: 600 .7rem/1.4 var(--font-mono, monospace); color: var(--chapter-accent); }
+.work-spiral-plane > strong { font-size: clamp(1.1rem, 2.4vw, 2.2rem); line-height: 1.1; }
+.work-spiral-plane > small { color: var(--text-secondary); font-size: .78rem; line-height: 1.45; }
+.work-spiral-front { width: min(71%, 62rem); min-width: 0; position: relative; z-index: 5; transition: transform .38s ease; }
+.work-spiral-stage[data-dragging="true"] :is(.work-spiral-plane, .work-spiral-front) { transition: none; }
+.work-spiral-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; border-block: 1px solid var(--chapter-stroke); padding: .5rem 0; }
+.work-spiral-jump button { padding: .4rem .65rem; min-height: 44px; color: var(--text-secondary); border-bottom: 2px solid transparent; font: 500 .75rem/1.4 var(--font-mono, monospace); }
+.work-spiral-jump button[aria-current="true"] { color: var(--text-primary); border-color: var(--chapter-accent); }
+.work-spiral-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; font: .75rem/1.4 var(--font-mono, monospace); }
+.work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; color: var(--text-secondary); }
+.work-spiral-static { display: grid; gap: 1.5rem; }
+@media (max-width: 767px) {
+  .work-spiral-top { gap: .4rem; }
+  .work-spiral-top p { font-size: .7rem; }
+  .work-spiral-stage { min-height: 400px; padding: 5rem 0; perspective: 800px; }
+  .work-spiral-front { width: 94%; }
+  .work-spiral-plane { width: 58%; min-height: 7rem; padding: .65rem; }
+  .work-spiral-plane > small { display: none; }
+  .work-spiral-jump { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-spiral-stage :is(.work-spiral-front, .work-spiral-plane) { transition: none; }
+}
