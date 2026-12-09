@@ -758,7 +758,8 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-spiral-project[data-project-id="traffiq"] { background: #485c71; color: #fff; }
 .work-spiral-project[data-project-id="vidyavistaar"] { background: #71613e; color: #fff; }
 .work-spiral-project[data-active="true"] { border-color: var(--chapter-accent); }
-.work-spiral-project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.work-spiral-project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.work-spiral-tile .work-spiral-project { background: #191a1d; }
 .work-spiral-cover-fallback { display: grid; place-items: center; height: 100%; padding: .4rem; font-size: clamp(.75rem, 1.5vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
 .work-spiral-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; font: .75rem/1.4 var(--font-mono, monospace); }
 .work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; color: var(--text-secondary); }

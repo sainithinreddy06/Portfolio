@@ -5,7 +5,7 @@ import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, X, Pause, Play } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity } from './workSpiralGeometry';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity } from './workSpiralGeometry';
 import { getPosterImageUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
@@ -61,7 +61,7 @@ function ProjectCoverArtwork({ id }: { id: string }) {
     vidyavistaar: ['#51482e', '#d4b779', '#f2e6c9'],
   };
   const [bg, mid, bright] = colors[id] || ['#2d3941', '#92b4b0', '#e0ece7'];
-  return <svg aria-hidden="true" viewBox="0 0 320 220" className="work-spiral-cover-art" preserveAspectRatio="xMidYMid slice">
+  return <svg aria-hidden="true" viewBox="0 0 320 220" className="work-spiral-cover-art" preserveAspectRatio="xMidYMid meet">
     <rect width="320" height="220" fill={bg}/>
     {id === 'pravaah' ? <>
       {Array.from({length: 10}, (_, i)=><path key={i} d={'M-20 '+(i*26)+' C90 '+(100+i*15)+', 200 '+(-50+i*25)+', 340 '+(40+i*25)} stroke={i%3===0?bright:mid} strokeWidth={i%3===0?4:1.5} fill="none" opacity=".75"/>)}
@@ -96,13 +96,29 @@ function ProjectCover({ project }: { project: ProjectItem }) {
     : <ProjectCoverArtwork id={project.id.toLowerCase()} />;
 }
 
+function readSpiralScroll(element: HTMLDivElement, count: number) {
+  if (count < 2) return 0;
+  const rect = element.getBoundingClientRect();
+  const tile = element.querySelector<HTMLElement>('[data-spiral-slot="0"]');
+  const world = element.querySelector<HTMLElement>('.work-spiral-world');
+  if (!tile || !world) return 0;
+  const tileMatrix = new DOMMatrixReadOnly(getComputedStyle(tile).transform);
+  const worldMatrix = new DOMMatrixReadOnly(getComputedStyle(world).transform);
+  const firstY = getSpiralPose(0, 0, count).y;
+  const pitch = tileMatrix.m42 / firstY;
+  const radius = tileMatrix.m43 + 2;
+  const perspective = parseFloat(getComputedStyle(element).perspective);
+  const tilt = Math.atan2(worldMatrix.m23, worldMatrix.m33) * 180 / Math.PI;
+  const viewportCenter = 76 + Math.max(0, window.innerHeight - 76) / 2;
+  return scrollSpiralPosition(viewportCenter - (rect.top + rect.height / 2), count, pitch, radius, perspective, tilt);
+}
+
 function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const reducedMotion = useReducedMotion();
   const [selected, setSelected] = useState(0);
   const [dragPosition, setDragPosition] = useState<number | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const scrollTrack = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [idlePaused, setIdlePaused] = useState(false);
   const [inView, setInView] = useState(false);
@@ -118,9 +134,8 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     const next = clampSpiral(index, count);
     setSelected(next);
     setDragPosition(null);
-    if (!reducedMotion && scrollTrack.current && count > 1) {
-      const rect = scrollTrack.current.getBoundingClientRect();
-      selectionAnchor.current = { natural: scrollSpiralPosition(76 - rect.top, count, rect.height), selected: next };
+    if (!reducedMotion && stage.current && count > 1) {
+      selectionAnchor.current = { natural: readSpiralScroll(stage.current, count), selected: next };
       setScrollPosition(next);
     }
   };
@@ -138,11 +153,11 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     let frame = 0;
     const update = () => {
       frame = 0;
-      if (!scrollTrack.current || gesture.current?.axis) return;
-      const rect = scrollTrack.current.getBoundingClientRect();
+      if (!stage.current || gesture.current?.axis) return;
+      const rect = stage.current.getBoundingClientRect();
       if (rect.bottom <= 76 || rect.top >= window.innerHeight) selectionAnchor.current = null;
-      const natural = scrollSpiralPosition(76 - rect.top, count, rect.height);
-      setScrollPosition(applySpiralSelection(natural, count, selectionAnchor.current));
+      const natural = readSpiralScroll(stage.current, count);
+      setScrollPosition(settleSpiralPosition(applySpiralSelection(natural, count, selectionAnchor.current), count));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -196,7 +211,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
 
   return (
     <div className="work-spiral" aria-label="Interactive spiral project gallery">
-      {!reducedMotion && <div ref={scrollTrack} className="work-spiral-scroll-track">
+      {!reducedMotion && <div className="work-spiral-scroll-track">
         <div className="work-spiral-top">
           <span className="work-spiral-count" aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
           <p>Scroll or drag to spin · Select a cover</p>
@@ -218,7 +233,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
               const project = Number.isInteger(index) ? projects[index] : undefined;
               const pose = getSpiralPose(slot, 0, count);
               const shade = getSpiralFaceShade(pose.angle - position * SPIRAL_STEP);
-              return <div key={slot} className="work-spiral-tile" style={{
+              return <div key={slot} data-spiral-slot={slot} className="work-spiral-tile" style={{
                 transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius))',
                 '--spiral-shade': shade,
                 '--spiral-label-opacity': getSpiralLabelOpacity(pose.angle - position * SPIRAL_STEP),

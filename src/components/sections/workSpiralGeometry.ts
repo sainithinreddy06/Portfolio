@@ -1,11 +1,11 @@
 export const SPIRAL_STEP = 135;
 export const SLOTS_PER_PROJECT = 6;
 export const SLOT_STEP = SPIRAL_STEP / SLOTS_PER_PROJECT;
-export const SPIRAL_PANEL_COUNT = 80;
+export const SPIRAL_DUMMY_TARGET = 30;
 
 export function getSpiralPanelCount(count: number) {
-  // Preserve real project panels if the repository collection eventually outgrows 80 slots.
-  return count <= 0 ? 0 : Math.max(SPIRAL_PANEL_COUNT, (count - 1) * SLOTS_PER_PROJECT + 1);
+  // Preserve the real projects and their 135-degree spacing as the collection grows.
+  return count <= 0 ? 0 : Math.max(count + SPIRAL_DUMMY_TARGET, (count - 1) * SLOTS_PER_PROJECT + 1);
 }
 
 export function clampSpiral(position: number, count: number) {
@@ -25,10 +25,24 @@ export function getSpiralSlots(count: number) {
   return Array.from({ length }, (_, i) => start + i);
 }
 
-// Finish the rotation while the gallery is still passing through the viewport.
-export function scrollSpiralPosition(offset: number, count: number, galleryHeight: number) {
-  const travel = Math.max(1, galleryHeight * .72);
-  return clampSpiral(offset / travel * Math.max(0, count - 1), count);
+// Invert the perspective projection of a front-facing poster at the viewport's center.
+export function scrollSpiralPosition(screenY: number, count: number, pitch: number, radius: number, perspective: number, tilt: number) {
+  if (count <= 1 || pitch <= 0 || perspective <= 0) return 0;
+  const sin = Math.sin(tilt * Math.PI / 180);
+  const cos = Math.cos(tilt * Math.PI / 180);
+  const divisor = perspective * cos + screenY * sin;
+  const worldY = (screenY * (perspective - radius * cos) + perspective * radius * sin) / Math.max(1, divisor);
+  const firstY = getSpiralPose(0, 0, count).y * pitch;
+  return clampSpiral((worldY - firstY) / (pitch * SLOTS_PER_PROJECT), count);
+}
+
+// Dwell briefly at each front-facing poster and rotate smoothly between projects.
+export function settleSpiralPosition(position: number, count: number) {
+  const value = clampSpiral(position, count);
+  const index = Math.floor(value);
+  const fraction = value - index;
+  const t = Math.max(0, Math.min(1, (fraction - .18) / .64));
+  return index + t * t * (3 - 2 * t);
 }
 
 export function applySpiralSelection(natural: number, count: number, anchor: { natural: number; selected: number } | null) {
