@@ -73,7 +73,13 @@ jobs:
         run: npm test
 
       - name: Build production bundle
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: portfolio-build-private-canary
+          VITE_PRIVATE_CANARY: portfolio-build-private-canary
+          VITE_API_ORIGIN_EXTRA: portfolio-build-private-canary
         run: npm run build
+      - name: Check client artifacts for private build markers and source maps
+        run: node scripts/check-built-client.mjs
 
       - name: Install isolated browser test tools
         run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund lighthouse@13.6.0 axe-core@4.14.1 puppeteer-core@25.18.1

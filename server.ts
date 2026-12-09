@@ -138,13 +138,18 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || process.env.APP_URL || '
   .filter(Boolean);
 
 function allowedFrontend(origin: string) {
-  return (ALLOWED_ORIGINS.includes(origin) && !ALLOWED_ORIGINS.includes('*')) ||
-    (!IS_PROD && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));
+  const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (local && !IS_PROD) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:' && url.origin === origin &&
+      ALLOWED_ORIGINS.includes(origin) && !ALLOWED_ORIGINS.includes('*');
+  } catch { return false; }
 }
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const origin = req.headers.origin;
-  if (req.path.startsWith('/api/') || /^\/admin\/?$/i.test(req.path)) res.set('Cache-Control', 'no-store');
+  if (req.path.startsWith('/api/') || req.path === '/resume.pdf' || /^\/admin\/?$/i.test(req.path)) res.set('Cache-Control', 'no-store');
 
   if (IS_PROD) res.set('Strict-Transport-Security', 'max-age=31536000');
   res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');

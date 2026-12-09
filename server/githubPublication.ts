@@ -121,7 +121,9 @@ export function publicSnapshot() {
       return publicUrls.has(`https://github.com/${owner}/${repo.replace(/\.git$/i, '')}`.toLowerCase());
     } catch { return false; }
   }
+  const publicSlugs = new Set(projects.flatMap(project => [project.id, project.caseStudySlug]));
   for (const [slug, study] of Object.entries(caseStudies)) {
+    if (!publicSlugs.has(slug)) { delete caseStudies[slug]; continue; }
     if (!allowedLink(study.repoUrl)) caseStudies[slug] = { ...study, repoUrl: undefined };
   }
   const syncedRepositories = Object.fromEntries(Object.entries(store.syncedRepositories)

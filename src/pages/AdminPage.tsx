@@ -107,12 +107,6 @@ export const AdminPage: React.FC = () => {
     const verifySession = async () => {
       setIsVerifyingSession(true);
       try {
-        // Remove credentials left behind by older builds.
-        sessionStorage.removeItem('sai_nithin_admin_auth');
-        sessionStorage.removeItem('sai_nithin_admin_token');
-        localStorage.removeItem('sai_nithin_admin_token');
-      } catch { /* Browser storage may be disabled. */ }
-      try {
         const res = await adminRequest('/api/admin/verify');
         if (res.ok) {
           const data = await readApiJson(res);

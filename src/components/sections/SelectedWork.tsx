@@ -48,7 +48,6 @@ export const SelectedWork: React.FC = () => {
       setSyncFeedback('Projects updated with latest repository metadata.');
       setTimeout(() => setSyncFeedback(null), 4000);
     } catch (err: any) {
-      console.error('Failed to sync repositories:', err);
       setSyncFeedback(err?.message || 'GitHub sync failed. Showing the last saved project data.');
       setTimeout(() => setSyncFeedback(null), 4000);
     } finally {

@@ -27,6 +27,7 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
     visible: false, caseStudySlug: 'editor-only' });
   content.caseStudies['editor-only'] = { ...Object.values(content.caseStudies)[0], title: 'Unpublished fixture' };
   content.caseStudies['withheld-study'] = { ...Object.values(content.caseStudies)[0], title: legacy.name };
+  content.caseStudies['orphan-draft'] = { ...Object.values(content.caseStudies)[0], title: 'Unpublished fixture' };
   const seed = { content, lastUpdated: '2025-01-01', syncedRepositories: { 101: { repoId: 101, name: legacy.name } } };
   const storePath = path.join(dir, 'data/syncedPortfolio.json');
   await writeFile(storePath, JSON.stringify(seed));
@@ -46,7 +47,7 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
   await writeFile(path.join(dir, 'hold-initial-read'), '');
   const child = fork(new URL('./fixtures/publication-server.mjs', import.meta.url), ['--production', '--port', '0'], {
     cwd: dir, execArgv: ['--import', import.meta.resolve('tsx')], silent: true,
-    env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, NODE_ENV: 'production',
+    env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, NODE_ENV: 'production', ALLOWED_ORIGINS: 'https://editor.example.invalid',
       ADMIN_EMAIL: 'editor@example.invalid', ADMIN_PASSWORD: 'disposable-password',
       GITHUB_WEBHOOK_SECRET: 'fixture-key', GITHUB_USERNAME: 'owner', GITHUB_TOKEN: 'fixture-token',
       SUPABASE_URL: 'https://storage.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture-role' },
@@ -118,6 +119,12 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
   });
   await t.test('browser session is HttpOnly, header-bound for writes and revocable', async () => {
     const browser = { 'X-Portfolio-Session': '1' };
+    const trusted = 'https://editor.example.invalid';
+    const preflight = await fetch(`http://127.0.0.1:${port}/api/admin/login`, { method: 'OPTIONS',
+      headers: { Origin: trusted, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'x-portfolio-session,content-type' } });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get('access-control-allow-origin'), trusted);
+    assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
     const response = await post('/api/admin/login', { email: 'editor@example.invalid', password: 'disposable-password' }, browser);
     assert.equal(response.status, 200);
     assert.equal((await response.json()).token, undefined);
@@ -221,6 +228,16 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
     assert.equal((await post('/api/portfolio/resume/rollback', { versionId: first.version.id }, auth)).status, 200);
     const served = await fetch(`http://127.0.0.1:${port}/resume.pdf`, { redirect: 'manual' });
     assert.equal(served.headers.get('location'), first.version.fileUrl);
+    const asset = (url: string) => fetch(`http://127.0.0.1:${port}${url}`, { redirect: 'manual' });
+    assert.equal((await asset(first.version.fileUrl)).status, 302);
+    assert.equal((await asset(second.version.fileUrl)).status, 404);
+    const unavailable = await archive();
+    unavailable.content.profile.resume.isAvailable = false;
+    assert.equal((await post('/api/portfolio/save', unavailable, auth)).status, 200);
+    for (const url of ['/resume.pdf', '/api/portfolio/resume', first.version.fileUrl]) {
+      assert.equal((await asset(url)).status, 404);
+    }
+    assert.equal((await snapshot()).content.profile.resume.fileUrl, '#resume-view');
     assert.equal((await snapshot()).content.profile.resume.versions, undefined);
     assert.equal((await post('/api/portfolio/save', { content: changed, lastUpdated: before.lastUpdated }, auth)).status, 409);
     assert.equal((await post('/api/portfolio/photo', { imageUrl: '//example.invalid' }, auth)).status, 400);
