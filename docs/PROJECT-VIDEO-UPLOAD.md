@@ -21,3 +21,9 @@ Poster troubleshooting: use a public direct HTTPS image URL (such as a public Su
 A saved Google Drive image sharing URL is converted to Google's thumbnail endpoint at display time; existing records need no migration. Public sharing is required and the thumbnail endpoint is not guaranteed stable, so use the admin image-load check. Direct HTTPS images still work and failures fall back to the built-in cover.
 
 Uploaded posters use the private asset bucket. The editor checks image signatures, MIME and the 5 MiB upload limit. Treat externally hosted posters and Drive thumbnails as public media.
+
+## Playback release verification
+
+Use a real published MP4/WebM and check single-click inline playback, audio, captions, poster, MIME type, byte-range seeking, CORS, encoded resolution, fullscreen, keyboard access, broken-media recovery and mobile layout. Verify public Drive playback signed out and check physical Android and iOS devices as well as desktop browsers. Run the built-site browser checks in `scripts/check-media-browser.mjs` and `scripts/check-browser.mjs`; synthetic fixtures do not prove real hosted playback or 1080p quality. The media check can write disposable screenshots with `--screenshots` to the isolated browser-tools directory. Verify network requests and media licensing before release. Deployment and storage-policy changes require owner approval.
+
+Historical implementation and benchmark evidence: [initial showcase report](https://github.com/sainithinreddy06/Portfolio/blob/75e09400ac24da45fc631ab8ba2b80930619a00a/docs/PROJECT-VIDEO.md) and [player verification report](https://github.com/sainithinreddy06/Portfolio/blob/75e09400ac24da45fc631ab8ba2b80930619a00a/docs/PROJECT-VIDEO-PLAYER.md).

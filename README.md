@@ -353,6 +353,7 @@ Production configuration, service availability and external integration settings
 | [Deployment Readiness](docs/READINESS.md) | Production readiness and verification |
 | [Privacy and Accessibility](docs/PRIVACY-ACCESSIBILITY.md) | Privacy and accessibility considerations |
 | [Search Discovery](docs/SEARCH-DISCOVERY.md) | Search visibility and discovery |
+| [Project Video Uploads](docs/PROJECT-VIDEO-UPLOAD.md) | Media configuration and playback verification |
 | [GitHub Workflows](.github/workflows/) | Automated integration and security checks |
 
 ## Author
