@@ -707,7 +707,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #about .about-opening h2 { font-size: clamp(2rem, 3.8vw, 3.75rem); letter-spacing: -.045em; }
 
 
-/* 03 / Work — a vertical 3D helix of equal-sized, double-sided covers. */
+/* 03 / Work — a vertical 3D helix with a featured front-facing cover. */
 #work {
   overflow: clip;
   padding-block: clamp(1.75rem, 2.6vw, 2.75rem) clamp(2.25rem, 3.2vw, 3.25rem);
@@ -748,7 +748,7 @@ html.light #work {
   --spiral-tile-width: clamp(46px, 10vw, 125px);
   --spiral-tile-height: calc(var(--spiral-tile-width) * .68);
   position: relative;
-  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 104px);
+  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 204px);
   perspective: max(1250px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
@@ -765,6 +765,19 @@ html.light #work {
 .work-spiral-tile { position: absolute; width: var(--spiral-tile-width); height: var(--spiral-tile-height); left: calc(var(--spiral-tile-width) * -.5); top: calc(var(--spiral-tile-height) * -.5); transform-style: preserve-3d; }
 .work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .work-spiral-project, .work-spiral-empty { transform: translateZ(2px); }
+.work-spiral-tile {
+  --spiral-scale: calc(1 + .8 * var(--spiral-feature, 0));
+  --spiral-lift: calc(12px * var(--spiral-feature, 0));
+}
+.work-spiral-tile .work-spiral-project {
+  transform: translateZ(calc(2px + var(--spiral-lift))) scale(var(--spiral-scale));
+  transition: transform .35s cubic-bezier(.18,.65,.25,1);
+}
+.work-spiral-tile .work-spiral-back {
+  transform: rotateY(180deg) translateZ(2px) scale(var(--spiral-scale));
+  transition: transform .35s cubic-bezier(.18,.65,.25,1);
+}
+.work-spiral-stage[data-dragging="true"] :is(.work-spiral-project, .work-spiral-back) { transition: none; }
 .work-spiral-project::after, .work-spiral-empty::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .20), inset 0 -2px 0 rgb(0 0 0 / .20);
@@ -874,7 +887,17 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
   pointer-events: none; overflow-wrap: anywhere; text-shadow: 0 1px 4px var(--chapter-bg);
 }
 .work-spiral-stage[data-dragging="true"] .work-spiral-caption { transition: none; }
-.work-spiral-tile .work-spiral-caption { left: -25%; width: 150%; font-size: clamp(.625rem, .95vw, .8rem); }
+.work-spiral-tile .work-spiral-caption {
+  --caption-base: clamp(.625rem, .95vw, .8rem);
+  --caption-featured: clamp(.8rem, 2vw, 20px);
+  width: calc(150% * var(--spiral-scale));
+  left: calc((100% - 150% * var(--spiral-scale)) / 2);
+  top: calc(100% + 5px + var(--spiral-tile-height) * .4 * var(--spiral-feature, 0));
+  font-size: calc(var(--caption-base) + (var(--caption-featured) - var(--caption-base)) * var(--spiral-feature, 0));
+  transform: translateZ(calc(3px + var(--spiral-lift)));
+  transition: opacity .28s ease-out, top .35s cubic-bezier(.18,.65,.25,1), width .35s cubic-bezier(.18,.65,.25,1), left .35s cubic-bezier(.18,.65,.25,1), font-size .35s cubic-bezier(.18,.65,.25,1), transform .35s cubic-bezier(.18,.65,.25,1);
+}
+.work-spiral-stage[data-dragging="true"] .work-spiral-tile .work-spiral-caption { transition: none; }
 .work-spiral-static > div { margin-bottom: 1.5rem; }
 .work-spiral-static .work-spiral-caption { opacity: 1; transform: none; }
 .work-spiral-dialog { overscroll-behavior: contain; }
@@ -883,5 +906,5 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 
 @media (prefers-reduced-motion: reduce) {
   .work-spiral-world { animation: none; }
-  .work-spiral-rotor, .work-spiral-face::after, .work-spiral-caption { transition: none; }
+  .work-spiral-rotor, .work-spiral-face::after, .work-spiral-tile .work-spiral-caption, .work-spiral-tile .work-spiral-project, .work-spiral-tile .work-spiral-back { transition: none; }
 }

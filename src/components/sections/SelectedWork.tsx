@@ -5,7 +5,7 @@ import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity } from './workSpiralGeometry';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress } from './workSpiralGeometry';
 import { getPosterImageUrl, isGalleryPosterUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
@@ -225,9 +225,11 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
               const project = Number.isInteger(index) ? projects[index] : undefined;
               const pose = getSpiralPose(slot, 0, count);
               const shade = getSpiralFaceShade(pose.angle - position * SPIRAL_STEP);
+              const feature = project ? getSpiralFeatureProgress(index, position) : 0;
               return <div key={slot} data-spiral-slot={slot} className="work-spiral-tile" style={{
                 transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius))',
-                '--spiral-shade': shade,
+                '--spiral-shade': shade * (1 - feature),
+                '--spiral-feature': feature,
                 '--spiral-label-opacity': getSpiralLabelOpacity(pose.angle - position * SPIRAL_STEP),
               } as React.CSSProperties}>
                 {project ? <>

@@ -68,3 +68,9 @@ export function getSpiralLabelOpacity(angle: number) {
   const facing = Math.cos(angle * Math.PI / 180);
   return Math.max(0, Math.min(1, (facing - .25) / .45));
 }
+
+// Only the current project grows, easing in within 45 degrees of the front.
+export function getSpiralFeatureProgress(index: number, position: number) {
+  const t = Math.max(0, 1 - Math.abs(index - position) * 3);
+  return t * t * (3 - 2 * t);
+}

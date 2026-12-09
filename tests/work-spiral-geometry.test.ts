@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, SPIRAL_DUMMY_TARGET, getSpiralPanelCount, SLOT_STEP, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity } from '../src/components/sections/workSpiralGeometry.ts';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, SPIRAL_DUMMY_TARGET, getSpiralPanelCount, SLOT_STEP, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress } from '../src/components/sections/workSpiralGeometry.ts';
 test('projects are 135 degrees apart and the full helix stays vertically centered', () => {
   assert.equal(SPIRAL_STEP, 135); assert.equal(SLOTS_PER_PROJECT, 6);
   assert.equal(SLOT_STEP, 22.5); assert.equal(SPIRAL_DUMMY_TARGET, 30);
@@ -70,5 +70,19 @@ test('about 30 dummy panels with all projects preserved and balanced decorative 
     if (count <= 7) assert.equal(slots.length, count + 30);
     assert.equal(slots.filter(slot => slot >= 0 && slot <= (count - 1) * 6 && slot % 6 === 0).length, count);
     assert.equal(getSpiralPose(slots[0], 0, count).y, -getSpiralPose(slots[slots.length - 1], 0, count).y);
+  }
+});
+
+
+test('only the current front-facing project enlarges smoothly to 1.8 times normal size', () => {
+  assert.equal(getSpiralFeatureProgress(2, 2), 1);
+  assert.equal(getSpiralFeatureProgress(2, 2.5), 0);
+  assert.equal(getSpiralFeatureProgress(2, 2 + 1/3) < 1e-12, true);
+  assert.ok(Math.abs(getSpiralFeatureProgress(2, 2 + 1/6) - .5) < 1e-12);
+  for (let step = 0; step <= 400; step++) {
+    const position = step / 100;
+    const scales = Array.from({ length: 5 }, (_, index) => 1 + .8 * getSpiralFeatureProgress(index, position));
+    assert.ok(scales.every(scale => scale >= 1 && scale <= 1.8));
+    assert.ok(scales.filter(scale => scale > 1).length <= 1);
   }
 });
