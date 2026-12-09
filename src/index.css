@@ -743,13 +743,13 @@ html.light #work {
 .work-spiral-footer button, .work-spiral-dialog-bar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
 .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
 .work-spiral-stage {
-  --spiral-radius: clamp(96px, 25vw, 290px);
+  --spiral-radius: clamp(96px, 27vw, 340px);
   --spiral-pitch: clamp(14px, 2.2vw, 27px);
-  --spiral-tile-width: clamp(46px, 8vw, 96px);
-  --spiral-tile-height: calc(var(--spiral-tile-width) * 1.15);
+  --spiral-tile-width: clamp(46px, 10vw, 125px);
+  --spiral-tile-height: calc(var(--spiral-tile-width) * .68);
   position: relative;
-  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 64px);
-  perspective: max(1100px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
+  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 104px);
+  perspective: max(1250px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
 .work-spiral-stage[data-dragging="true"] { cursor: grabbing; }
@@ -814,7 +814,7 @@ html.light #work .work-spiral-footer {
 .work-spiral-dialog::backdrop { background: rgb(0 0 0 / .72); }
 .work-spiral-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
 @media (max-width: 767px) {
-  .work-spiral-stage { --spiral-radius: clamp(86px, 29vw, 205px); --spiral-tile-width: clamp(32px, 9.5vw, 68px); --spiral-pitch: clamp(12px, 2.25vw, 20px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
+  .work-spiral-stage { --spiral-radius: clamp(86px, 29vw, 205px); --spiral-tile-width: clamp(32px, 10.5vw, 80px); --spiral-pitch: clamp(12px, 2.25vw, 20px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
 
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
