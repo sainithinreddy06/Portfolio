@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, SPIRAL_END_SLOTS, SLOT_STEP, scrollSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity } from '../src/components/sections/workSpiralGeometry.ts';
 test('projects are 135 degrees apart and the full helix stays vertically centered', () => {
-  assert.equal(SPIRAL_STEP, 135); assert.equal(SLOTS_PER_PROJECT, 4);
-  assert.equal(SLOT_STEP, 33.75); assert.equal(SPIRAL_END_SLOTS, 12);
+  assert.equal(SPIRAL_STEP, 135); assert.equal(SLOTS_PER_PROJECT, 6);
+  assert.equal(SLOT_STEP, 22.5); assert.equal(SPIRAL_END_SLOTS, 12);
   for (let i = 0; i < 5; i++) {
-    assert.deepEqual(getSpiralPose(i*4, i, 5), {angle: 0, y: i*4 - 8});
-    assert.equal(getSpiralPose(i*4+4, i, 5).angle, 135);
-    assert.equal(getSpiralPose(i*4+1, i, 5).angle, 33.75);
+    assert.deepEqual(getSpiralPose(i*6, i, 5), {angle: 0, y: i*6 - 12});
+    assert.equal(getSpiralPose(i*6+6, i, 5).angle, 135);
+    assert.equal(getSpiralPose(i*6+1, i, 5).angle, 22.5);
   }
-  assert.equal(getSpiralSlots(5).length, 41);
-  assert.equal(getSpiralPose(-12, 0, 5).y, -20);
-  assert.equal(getSpiralPose(28, 4, 5).y, 20);
-  assert.equal(getSpiralSlots(5).filter(slot => slot >= 0 && slot <= 16 && slot % SLOTS_PER_PROJECT === 0).length, 5);
+  assert.equal(getSpiralSlots(5).length, 49);
+  assert.equal(getSpiralPose(-12, 0, 5).y, -24);
+  assert.equal(getSpiralPose(36, 4, 5).y, 24);
+  assert.equal(getSpiralSlots(5).filter(slot => slot >= 0 && slot <= 24 && slot % SLOTS_PER_PROJECT === 0).length, 5);
 });
 test('native scroll drives a bounded reversible position', () => {
   assert.equal(scrollSpiralPosition(-100, 5, 500), 0);
@@ -24,7 +24,7 @@ test('native scroll drives a bounded reversible position', () => {
   assert.deepEqual(getSpiralSlots(0), []);
   for (let i=0; i<30; i++) {
     const slots = getSpiralSlots(30);
-    assert.ok(slots.includes(i*4) && slots.length === 141);
+    assert.ok(slots.includes(i*6) && slots.length === 199);
   }
 });
 test('manual rotation does not require a page jump and preserves the scroll endpoints', () => {

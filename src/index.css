@@ -720,10 +720,10 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-spiral-controls button:disabled, .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
 .work-spiral-controls button:not(:disabled):hover { background: var(--surface-elevated); }
 .work-spiral-stage {
-  --spiral-radius: clamp(88px, 21vw, 250px);
-  --spiral-pitch: clamp(19px, 2.5vw, 30px);
-  --spiral-tile-width: clamp(60px, 11vw, 136px);
-  --spiral-tile-height: calc(var(--spiral-tile-width) * .72);
+  --spiral-radius: clamp(96px, 25vw, 290px);
+  --spiral-pitch: clamp(14px, 2.2vw, 27px);
+  --spiral-tile-width: clamp(46px, 8vw, 96px);
+  --spiral-tile-height: calc(var(--spiral-tile-width) * 1.15);
   position: relative;
   height: max(100svh, calc(var(--spiral-span) * var(--spiral-pitch) * 1.5 + var(--spiral-tile-height) * 1.5 + var(--spiral-radius) * .45 + 110px));
   perspective: max(1100px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
@@ -757,7 +757,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-spiral-project[data-project-id="surestep"] { background: #365a46; color: #fff; }
 .work-spiral-project[data-project-id="traffiq"] { background: #485c71; color: #fff; }
 .work-spiral-project[data-project-id="vidyavistaar"] { background: #71613e; color: #fff; }
-.work-spiral-project[data-active="true"] { border: 2px solid var(--chapter-accent); }
+.work-spiral-project[data-active="true"] { border-color: var(--chapter-accent); }
 .work-spiral-project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .work-spiral-cover-fallback { display: grid; place-items: center; height: 100%; padding: .4rem; font-size: clamp(.75rem, 1.5vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
 .work-spiral-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; font: .75rem/1.4 var(--font-mono, monospace); }
@@ -770,11 +770,13 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 @media (max-width: 767px) {
   .work-spiral-top { gap: .4rem; }
   .work-spiral-top p { font-size: .7rem; }
-  .work-spiral-stage { --spiral-radius: clamp(96px, 29vw, 190px); --spiral-tile-width: clamp(52px, 15vw, 104px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
+  .work-spiral-stage { --spiral-radius: clamp(86px, 29vw, 205px); --spiral-tile-width: clamp(32px, 9.5vw, 68px); --spiral-pitch: clamp(12px, 2.25vw, 20px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
 
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
-.work-spiral-empty, .work-spiral-back { background: #191a1d; border-color: #45474a; }
+.work-spiral-empty, .work-spiral-back { background: #202123; border-color: #3b3c3e; }
+.work-spiral-empty::after { background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .65)); }
+.work-spiral-back { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .065), inset -1px -1px 0 rgb(0 0 0 / .3); }
 .work-spiral-project { box-shadow: 0 5px 12px rgb(0 0 0 / .23), inset 0 0 0 1px rgb(255 255 255 / .12); }
 .work-spiral-caption {
   position: absolute; top: calc(100% + 5px); left: 0; width: 100%; text-align: center;
@@ -784,6 +786,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   pointer-events: none; overflow-wrap: anywhere; text-shadow: 0 1px 4px var(--chapter-bg);
 }
 .work-spiral-stage[data-dragging="true"] .work-spiral-caption { transition: none; }
+.work-spiral-tile .work-spiral-caption { left: -25%; width: 150%; font-size: clamp(.625rem, .95vw, .8rem); }
 .work-spiral-static > div { margin-bottom: 1.5rem; }
 .work-spiral-static .work-spiral-caption { opacity: 1; transform: none; }
 .work-spiral-dialog { overscroll-behavior: contain; }

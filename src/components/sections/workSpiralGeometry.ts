@@ -1,5 +1,5 @@
 export const SPIRAL_STEP = 135;
-export const SLOTS_PER_PROJECT = 4;
+export const SLOTS_PER_PROJECT = 6;
 export const SLOT_STEP = SPIRAL_STEP / SLOTS_PER_PROJECT;
 export const SPIRAL_END_SLOTS = 12;
 
@@ -15,7 +15,7 @@ export function getSpiralPose(slot: number, position: number, count: number) {
 
 export function getSpiralSlots(count: number) {
   if (count <= 0) return [];
-  // Include extra black panels between projects and just over one turn at each end.
+  // Keep the upright panels densely spaced around the circumference, with decorative ends.
   return Array.from({ length: (count - 1) * SLOTS_PER_PROJECT + 2 * SPIRAL_END_SLOTS + 1 }, (_, i) => i - SPIRAL_END_SLOTS);
 }
 
