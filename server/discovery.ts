@@ -32,8 +32,8 @@ export function sitemapXml(paths: string[]) {
 export function projectMetadata(html: string, page: ReturnType<typeof publicProjectPages>[number]) {
   const url = siteOrigin + page.path;
   const replaceMeta = (source: string, attribute: string, key: string, value: string) =>
-    source.replace(new RegExp('<meta\\s+' + attribute + '="' + key + '"\\s+content="[^"]*"\\s*/?>'), () =>
-      '<meta ' + attribute + '="' + key + '" content="' + escapeMarkup(value) + '" />');
+    source.replace(new RegExp('<meta\\s+' + attribute + '="' + key + '"\\s+content="([^"]*)"\\s*/?>'), (_tag, original: string) =>
+      '<meta ' + attribute + '="' + key + '" content="' + escapeMarkup(value) + '" data-home-content="' + original + '" />');
   let result = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeMarkup(page.title) + '</title>')
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => '<link rel="canonical" href="' + escapeMarkup(url) + '" />');
   for (const [attribute, key, value] of [

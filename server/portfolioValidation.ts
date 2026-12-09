@@ -8,7 +8,7 @@ export function isSafeAssetUrl(value: unknown): value is string {
   if (value.startsWith('/')) return !value.startsWith('//');
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password;
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
   } catch { return false; }
 }
 
@@ -27,4 +27,47 @@ export function isPortfolioContent(value: any): value is PortfolioContent {
   if (!Object.values(value.caseStudies).every((study: any) => study && (!study.repoUrl || isSafeAssetUrl(study.repoUrl)) &&
     ['architectureFlow', 'technicalDecisions', 'challenges', 'lessons', 'futureWork', 'stack'].every(key => Array.isArray(study[key])))) return false;
   return value.projects.every((project: any) => project && (project.visible === undefined || typeof project.visible === 'boolean') && (!project.deploymentInfo || isSafeAssetUrl(project.deploymentInfo.url)) && typeof project.id === 'string' && typeof project.name === 'string' && project.name.trim() && typeof project.description === 'string' && Array.isArray(project.stack) && project.stack.every((s: unknown) => typeof s === 'string') && Array.isArray(project.features) && [project.githubUrl, project.liveUrl].every(url => !url || isSafeAssetUrl(url)) && !projectVideoError(project));
+}
+
+const textList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(entry => typeof entry === 'string');
+
+const textFields = (value: any, keys: string[]) =>
+  value && typeof value === 'object' && keys.every(key => typeof value[key] === 'string');
+
+const optionalText = (value: any, keys: string[]) =>
+  keys.every(key => value[key] === undefined || typeof value[key] === 'string');
+
+const diagramNode = (node: any) =>
+  textFields(node, ['id', 'label', 'status']) && optionalText(node, ['sublabel']);
+
+export function validEditorContent(value: unknown): value is PortfolioContent {
+  if (!isPortfolioContent(value)) return false;
+  return typeof value.profile.resume.isAvailable === 'boolean' &&
+    value.projects.every(project =>
+      project.features.every(f => textFields(f, ['name', 'status']) && optionalText(f, ['note'])) &&
+      optionalText(project, ['tagline', 'summary', 'category', 'caseStudySlug']) &&
+      (!project.architectureFlow || (textFields(project.architectureFlow, ['title', 'summary']) &&
+        Array.isArray(project.architectureFlow.nodes) && project.architectureFlow.nodes.every(diagramNode)))) &&
+    Object.values(value.caseStudies).every(study =>
+      textFields(study, ['title', 'overview']) && study.architectureFlow.every(diagramNode) &&
+      study.technicalDecisions.every(item => textFields(item, ['decision', 'rationale'])) &&
+      study.futureWork.every(item => textFields(item, ['item', 'status'])) &&
+      [study.challenges, study.lessons, study.stack].every(textList));
+}
+
+export function isResumeChange(change: any): boolean {
+  if (!textFields(change, ['id', 'category', 'action'])) return false;
+  const input = change.incomingValue;
+  switch (change.category) {
+    case 'skill': return change.action === 'add' && typeof input === 'string' && input.trim().length > 0;
+    case 'profile': return change.action === 'update' && typeof input === 'string' &&
+      ['profile-email-update', 'profile-positioning-update'].includes(change.id);
+    case 'experience': return change.action === 'add' && textFields(input, ['id', 'role', 'organization', 'period', 'type']);
+    case 'project':
+      if (change.action === 'update') return textList(input);
+      return change.action === 'add' && textFields(input, ['name', 'description']) &&
+        (!input.stack || textList(input.stack)) && [input.githubUrl, input.liveUrl].every(url => !url || isSafeAssetUrl(url));
+    default: return false;
+  }
 }

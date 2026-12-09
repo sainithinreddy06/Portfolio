@@ -112,7 +112,7 @@ const initialStore = initializePortfolioStore().then(() => {
   console.log(`[PortfolioStore] Initial read finished in ${Math.round(performance.now() - storeStart)} ms (${storageStatus()}).`);
 });
 
-import { isPortfolioContent, isSafeAssetUrl } from './server/portfolioValidation';
+import { isSafeAssetUrl, isResumeChange, validEditorContent } from './server/portfolioValidation';
 import { publicProjectPages, sitemapXml, llmsText, projectMetadata } from './server/discovery';
 
 function validAssetRequest(sources: unknown[], reset: unknown, metadata: [unknown, number][]) {
@@ -186,7 +186,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use('/api', (req, res, next) => {
   const cookiePresent = req.headers.cookie?.split(';').some(item => item.trim().startsWith(sessionCookie + '='));
   const origin = req.get('origin');
-  const ownOrigin = (IS_PROD ? 'https://' : req.protocol + '://') + req.get('host');
+  const host = req.get('host');
+  const ownOrigin = IS_PROD && !['127.0.0.1', 'localhost', '[::1]'].includes(req.hostname)
+    ? 'https://' + host : req.protocol + '://' + host;
   if (req.get('X-Portfolio-Session') && origin && origin !== ownOrigin && !allowedFrontend(origin)) {
     return res.status(403).json({ success: false, error: 'Untrusted session origin.' });
   }
@@ -356,7 +358,7 @@ app.use(['/api', '/resume.pdf', '/images/profile-photo.:ext'], (_req, _res, next
 /**
  * Storage health check endpoint
  */
-app.get('/api/storage/health', (_req: Request, res: Response) => {
+app.get('/api/storage/health', requireAdminAuth, (_req: Request, res: Response) => {
   try {
     const photoInfo = getActivePhotoFile();
     const resumeInfo = getActiveResumeFile();
@@ -410,6 +412,7 @@ app.get('/api/portfolio/photo/meta', (_req: Request, res: Response) => {
 app.get('/api/portfolio/resume/meta', (_req: Request, res: Response) => {
   try {
     const store = getPortfolioStore();
+    if (store.content.profile.resume.isAvailable === false) return res.json({ success: true, isAvailable: false });
     const info = getActiveResumeFile();
     res.json({
       success: true,
@@ -500,7 +503,7 @@ app.post('/api/admin/project-video/finalize', requireAdminAuth, async (req, res)
 app.post('/api/portfolio/save', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { content } = req.body;
-    if (!isPortfolioContent(content)) {
+    if (!validEditorContent(content)) {
       res.status(400).json({ success: false, error: 'Valid content object is required.' });
       return;
     }
@@ -650,6 +653,13 @@ app.post('/api/portfolio/photo', requireAdminAuth, async (req: Request, res: Res
  * GET /resume.pdf
  * Direct route for /resume.pdf serving active PDF with inline disposition
  */
+app.get(['/resume.pdf', '/api/portfolio/resume'], (_req, res, next) => {
+  if (getPortfolioStore().content.profile.resume.isAvailable === false) {
+    return res.set('Cache-Control', 'no-store').sendStatus(404);
+  }
+  next();
+});
+
 app.get('/resume.pdf', (_req: Request, res: Response, next) => {
   try {
     const info = getActiveResumeFile();
@@ -968,8 +978,8 @@ app.post('/api/resume/parse', requireAdminAuth, async (req: Request, res: Respon
  */
 app.post('/api/resume/apply', requireAdminAuth, async (req: Request, res: Response) => {
   try {
-    const { diff, approvedChangeIds } = req.body;
-    if (!Array.isArray(diff?.changes) || !Array.isArray(approvedChangeIds) || !approvedChangeIds.every((id: unknown) => typeof id === 'string')) {
+    const { diff, approvedChangeIds } = req.body ?? {};
+    if (!Array.isArray(diff?.changes) || diff.changes.length > 1000 || !diff.changes.every(isResumeChange) || !Array.isArray(approvedChangeIds) || approvedChangeIds.length > 1000 || !approvedChangeIds.every((id: unknown) => typeof id === 'string')) {
       res.status(400).json({ success: false, error: 'diff and approvedChangeIds are required.' });
       return;
     }

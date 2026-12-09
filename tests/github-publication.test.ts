@@ -95,6 +95,7 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
       assert.doesNotMatch(await (await get(url)).text(), /Unpublished fixture|editor-only/);
     }
     assert.match(await (await get('/api/admin/portfolio', auth)).text(), /Unpublished fixture/);
+    assert.equal((await get('/api/storage/health')).status, 401);
   });
 
   await t.test('browser session is HttpOnly, header-bound for writes and revocable', async () => {

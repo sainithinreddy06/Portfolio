@@ -134,7 +134,9 @@ export function publicSnapshot() {
     publicationPending: pendingScan !== undefined,
     content: { ...store.content, profile: { ...store.content.profile,
       photo: { ...store.content.profile.photo, versions: undefined },
-      resume: { ...store.content.profile.resume, versions: undefined },
+      resume: store.content.profile.resume.isAvailable === false
+        ? { isAvailable: false, fileUrl: '#resume-view', comingSoonMessage: store.content.profile.resume.comingSoonMessage }
+        : { ...store.content.profile.resume, versions: undefined },
     }, projects: publicProjects, caseStudies },
     syncedRepositories,
   };
