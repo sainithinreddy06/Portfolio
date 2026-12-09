@@ -748,7 +748,7 @@ html.light #work {
   --spiral-tile-width: clamp(46px, 10vw, 125px);
   --spiral-tile-height: calc(var(--spiral-tile-width) * .68);
   position: relative;
-  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 204px + var(--spiral-tile-width) * 1.1);
+  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 204px + var(--spiral-tile-width) * .85);
   perspective: max(1250px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
@@ -766,9 +766,9 @@ html.light #work {
 .work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .work-spiral-project, .work-spiral-empty { transform: translateZ(2px); }
 .work-spiral-tile {
-  --spiral-feature-width: calc(var(--spiral-tile-width) * 1.25 * var(--spiral-feature, 0));
-  --spiral-feature-height: calc(var(--spiral-tile-height) * 1.25 * var(--spiral-feature, 0));
-  --spiral-lift: calc(20px * var(--spiral-feature, 0));
+  --spiral-feature-width: calc(var(--spiral-tile-width) * var(--spiral-feature, 0));
+  --spiral-feature-height: calc(var(--spiral-tile-height) * var(--spiral-feature, 0));
+  --spiral-lift: calc(16px * var(--spiral-feature, 0));
 }
 .work-spiral-tile :is(.work-spiral-project, .work-spiral-back) {
   width: calc(100% + var(--spiral-feature-width));
@@ -896,9 +896,9 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 .work-spiral-stage[data-dragging="true"] .work-spiral-caption { transition: none; }
 .work-spiral-tile .work-spiral-caption {
   --caption-base: clamp(.625rem, .95vw, .8rem);
-  --caption-featured: clamp(13px, 2.7vw, 27px);
-  width: calc(150% + 97.5% * var(--spiral-feature, 0));
-  left: calc(-25% - 48.75% * var(--spiral-feature, 0));
+  --caption-featured: clamp(13px, 2vw, 20px);
+  width: calc(150% + 75% * var(--spiral-feature, 0));
+  left: calc(-25% - 37.5% * var(--spiral-feature, 0));
   top: calc(100% + 5px + var(--spiral-feature-height) * .5);
   font-size: calc(var(--caption-base) + (var(--caption-featured) - var(--caption-base)) * var(--spiral-feature, 0));
   transform: translateZ(calc(3px + var(--spiral-lift)));

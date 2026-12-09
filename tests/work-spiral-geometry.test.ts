@@ -74,21 +74,21 @@ test('about 30 dummy panels with all projects preserved and balanced decorative 
 });
 
 
-test('only the current front-facing project enlarges smoothly to 2.25 times normal size', () => {
+test('only the current front-facing project enlarges smoothly to twice normal size', () => {
   assert.equal(getSpiralFeatureProgress(2, 2), 1);
   assert.equal(getSpiralFeatureProgress(2, 2.5), 0);
   assert.equal(getSpiralFeatureProgress(2, 2 + 1/3) < 1e-12, true);
   assert.ok(Math.abs(getSpiralFeatureProgress(2, 2 + 1/6) - .5) < 1e-12);
   for (let step = 0; step <= 400; step++) {
     const position = step / 100;
-    const widths = Array.from({ length: 5 }, (_, index) => 125 + 156.25 * getSpiralFeatureProgress(index, position));
-    const heights = Array.from({ length: 5 }, (_, index) => 85 + 106.25 * getSpiralFeatureProgress(index, position));
-    assert.ok(widths.every(width => width >= 125 && width <= 281.25));
-    assert.ok(heights.every(height => height >= 85 && height <= 191.25));
+    const widths = Array.from({ length: 5 }, (_, index) => 125 + 125 * getSpiralFeatureProgress(index, position));
+    const heights = Array.from({ length: 5 }, (_, index) => 85 + 85 * getSpiralFeatureProgress(index, position));
+    assert.ok(widths.every(width => width >= 125 && width <= 250));
+    assert.ok(heights.every(height => height >= 85 && height <= 170));
     assert.ok(widths.filter(width => width > 125).length <= 1);
     if (Number.isInteger(position)) {
-      assert.equal(widths[position], 281.25);
-      assert.equal(heights[position], 191.25);
+      assert.equal(widths[position], 250);
+      assert.equal(heights[position], 170);
     }
   }
 });
