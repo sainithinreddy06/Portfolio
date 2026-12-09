@@ -54,8 +54,14 @@ export const ContactSection: React.FC = () => {
             I&apos;m open to meaningful engineering projects, collaborations and opportunities to build useful systems.
           </p>
           <div className="contact-signoff" aria-hidden="true">
-            <svg viewBox="0 0 180 50" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <circle cx="9" cy="25" r="5" /><path d="M14 25h43l17-15h43l18 15h34M57 25l17 15h43l18-15" /><circle cx="174" cy="25" r="5" />
+            <svg viewBox="0 0 320 150" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="160" cy="75" r="57" strokeDasharray="2 6" opacity=".6"/><circle cx="160" cy="75" r="37" opacity=".4"/>
+              <path d="M130 53 78 27H22m168 26 52-26h56M130 97l-52 26H22m168-26 52 26h56"/>
+              <rect x="140" y="55" width="40" height="40" rx="5" strokeWidth="2"/>
+              <path d="m149 65-9 10 9 10m22-20 9 10-9 10m-8-25-6 30"/>
+              <g strokeWidth="2"><circle cx="22" cy="27" r="10"/><circle cx="298" cy="27" r="10"/><circle cx="22" cy="123" r="10"/><circle cx="298" cy="123" r="10"/></g>
+              <path d="m16 24 6 5 6-5m-12 0v8h12v-8m264 2 4 4 7-7M16 123h12m-6-6v12m270-6 4-4 4 4-4 4z"/>
+              <path d="M109 75h-14m116 0h14M160 13V4m0 142v-9" opacity=".5"/>
             </svg>
             <span>IDEA / CONNECTION / BUILD</span>
           </div>

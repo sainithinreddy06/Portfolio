@@ -119,6 +119,14 @@ export const Architecture: React.FC = () => {
                 </div>
               </div>
 
+              <div className="architecture-trace" aria-hidden="true">
+                {currentNodes.map((node, index) => (
+                  <div key={node.id} className="architecture-trace-node" data-status={node.status}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <i />
+                  </div>
+                ))}
+              </div>
               <div className="pb-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-stretch gap-2">
                   {currentNodes.map((node, idx, arr) => (

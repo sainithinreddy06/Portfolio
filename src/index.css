@@ -787,3 +787,71 @@ html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #76
   #work article[data-cursor="project"] > div > div:last-child > div:last-child { gap: .75rem; }
   #contact > div > .grid > div { padding-block: 1.1rem; }
 }
+
+/* Visible section artwork: lightweight vector compositions, no new image requests. */
+.about-studio-art { margin: clamp(1.5rem, 4vw, 2.6rem) 0 0; padding: clamp(.8rem, 2vw, 1.25rem); border: 1px solid var(--chapter-stroke); background: var(--chapter-panel); color: var(--chapter-accent); }
+.about-studio-art svg { width: 100%; display: block; height: auto; }
+.about-studio-art figcaption { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-top: .7rem; text-align: center; font: 600 clamp(.55rem, 1vw, .72rem)/1.4 monospace; letter-spacing: .03em; }
+
+#work .project-masthead { grid-template-columns: minmax(0, 1fr) minmax(96px, 190px); }
+#work .project-masthead > :not(.project-artwork) { grid-column: 1; }
+#work .project-masthead > .project-artwork { grid-column: 2; grid-row: 1 / span 4; min-width: 0; }
+#work .project-artwork { color: var(--chapter-accent); border: 1px solid var(--chapter-stroke); padding: .5rem; background: color-mix(in srgb, var(--chapter-bg) 55%, var(--surface-card)); }
+#work .project-artwork-frame { position: relative; display: grid; place-items: center; background: repeating-linear-gradient(90deg, transparent 0 29px, var(--chapter-rule) 30px 31px), repeating-linear-gradient(0deg, transparent 0 29px, var(--chapter-rule) 30px 31px); }
+#work .project-artwork-frame::before, #work .project-artwork-frame::after { content: ""; position: absolute; width: 12px; height: 12px; border-color: currentColor; opacity: .8; pointer-events: none; }
+#work .project-artwork-frame::before { inset: 4px auto auto 4px; border-top: 1px solid; border-left: 1px solid; }
+#work .project-artwork-frame::after { inset: auto 4px 4px auto; border-bottom: 1px solid; border-right: 1px solid; }
+#work .project-artwork .project-mark { width: 100%; max-width: 150px; height: auto; max-height: none; padding: .5rem; }
+#work .project-artwork-caption { display: block; font: 600 .65rem/1.4 monospace; text-align: center; margin-top: .45rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+#work .project-illustrated > .project-artwork { grid-column: 1 / -1; grid-row: auto; margin-top: 1rem; padding: .75rem; }
+#work .project-illustrated .project-artwork-frame { min-height: clamp(145px, 23vw, 220px); }
+#work .project-illustrated .project-artwork .project-mark { max-width: clamp(180px, 35vw, 295px); }
+#work .project-illustrated > .project-artwork .project-artwork-caption { margin-top: .75rem; }
+
+.engineering-board { border: 1px solid var(--chapter-stroke); border-top: 2px solid var(--chapter-accent); background: var(--chapter-panel); color: var(--chapter-accent); padding: clamp(1rem, 4vw, 2rem); margin-bottom: 1.5rem; }
+.engineering-board svg { width: 100%; max-width: 640px; display: block; margin-inline: auto; height: auto; }
+.engineering-board-label { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; border-top: 1px solid var(--chapter-stroke); margin-top: 1rem; padding-top: .8rem; font: 600 .75rem/1.4 monospace; letter-spacing: .05em; }
+
+.architecture-trace { display: flex; padding: 1rem .65rem; margin: 0 0 1.35rem; background: var(--chapter-panel); border: 1px solid var(--chapter-stroke); }
+.architecture-trace:empty { display: none; }
+.architecture-trace-node { min-width: 0; position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; color: var(--text-muted); font: 600 .72rem/1 monospace; }
+.architecture-trace-node::after { content: ""; position: absolute; width: 100%; top: calc(.72rem + .6rem + 5px); left: 50%; border-top: 1px solid var(--chapter-accent); opacity: .5; }
+.architecture-trace-node:last-child::after { display: none; }
+.architecture-trace-node i { width: 11px; height: 11px; border: 2px solid currentColor; background: var(--chapter-panel); border-radius: 50%; z-index: 1; }
+.architecture-trace-node[data-status="Implemented" i] { color: var(--color-success); }
+.architecture-trace-node[data-status="Prototype" i] { color: var(--accent-secondary); }
+
+.experience-cover { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--chapter-panel); color: var(--chapter-accent); border: 1px solid var(--chapter-stroke); padding: clamp(1rem, 4vw, 2rem); margin-bottom: 2rem; }
+.experience-cover svg { width: 55%; max-width: 330px; height: auto; }
+.experience-cover > div { display: grid; justify-items: end; text-align: right; gap: .5rem; }
+.experience-cover strong { font: 500 clamp(2.6rem, 6vw, 4.5rem)/1 monospace; }
+.experience-cover span { font: 600 .68rem/1.5 monospace; letter-spacing: .04em; }
+
+#resume .resume-folio .resume-document-mark { width: clamp(92px, 13vw, 152px); min-height: clamp(140px, 18vw, 205px); padding: clamp(.6rem, 1.5vw, 1rem); gap: .45rem; }
+.folio-masthead { display: flex; gap: .4rem; align-items: center; }
+.folio-masthead strong { font: 600 clamp(1rem, 2.5vw, 1.6rem)/1 monospace; }
+.folio-rule { height: 1px; width: 100%; background: currentColor; opacity: .6; margin-block: .25rem; }
+.folio-columns { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; }
+.folio-columns > div { display: grid; gap: .45rem; align-content: start; }
+.folio-columns i { height: 2px; background: currentColor; opacity: .48; }
+.folio-columns i:nth-child(2n) { width: 80%; }
+#resume .resume-document-mark > span { font-size: .6rem; letter-spacing: .03em; }
+
+#contact .contact-signoff { width: min(100%, 360px); border: 1px solid var(--chapter-stroke); background: var(--chapter-panel); padding: 1rem; }
+#contact .contact-signoff svg { width: 100%; }
+#contact .contact-signoff span { text-align: center; }
+@media (max-width: 520px) {
+  #work .project-has-video { grid-template-columns: minmax(0, 1fr) 96px; gap: .5rem; }
+  #work .project-has-video .project-artwork-caption { display: none; }
+  .engineering-board-label { font-size: .65rem; }
+  .experience-cover { gap: .5rem; }
+  .experience-cover span { font-size: .6rem; }
+  #resume .resume-folio .resume-document-mark { width: 78px; min-height: 120px; padding: .5rem; }
+  #resume .resume-folio .folio-masthead { gap: .2rem; }
+  #resume .resume-folio .folio-masthead svg { width: 20px; height: 20px; }
+  #resume .resume-folio .folio-columns { gap: .3rem; }
+  #resume .resume-folio .resume-document-mark > span { font-size: .52rem; }
+}
+@media (forced-colors: active) {
+  .about-studio-art, .engineering-board, .experience-cover, .architecture-trace, #work .project-artwork, #contact .contact-signoff { background: Canvas; color: CanvasText; }
+}

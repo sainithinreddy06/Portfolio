@@ -50,6 +50,18 @@ export const Engineering: React.FC = () => {
           <div><strong>{skillCategories.reduce((count, category) => count + category.skills.length, 0)}</strong><span>Listed technologies</span></div>
           <span className="inventory-note">Grouped by discipline, not scored by percentage.</span>
         </div>
+        <div className="engineering-board" aria-hidden="true">
+          <svg viewBox="0 0 420 150" fill="none" stroke="currentColor" strokeWidth="1.45">
+            <path d="M0 28h72v47h43M0 122h72V75M305 75h43V28h72M348 75v47h72" opacity=".65"/>
+            <path d="M24 28h16m-8-8v16m-8 86h16m-8-8v16M380 28h16m-8-8v16m-8 86h16m-8-8v16" opacity=".8"/>
+            <rect x="115" y="22" width="190" height="106" rx="8"/>
+            <rect x="133" y="39" width="154" height="72" rx="3" opacity=".5"/>
+            <path d="M167 57l-20 18 20 18m86-36 20 18-20 18M225 50l-30 50" strokeWidth="3"/>
+            <path d="M145 22V9m22 13V9m22 13V9m22 13V9m22 13V9m22 13V9m22 13V9M145 128v13m22-13v13m22-13v13m22-13v13m22-13v13m22-13v13m22-13v13" opacity=".65"/>
+            <g fill="currentColor" stroke="none"><circle cx="72" cy="28" r="3"/><circle cx="72" cy="122" r="3"/><circle cx="348" cy="28" r="3"/><circle cx="348" cy="122" r="3"/></g>
+          </svg>
+          <div className="engineering-board-label"><span>ENGINEERING WORKBENCH</span><span>TOOLS / SYSTEMS / SOFTWARE</span></div>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {skillCategories.map((cat, idx) => (
             <div

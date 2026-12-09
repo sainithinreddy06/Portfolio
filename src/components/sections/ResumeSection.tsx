@@ -47,16 +47,19 @@ export const ResumeSection: React.FC = () => {
           </p>
         </div>
 
-        <div className="p-0 sm:p-2">
+        <div className="resume-folio p-0 sm:p-2">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
               <div className="resume-document-mark" aria-hidden="true">
                 <div className="resume-document-fold" />
-                <FileText className="w-7 h-7" />
+                <div className="folio-masthead"><FileText className="w-7 h-7" /><strong>CV</strong></div>
+                <div className="folio-rule" />
+                <div className="folio-columns"><div><i/><i/><i/><i/></div><div><i/><i/><i/></div></div>
+                <div className="folio-rule" />
                 <div className="resume-document-line" />
                 <div className="resume-document-line" />
                 <div className="resume-document-line" />
-                <span>PDF</span>
+                <span>ORIGINAL / PDF</span>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">

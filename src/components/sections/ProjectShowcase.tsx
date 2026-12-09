@@ -46,7 +46,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
     >
       <div className="p-4 sm:p-6 md:p-8 space-y-0">
         {/* ---- Header: number + name + category + status ---- */}
-        <div className="project-masthead text-center space-y-1">
+        <div className={`project-masthead text-center space-y-1 ${showVideo ? 'project-has-video' : 'project-illustrated'}`}>
           <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors select-none">
             {projectNumber}
           </span>
@@ -74,7 +74,9 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               Exploratory prototype &middot; not production software
             </p>
           )}
-          <svg className="project-mark" viewBox="0 0 128 88" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" focusable="false">
+          <div className="project-artwork" aria-hidden="true">
+            <div className="project-artwork-frame">
+            <svg className="project-mark" viewBox="0 0 128 88" fill="none" stroke="currentColor" strokeWidth="1.5" focusable="false">
             {project.id.toLowerCase() === 'pravaah' ? (
               <><rect x="11" y="26" width="27" height="36" rx="2" /><path d="M17 35h15M17 42h15M17 49h10M38 44h20m0-20v40m0-40h18m-18 40h18" /><rect x="76" y="14" width="41" height="20" rx="2" /><rect x="76" y="54" width="41" height="20" rx="2" /><path d="m85 24 4 4 8-8m-12 44 4 4 8-8" /></>
             ) : project.id.toLowerCase() === 'tapas' ? (
@@ -88,7 +90,10 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
             ) : (
               <><rect x="10" y="18" width="108" height="52" rx="2" /><path d="M10 29h108M40 40l-12 10 12 10m48-20 12 10-12 10m-20-22-8 24" /></>
             )}
-          </svg>
+            </svg>
+            </div>
+            <span className="project-artwork-caption">PROJECT CONCEPT / {project.name}</span>
+          </div>
         </div>
 
         {/* ---- Optional Video ---- */}
