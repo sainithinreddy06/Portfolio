@@ -723,10 +723,10 @@ html.light #work {
   --chapter-accent: #3d423f;
   background-image: url('./assets/work-exhibition-day.svg');
 }
-#work .work-spiral-controls button, #work .work-spiral-footer button {
+#work .work-spiral-footer button {
   background-color: color-mix(in srgb, var(--chapter-bg) 92%, var(--text-primary));
 }
-#work .work-spiral-controls button:not(:disabled):hover, #work .work-spiral-footer button:not(:disabled):hover {
+#work .work-spiral-footer button:not(:disabled):hover {
   background-color: color-mix(in srgb, var(--chapter-bg) 78%, var(--text-primary));
 }
 #work .work-spiral-caption { text-shadow: 0 1px 4px var(--chapter-bg), 0 0 10px var(--chapter-bg); }
@@ -739,13 +739,8 @@ html.light #work {
 #work > div { max-width: 96rem; }
 #work .work-spiral-heading { margin-bottom: 1.1rem; }
 #work .work-spiral-heading h2 { font-size: .85rem; line-height: 1.5; letter-spacing: .16em; color: var(--chapter-accent); }
-.work-spiral-top { display: flex; align-items: center; gap: 1rem; justify-content: space-between; color: var(--text-secondary); }
-.work-spiral-top p { font-size: .8rem; text-align: center; margin: 0; }
-.work-spiral-count { font: 600 .8rem/1.4 var(--font-mono, monospace); color: var(--chapter-accent); white-space: nowrap; }
-.work-spiral-controls { display: flex; gap: .35rem; }
-.work-spiral-controls button, .work-spiral-footer button, .work-spiral-dialog-bar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
-.work-spiral-controls button:disabled, .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
-.work-spiral-controls button:not(:disabled):hover { background: var(--surface-elevated); }
+.work-spiral-footer button, .work-spiral-dialog-bar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
+.work-spiral-footer button:disabled { opacity: .35; cursor: default; }
 .work-spiral-stage {
   --spiral-radius: clamp(96px, 25vw, 290px);
   --spiral-pitch: clamp(14px, 2.2vw, 27px);
@@ -796,8 +791,6 @@ html.light #work {
 .work-spiral-dialog::backdrop { background: rgb(0 0 0 / .72); }
 .work-spiral-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
 @media (max-width: 767px) {
-  .work-spiral-top { gap: .4rem; }
-  .work-spiral-top p { font-size: .7rem; }
   .work-spiral-stage { --spiral-radius: clamp(86px, 29vw, 205px); --spiral-tile-width: clamp(32px, 9.5vw, 68px); --spiral-pitch: clamp(12px, 2.25vw, 20px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
 
@@ -823,6 +816,8 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 .work-spiral-static > div { margin-bottom: 1.5rem; }
 .work-spiral-static .work-spiral-caption { opacity: 1; transform: none; }
 .work-spiral-dialog { overscroll-behavior: contain; }
+.work-spiral-motion-control { display: flex; justify-content: flex-end; }
+.work-spiral-motion-control button { min-height: 44px; padding: .25rem .5rem; color: var(--text-secondary); font-size: .75rem; text-decoration: underline; text-underline-offset: .25em; }
 
 @media (prefers-reduced-motion: reduce) {
   .work-spiral-world { animation: none; }

@@ -3,7 +3,7 @@ import { useReducedMotion } from 'motion/react';
 import { usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
-import { ArrowRight, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, X, Pause, Play } from 'lucide-react';
+import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
 import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity } from './workSpiralGeometry';
 import { getPosterImageUrl } from '../../content/projectVideo';
@@ -212,15 +212,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   return (
     <div className="work-spiral" aria-label="Interactive spiral project gallery">
       {!reducedMotion && <div className="work-spiral-scroll-track">
-        <div className="work-spiral-top">
-          <span className="work-spiral-count" aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-          <p>Scroll or drag to spin · Select a cover</p>
-          <div className="work-spiral-controls">
-            <button type="button" aria-label={idlePaused ? 'Resume ambient gallery motion' : 'Pause ambient gallery motion'} title={idlePaused ? 'Resume ambient motion' : 'Pause ambient motion'} onClick={() => setIdlePaused((paused) => !paused)}>{idlePaused ? <Play size={17} /> : <Pause size={17} />}</button>
-            <button type="button" aria-label="Previous project" disabled={active === 0} onClick={() => select(active - 1)}><ChevronLeft size={20} /></button>
-            <button type="button" aria-label="Next project" disabled={active === count - 1} onClick={() => select(active + 1)}><ChevronRight size={20} /></button>
-          </div>
-        </div>
+        <p className="sr-only">Scroll or drag to rotate the gallery, or tab to a project poster and press Enter to open it.</p>
         <div ref={stage} className="work-spiral-stage" style={{ "--spiral-span": Math.max(0, getSpiralPanelCount(count) - 1) } as React.CSSProperties} data-dragging={dragPosition !== null} data-idle={inView && !idlePaused && detailIndex < 0 && dragPosition === null}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(event) => finish(event)}
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
@@ -247,6 +239,9 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
             })}
             </div>
           </div>
+        </div>
+        <div className="work-spiral-motion-control">
+          <button type="button" onClick={() => setIdlePaused((paused) => !paused)}>{idlePaused ? 'Resume ambient motion' : 'Pause ambient motion'}</button>
         </div>
       </div>}
       {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}<span className="work-spiral-caption" aria-hidden="true">{project.name}</span></div>)}</div>}
