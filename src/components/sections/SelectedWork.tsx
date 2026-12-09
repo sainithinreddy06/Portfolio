@@ -5,7 +5,7 @@ import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, X, Pause, Play } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, scrollSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade } from './workSpiralGeometry';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, scrollSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity } from './workSpiralGeometry';
 import { getPosterImageUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
@@ -221,8 +221,12 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
               return <div key={slot} className="work-spiral-tile" style={{
                 transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius))',
                 '--spiral-shade': shade,
+                '--spiral-label-opacity': getSpiralLabelOpacity(pose.angle - position * SPIRAL_STEP),
               } as React.CSSProperties}>
-                {project ? cover(project, index) : <div className="work-spiral-face work-spiral-empty" aria-hidden="true" />}
+                {project ? <>
+                  {cover(project, index)}
+                  <span className="work-spiral-caption" aria-hidden="true">{project.name}</span>
+                </> : <div className="work-spiral-face work-spiral-empty" aria-hidden="true" />}
                 <div className="work-spiral-face work-spiral-back" aria-hidden="true" />
               </div>;
             })}
@@ -230,7 +234,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
           </div>
         </div>
       </div>}
-      {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}</div>)}</div>}
+      {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}<span className="work-spiral-caption" aria-hidden="true">{project.name}</span></div>)}</div>}
       {detailIndex >= 0 && <dialog ref={dialog} className="work-spiral-dialog" aria-label={projects[detailIndex].name} onClose={() => setDetailId(null)}>
         <div className="work-spiral-dialog-bar"><span>{projects[detailIndex].name}</span><button type="button" aria-label="Close project" onClick={() => dialog.current?.close()}><X size={22} /></button></div>
         <WorkProject key={projects[detailIndex].id} project={projects[detailIndex]} index={detailIndex} />

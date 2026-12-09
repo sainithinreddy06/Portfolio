@@ -41,3 +41,9 @@ export function getSpiralFaceShade(angle: number) {
   const facing = (Math.cos(angle * Math.PI / 180) + 1) / 2;
   return .05 + .40 * (1 - facing);
 }
+
+// Captions fade in with the front-facing poster, not the back of the panel.
+export function getSpiralLabelOpacity(angle: number) {
+  const facing = Math.cos(angle * Math.PI / 180);
+  return Math.max(0, Math.min(1, (facing - .25) / .45));
+}
