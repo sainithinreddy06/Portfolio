@@ -74,7 +74,7 @@ function DriveProjectVideo({ media, project, showPosterStatus }: { media: Media;
           <span>Drive controls playback; you may need to press play in its preview.</span>
           <a href={media.drivePreview?.replace(/\/preview(?=\?|$)/, '/view')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Open in Google Drive</a>
       </div>
-    </> : <div className="mx-auto max-w-[480px]"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster && new URL(media.poster, 'https://portfolio.invalid').hostname === 'drive.google.com' && !showPosterStatus ? undefined : media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
+    </> : <div className="project-video-preview mx-auto max-w-[480px]"><ProjectVideoPoster key={media.poster || ''} project={project} poster={media.poster && new URL(media.poster, 'https://portfolio.invalid').hostname === 'drive.google.com' && !showPosterStatus ? undefined : media.poster} showPosterStatus={showPosterStatus} onPlay={() => {
       activeVideo?.pause();
       if (closeActiveDrive !== close.current) closeActiveDrive?.();
       closeActiveDrive = close.current;
@@ -251,7 +251,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   return <div className="mx-auto w-full max-w-[1024px]">
     <div ref={shellRef} tabIndex={opened ? 0 : -1} onKeyDown={onKeyDown} onPointerMove={() => { if (opened && !nativeControls) reveal(); }}
       onPointerDown={event => { if (!nativeControls && opened && playing && (event.target === event.currentTarget || event.target === videoRef.current)) setVisible(value => !value); }}
-      className={`relative mx-auto w-full overflow-hidden rounded-lg bg-black text-white ${opened ? '' : 'max-w-[480px]'}`}>
+      className={`relative mx-auto w-full overflow-hidden rounded-lg bg-black text-white ${opened ? '' : 'project-video-preview max-w-[480px]'}`}>
       <div className="relative aspect-video w-full overflow-hidden">
       <video ref={videoRef} playsInline controls={opened && nativeControls} preload="none" aria-label={`Demonstration of ${project.name}`}
         crossOrigin={media.captions ? 'anonymous' : undefined}

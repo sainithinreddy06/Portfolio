@@ -246,7 +246,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
       </div>}
       {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}<span className="work-spiral-caption" aria-hidden="true">{project.name}</span></div>)}</div>}
       {detailIndex >= 0 && <dialog ref={dialog} className="work-spiral-dialog" aria-label={projects[detailIndex].name} onClose={() => setDetailId(null)}>
-        <div className="work-spiral-dialog-bar"><span>{projects[detailIndex].name}</span><button type="button" aria-label="Close project" onClick={() => dialog.current?.close()}><X size={22} /></button></div>
+        <div className="work-spiral-dialog-bar"><button type="button" aria-label="Close project" onClick={() => dialog.current?.close()}><X size={22} /></button></div>
         <WorkProject key={projects[detailIndex].id} project={projects[detailIndex]} index={detailIndex} />
       </dialog>}
     </div>

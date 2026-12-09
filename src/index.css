@@ -810,9 +810,48 @@ html.light #work .work-spiral-footer {
 }
 .work-spiral-static { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; }
 .work-spiral-static > div { position: relative; aspect-ratio: 4 / 3; }
-.work-spiral-dialog { width: min(94vw, 68rem); max-height: 90dvh; margin: auto; padding: clamp(.5rem, 2vw, 1.25rem); overflow: auto; background: var(--chapter-bg); color: var(--text-primary); border: 1px solid var(--chapter-stroke); border-radius: 6px; }
+.work-spiral-dialog {
+  width: min(98vw, 86rem); max-height: 94dvh; margin: auto; padding: 0;
+  overflow: auto; background: var(--bg-primary); color: var(--text-primary);
+  border: 1px solid var(--border-subtle); border-radius: 6px;
+}
 .work-spiral-dialog::backdrop { background: rgb(0 0 0 / .72); }
-.work-spiral-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+.work-spiral-dialog-bar {
+  position: sticky; top: 0; z-index: 20; height: 0;
+  display: flex; justify-content: flex-end; padding-inline: clamp(.5rem, 1.5vw, 1.25rem);
+  pointer-events: none;
+}
+#work .work-spiral-dialog-bar button {
+  flex-shrink: 0; margin-top: .5rem; background: var(--bg-primary); pointer-events: auto;
+}
+#work .work-spiral-dialog article[data-cursor="project"] {
+  max-width: none; border: 0; border-radius: 0; background: var(--bg-primary);
+}
+#work .work-spiral-dialog article[data-cursor="project"] > div {
+  padding: clamp(1.25rem, 2vw, 2rem) clamp(1rem, 2vw, 1.5rem);
+}
+#work .work-spiral-dialog .project-masthead {
+  text-align: center; padding: 0 44px; border: 0;
+}
+#work .work-spiral-dialog .project-masthead > span { color: var(--accent-primary); font-size: .9rem; }
+#work .work-spiral-dialog .project-masthead > h3 { font-size: clamp(1.5rem, 2.6vw, 2.125rem); }
+#work .work-spiral-dialog .project-masthead > div { justify-content: center; }
+#work .work-spiral-dialog .project-masthead > div > span { font-size: .75rem; }
+#work .work-spiral-dialog .project-video-preview { max-width: 600px; }
+#work .work-spiral-dialog article[data-cursor="project"] > div > div:nth-last-child(2) > p {
+  max-width: min(100%, 880px); font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.65;
+}
+#work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child {
+  margin-top: 0; padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 0;
+}
+#work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child > div:first-child > div > span {
+  padding: .25rem .55rem; font-size: .7rem;
+}
+@media (max-width: 599px) {
+  .work-spiral-dialog { width: calc(100% - 16px); max-height: 94dvh; }
+  #work .work-spiral-dialog .project-masthead { padding-inline: 40px; }
+  #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child { gap: 1rem; }
+}
 @media (max-width: 767px) {
   .work-spiral-stage { --spiral-radius: clamp(86px, 29vw, 205px); --spiral-tile-width: clamp(32px, 10.5vw, 80px); --spiral-pitch: clamp(12px, 2.25vw, 20px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
