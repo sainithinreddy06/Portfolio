@@ -19,10 +19,12 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
     let inView = !('IntersectionObserver' in window);
     let colors = ['#72243d', '#823a21', '#79531c'];
     let contrastBoost = 1;
-    const particles = Array.from({ length: getNebulaParticleCount(1920) }, (_, i) => createNebulaParticle(i));
+    let day = false;
+    const particles = Array.from({ length: getNebulaParticleCount(1920, true) }, (_, i) => createNebulaParticle(i));
 
     const readTheme = () => {
       const style = getComputedStyle(canvas);
+      day = document.documentElement.classList.contains('light');
       colors = [
         style.getPropertyValue('--about-particle-ink').trim() || '#9b3658',
         style.getPropertyValue('--about-particle-soft').trim() || '#ab5033',
@@ -34,13 +36,14 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
     const draw = () => {
       if (!width || !height || forcedColors.matches) return;
       const pose = getNebulaPose(width, height, phaseRef.current);
-      const count = getNebulaParticleCount(width);
+      const count = getNebulaParticleCount(width, day);
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < count; i++) {
         const p = getNebulaPoint(particles[i], pose, phaseRef.current);
         ctx.fillStyle = colors[p.color];
         ctx.globalAlpha = Math.min(1, p.opacity * (pose.compact ? .85 : .94) * contrastBoost);
-        ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+        const size = p.size * (day ? 1.2 : 1);
+        ctx.fillRect(p.x - size, p.y - size, size * 2, size * 2);
       }
       ctx.globalAlpha = 1;
     };

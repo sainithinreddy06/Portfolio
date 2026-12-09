@@ -1,6 +1,6 @@
 // A fixed, deterministic particle pool: a full-page dust field plus slowly dispersing nebula.
-export function getNebulaParticleCount(width: number) {
-  return width <= 600 ? 3500 : 12000;
+export function getNebulaParticleCount(width: number, day = false) {
+  return width <= 600 ? (day ? 4400 : 3500) : (day ? 15000 : 12000);
 }
 
 export function createNebulaParticle(index: number) {

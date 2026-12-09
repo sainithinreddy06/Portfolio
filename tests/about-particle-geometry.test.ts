@@ -44,3 +44,23 @@ test('dust field covers every region of the page', () => {
   }
   assert.ok(bins.every((count) => count > 250));
 });
+
+test('Day mode has a denser particle budget without changing Night mode', () => {
+  assert.equal(getNebulaParticleCount(1440, true), 15000);
+  assert.equal(getNebulaParticleCount(390, true), 4400);
+  assert.equal(getNebulaParticleCount(1440), 12000);
+  assert.equal(getNebulaParticleCount(390), 3500);
+  for (const width of [320, 600, 601, 1440, 2560]) {
+    for (const height of [420, 950, 1700]) {
+      for (const phase of [0, .65, 12, 100000]) {
+        const pose = getNebulaPose(width, height, phase);
+        for (let i = 0; i < getNebulaParticleCount(width, true); i += 11) {
+          const p = getNebulaPoint(createNebulaParticle(i), pose, phase);
+          const size = p.size * 1.2;
+          assert.ok(p.x - size >= 0 && p.x + size <= width);
+          assert.ok(p.y - size >= 0 && p.y + size <= height);
+        }
+      }
+    }
+  }
+});
