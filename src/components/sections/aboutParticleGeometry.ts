@@ -1,4 +1,4 @@
-// A fixed, deterministic particle pool: a full-page dust field plus slowly dispersing nebula.
+// A fixed particle pool forms a spherical eclipse, a dispersing corona and surrounding dust.
 export function getNebulaParticleCount(width: number, day = false) {
   return width <= 600 ? (day ? 4400 : 3500) : (day ? 15000 : 12000);
 }
@@ -15,7 +15,8 @@ export function createNebulaParticle(index: number) {
     depth: random(4),
     spread: .78 + random(5) * .22,
     wobble: random(6) * Math.PI * 2,
-    field: index % 5 < 3,
+    field: index % 10 < 3,
+    surface: index % 10 === 3,
     u: random(7),
     v: random(8),
     ink: index % 3,
@@ -25,10 +26,9 @@ export function createNebulaParticle(index: number) {
 export function getNebulaPose(width: number, height: number, phase: number) {
   return {
     width, height,
-    x: width * (.5 + .025 * Math.sin(phase * 1.4)),
-    y: height * (.5 + .025 * Math.cos(phase * 1.1)),
-    rx: width * .47,
-    ry: height * .47,
+    x: width * (.5 + .012 * Math.sin(phase * 1.4)),
+    y: height * (.5 + .012 * Math.cos(phase * 1.1)),
+    sphereRadius: Math.min(width, height) * .32,
     compact: width <= 600,
   };
 }
@@ -48,19 +48,31 @@ export function getNebulaPoint(
     return {
       x: 1 + (pose.width - 2) * (u + du),
       y: 1 + (pose.height - 2) * (v + dv),
-      age: 0, radius: 0, opacity: .15 + .31 * particle.depth, size, color: particle.ink,
+      age: 0, radius: 0, opacity: .08 + .22 * particle.depth, size, color: particle.ink,
+    };
+  }
+  if (particle.surface) {
+    // Project a sparse spherical shell into the quiet, unfilled eclipse centre.
+    const z = particle.v * 2 - 1;
+    const radius = .94 * Math.sqrt(1 - z * z);
+    const angle = particle.angle + phase * .34;
+    return {
+      x: pose.x + Math.cos(angle) * pose.sphereRadius * radius,
+      y: pose.y + Math.sin(angle) * pose.sphereRadius * radius,
+      age: 0, radius, opacity: .045 + .10 * (1 - Math.abs(z)), size, color: particle.ink,
     };
   }
   const age = (particle.age + phase * particle.speed) % 1;
-  const radius = (.08 + .92 * Math.pow(age, 1.25)) * particle.spread;
-  const angle = particle.angle + age * .72 + .16 * Math.sin(particle.wobble + age * 4);
-  const ripple = .90 + .10 * Math.cos(angle * 3 + particle.wobble);
-  const fade = Math.min(1, age / .075, (1 - age) / .21);
-  const opacity = fade * (.14 + .40 * particle.depth) * (1 - age * .32);
-  const color = age < .30 + particle.depth * .12 ? 0 : age < .65 + particle.depth * .12 ? 1 : 2;
+  // Start at the circular limb; the outward corona fades before recycling.
+  const angle = particle.angle + phase * .32 + age * .22;
+  const stream = .58 + .42 * Math.pow((1 + Math.sin(angle * 9 + phase * .5)) / 2, 2);
+  const radius = .93 + particle.u * .10 + Math.pow(age, 1.7) * .35 * stream;
+  const fade = Math.min(1, age / .055, (1 - age) / .24);
+  const opacity = fade * (.30 + .60 * particle.depth) * (1 - age * .62);
+  const color = age < .25 ? 2 : particle.ink;
   return {
-    x: pose.x + Math.cos(angle) * pose.rx * radius * ripple,
-    y: pose.y + Math.sin(angle) * pose.ry * radius * ripple,
+    x: pose.x + Math.cos(angle) * pose.sphereRadius * radius,
+    y: pose.y + Math.sin(angle) * pose.sphereRadius * radius,
     age, radius, opacity, size, color,
   };
 }
