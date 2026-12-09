@@ -8,16 +8,14 @@ export function clampSpiral(position: number, count: number) {
 
 // Each panel is tangent to the same cylinder and advances along its vertical axis.
 export function getSpiralPose(slot: number, position: number, count: number) {
-  const center = clampSpiral(position, count) * SLOTS_PER_PROJECT;
+  const center = Math.max(0, count - 1) * SLOTS_PER_PROJECT / 2;
   return { angle: slot * SLOT_STEP - position * SPIRAL_STEP, y: slot - center };
 }
 
-export function getSpiralSlots(position: number, count: number) {
+export function getSpiralSlots(count: number) {
   if (count <= 0) return [];
-  const center = clampSpiral(position, count) * SLOTS_PER_PROJECT;
-  const first = Math.max(-12, Math.floor(center - 12));
-  const last = Math.min((count - 1) * SLOTS_PER_PROJECT + 12, Math.ceil(center + 12));
-  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  // Include all project panels and a full decorative turn at each end.
+  return Array.from({ length: (count - 1) * SLOTS_PER_PROJECT + 17 }, (_, i) => i - 8);
 }
 
 // Finish the rotation while the gallery is still passing through the viewport.

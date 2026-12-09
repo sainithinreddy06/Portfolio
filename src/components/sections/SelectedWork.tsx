@@ -177,9 +177,9 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     else if (drag.axis) select(Math.round(drag.position));
   };
 
-  const cover = (project: ProjectItem, index: number, tabIndex?: number) =>
+  const cover = (project: ProjectItem, index: number) =>
     <button type="button" className="work-spiral-face work-spiral-project" data-project-id={project.id.toLowerCase()}
-      data-active={index === active} aria-label={'Open ' + project.name} tabIndex={tabIndex} onClick={() => open(index)}>
+      data-active={index === active} aria-label={'Open ' + project.name} onFocus={(event) => { if (!reducedMotion && event.currentTarget.matches(':focus-visible')) select(index); }} onClick={() => open(index)}>
       <ProjectCover key={project.id + ':' + (project.videoPoster || '')} project={project} />
     </button>;
 
@@ -194,20 +194,20 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
             <button type="button" aria-label="Next project" disabled={active === count - 1} onClick={() => select(active + 1)}><ChevronRight size={20} /></button>
           </div>
         </div>
-        <div className="work-spiral-stage" data-dragging={dragPosition !== null}
+        <div className="work-spiral-stage" style={{ "--spiral-span": Math.max(0, count - 1) * SLOTS_PER_PROJECT + 16 } as React.CSSProperties} data-dragging={dragPosition !== null}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(event) => finish(event)}
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
           onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
           onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
           <div className="work-spiral-world">
-            {getSpiralSlots(position, count).map((slot) => {
+            {getSpiralSlots(count).map((slot) => {
               const index = slot / SLOTS_PER_PROJECT;
               const project = Number.isInteger(index) ? projects[index] : undefined;
               const pose = getSpiralPose(slot, position, count);
               return <div key={slot} className="work-spiral-tile" style={{
                 transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius))',
               }}>
-                {project ? cover(project, index, index === active ? 0 : -1) : <div className="work-spiral-face work-spiral-empty" aria-hidden="true" />}
+                {project ? cover(project, index) : <div className="work-spiral-face work-spiral-empty" aria-hidden="true" />}
                 <div className="work-spiral-face work-spiral-back" aria-hidden="true" />
               </div>;
             })}
@@ -215,9 +215,6 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
         </div>
       </div>}
       {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}</div>)}</div>}
-      <nav className="work-spiral-jump" aria-label="Open a project">
-        {projects.map((project, index) => <button key={project.id} type="button" aria-current={index === active ? 'true' : undefined} onClick={() => open(index)}>{project.name}</button>)}
-      </nav>
       {detailIndex >= 0 && <dialog ref={dialog} className="work-spiral-dialog" aria-label={projects[detailIndex].name} onClose={() => setDetailId(null)}>
         <div className="work-spiral-dialog-bar"><span>{projects[detailIndex].name}</span><button type="button" aria-label="Close project" onClick={() => dialog.current?.close()}><X size={22} /></button></div>
         <WorkProject key={projects[detailIndex].id} project={projects[detailIndex]} index={detailIndex} />

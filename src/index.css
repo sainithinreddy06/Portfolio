@@ -724,7 +724,9 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   --spiral-pitch: clamp(19px, 2.6vw, 32px);
   --spiral-tile-width: clamp(76px, 15vw, 176px);
   --spiral-tile-height: calc(var(--spiral-tile-width) * .72);
-  position: relative; height: min(700px, max(300px, calc(100svh - 150px))); perspective: 1350px; perspective-origin: 50% 47%;
+  position: relative;
+  height: max(100svh, calc(var(--spiral-span) * var(--spiral-pitch) * 1.5 + var(--spiral-tile-height) * 1.5 + var(--spiral-radius) * .45 + 80px));
+  perspective: max(1350px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); perspective-origin: 50% 50%;
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
 .work-spiral-stage[data-dragging="true"] { cursor: grabbing; }
@@ -743,9 +745,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-spiral-project[data-active="true"] { border: 2px solid var(--chapter-accent); }
 .work-spiral-project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .work-spiral-cover-fallback { display: grid; place-items: center; height: 100%; padding: .4rem; font-size: clamp(.75rem, 1.5vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
-.work-spiral-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; border-block: 1px solid var(--chapter-stroke); padding: .5rem 0; }
-.work-spiral-jump button { padding: .4rem .65rem; min-height: 44px; color: var(--text-secondary); border-bottom: 2px solid transparent; font: 500 .75rem/1.4 var(--font-mono, monospace); }
-.work-spiral-jump button[aria-current="true"] { color: var(--text-primary); border-color: var(--chapter-accent); }
 .work-spiral-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; font: .75rem/1.4 var(--font-mono, monospace); }
 .work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; color: var(--text-secondary); }
 .work-spiral-static { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; }
@@ -756,8 +755,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 @media (max-width: 767px) {
   .work-spiral-top { gap: .4rem; }
   .work-spiral-top p { font-size: .7rem; }
-  .work-spiral-stage { --spiral-radius: clamp(78px, 28vw, 205px); --spiral-tile-width: clamp(74px, 24vw, 136px); perspective: 950px; }
-  .work-spiral-jump { justify-content: flex-start; }
+  .work-spiral-stage { --spiral-radius: clamp(78px, 28vw, 205px); --spiral-tile-width: clamp(74px, 24vw, 136px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
 @media (prefers-reduced-motion: reduce) { .work-spiral-tile { transition: none; } }
 
