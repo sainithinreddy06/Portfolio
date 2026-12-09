@@ -102,7 +102,7 @@ export function publicSnapshot() {
     if (original) {
       // Demonstration media is editor-authored, never imported by GitHub sync.
       const media = project.source === 'manual' || project.source === 'curated'
-        ? { videoUrl: project.videoUrl, videoMimeType: project.videoMimeType, videoPoster: project.videoPoster, videoCaptions: project.videoCaptions }
+        ? { galleryPoster: project.galleryPoster, videoUrl: project.videoUrl, videoMimeType: project.videoMimeType, videoPoster: project.videoPoster, videoCaptions: project.videoCaptions }
         : {};
       projects.push({ ...original, ...media, githubUrl: undefined });
       const slug = original.caseStudySlug ?? original.id;

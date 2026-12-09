@@ -1,5 +1,5 @@
 import type { PortfolioContent } from '../src/content/types';
-import { projectVideoError } from '../src/content/projectVideo.ts';
+import { projectVideoError, isGalleryPosterUrl } from '../src/content/projectVideo.ts';
 
 export function isSafeAssetUrl(value: unknown): value is string {
   if (typeof value !== 'string' || !value.trim() || value !== value.trim()) return false;
@@ -26,7 +26,7 @@ export function isPortfolioContent(value: any): value is PortfolioContent {
   if (!value.timeline.every((e: any) => e && ['id', 'role', 'organization', 'period', 'type'].every(k => typeof e[k] === 'string'))) return false;
   if (!Object.values(value.caseStudies).every((study: any) => study && (!study.repoUrl || isSafeAssetUrl(study.repoUrl)) &&
     ['architectureFlow', 'technicalDecisions', 'challenges', 'lessons', 'futureWork', 'stack'].every(key => Array.isArray(study[key])))) return false;
-  return value.projects.every((project: any) => project && (project.visible === undefined || typeof project.visible === 'boolean') && (!project.deploymentInfo || isSafeAssetUrl(project.deploymentInfo.url)) && typeof project.id === 'string' && typeof project.name === 'string' && project.name.trim() && typeof project.description === 'string' && Array.isArray(project.stack) && project.stack.every((s: unknown) => typeof s === 'string') && Array.isArray(project.features) && [project.githubUrl, project.liveUrl].every(url => !url || isSafeAssetUrl(url)) && !projectVideoError(project));
+  return value.projects.every((project: any) => project && (project.visible === undefined || typeof project.visible === 'boolean') && (!project.deploymentInfo || isSafeAssetUrl(project.deploymentInfo.url)) && typeof project.id === 'string' && typeof project.name === 'string' && project.name.trim() && typeof project.description === 'string' && Array.isArray(project.stack) && project.stack.every((s: unknown) => typeof s === 'string') && Array.isArray(project.features) && [project.githubUrl, project.liveUrl].every(url => !url || isSafeAssetUrl(url)) && (project.galleryPoster === undefined || isGalleryPosterUrl(project.galleryPoster)) && !projectVideoError(project));
 }
 
 const textList = (value: unknown): value is string[] =>

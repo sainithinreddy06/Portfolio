@@ -1,7 +1,7 @@
 import { managedAssetType } from '../../content/posterUpload';
 import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
-import { getDrivePreviewUrl, getProjectVideo, projectVideoError, isMediaUrl } from '../../content/projectVideo';
+import { getDrivePreviewUrl, getProjectVideo, projectVideoError, isGalleryPosterUrl, getPosterImageUrl } from '../../content/projectVideo';
 import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from '../../content/posterUpload';
 import { ProjectPreview } from './ProjectPreview';
 import { ProjectVideoUpload } from './ProjectVideoUpload';
@@ -61,29 +61,30 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const [videoAvailable, setVideoAvailable] = useState<boolean>(hasVideo);
   const [videoSource, setVideoSource] = useState<'upload' | 'url'>(initialProject?.videoUrl && !initialProject.videoUrl.startsWith('/api/portfolio/video/') ? 'url' : 'upload');
   const [uploading, setUploading] = useState(false);
-  const [posterUploading, setPosterUploading] = useState(false);
+  const [posterTarget, setPosterUploading] = useState<'videoPoster' | 'galleryPoster' | null>(null);
+  const posterUploading = posterTarget !== null;
   const [posterUploadError, setPosterUploadError] = useState('');
   const driveLink = Boolean(getDrivePreviewUrl(draft.videoUrl));
 
-  const uploadPoster = async (file?: File) => {
+  const uploadPoster = async (field: 'videoPoster' | 'galleryPoster', file?: File) => {
     if (!file || posterUploading || uploading || saving) return;
     setPosterUploadError('');
     if (!POSTER_MIME_TYPES.some(mime => mime === file.type) || file.size > POSTER_UPLOAD_LIMIT || file.size === 0) {
       setPosterUploadError('Choose a JPG, PNG or WebP image up to 5 MiB.');
       return;
     }
-    setPosterUploading(true);
+    setPosterUploading(field);
     try {
       const response = await authFetch('/api/admin/project-poster', {
         method: 'POST', headers: { 'Content-Type': file.type }, body: file,
       });
       const { url } = await response.json();
-      if (!isMediaUrl(url) && managedAssetType(url) !== 'poster') throw new Error('Invalid poster upload response.');
-      setDraft(prev => ({ ...prev, videoPoster: url }));
+      if (managedAssetType(url) !== 'poster') throw new Error('Invalid poster upload response.');
+      setDraft(prev => ({ ...prev, [field]: url }));
     } catch (error) {
       setPosterUploadError(error instanceof Error ? error.message : 'Poster upload failed.');
     } finally {
-      setPosterUploading(false);
+      setPosterUploading(null);
     }
   };
 
@@ -125,6 +126,11 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       return;
     }
 
+    if (draft.galleryPoster?.trim() && !isGalleryPosterUrl(draft.galleryPoster.trim())) {
+      setValidationError('Gallery poster must be a direct HTTPS image URL or an uploaded poster.');
+      return;
+    }
+
     const finalId =
       draft.id ||
       draft.name
@@ -150,6 +156,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       achievementBadge: draft.achievementBadge?.trim() || undefined,
       hasArchitecture: Boolean(draft.hasArchitecture),
       source: 'manual',
+      galleryPoster: draft.galleryPoster?.trim() || undefined,
       // Video fields — only include when video is available and valid
       videoUrl: videoAvailable && draft.videoUrl?.trim() ? draft.videoUrl.trim() : undefined,
       videoMimeType: videoAvailable && draft.videoUrl?.trim() ? (getProjectVideo(draft)?.mime as ProjectItem['videoMimeType']) : undefined,
@@ -366,7 +373,29 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
 
         <div className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
           <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
-            03 / Project Demonstration Video
+            03 / Work Gallery Poster
+          </h4>
+          <p className="text-xs text-[var(--text-secondary)]">Landscape cover for the rotating Work gallery. Recommended image: 1000 × 680 px (25:17). Works with or without a demonstration video.</p>
+          {isGalleryPosterUrl(draft.galleryPoster) && <div className="w-full max-w-[250px] aspect-[25/17] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
+            <img src={getPosterImageUrl(draft.galleryPoster)} alt="Gallery poster preview" className="w-full h-full object-contain" referrerPolicy="no-referrer" />
+          </div>}
+          <fieldset disabled={uploading || Boolean(posterUploading) || saving} className="space-y-3">
+            <label className="block text-xs text-[var(--text-secondary)]">Gallery poster image URL (optional)
+              <input type="text" value={draft.galleryPoster || ''} onChange={e => setDraft(prev => ({ ...prev, galleryPoster: e.target.value }))} placeholder="https://example.com/project.webp" className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]" />
+            </label>
+            <label className="block text-xs text-[var(--text-secondary)]">Upload JPG, PNG or WebP (up to 5 MiB)
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="block mt-2 w-full" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void uploadPoster('galleryPoster', file); }} />
+            </label>
+            {draft.galleryPoster && <button type="button" className="min-h-11 text-xs underline" onClick={() => setDraft(prev => ({ ...prev, galleryPoster: undefined }))}>Remove custom gallery poster</button>}
+          </fieldset>
+          {posterTarget === 'galleryPoster' && <p role="status" className="text-xs">Uploading gallery poster…</p>}
+          {posterUploadError && <p role="alert" className="text-xs text-[var(--color-danger)]">{posterUploadError}</p>}
+          <p className="text-xs text-[var(--text-secondary)]">Save and confirm to publish the new cover. Leaving it empty uses the existing video poster or the original project artwork.</p>
+        </div>
+
+        <div className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
+          <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
+            04 / Project Demonstration Video
           </h4>
 
           <fieldset disabled={uploading || posterUploading || saving}>
@@ -486,10 +515,9 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   />
                 </div>
               <label className="block text-xs text-[var(--text-secondary)]">Or upload a JPG, PNG or WebP poster (max 5 MiB)
-                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || posterUploading || saving} className="block mt-2 w-full" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void uploadPoster(file); }} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || posterUploading || saving} className="block mt-2 w-full" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void uploadPoster('videoPoster', file); }} />
               </label>
-              {posterUploading && <p role="status" className="text-xs">Uploading poster…</p>}
-              {posterUploadError && <p role="alert" className="text-xs text-[var(--color-danger)]">{posterUploadError}</p>}
+              {posterTarget === 'videoPoster' && <p role="status" className="text-xs">Uploading video poster…</p>}
               <p id="project-poster-help" className="text-xs text-[var(--text-secondary)]">Paste a public Google Drive image sharing link or a direct HTTPS image URL, or upload an image. Leave the poster URL empty to automatically display a cover using the project name, category and tagline. A custom HTTPS image overrides it for every video source. The built-in cover also appears if the custom image fails to load.</p>
               <p className="text-xs text-[var(--text-secondary)]">Upload an MP4 or WebM, paste a direct HTTPS media URL, or paste a Google Drive sharing link. For non-Drive media URLs without an extension, select the format explicitly. Caption files need CORS enabled. Selecting No removes the association only after confirming and saving.</p>
               {projectVideoError(draft) && <p role="status" className="text-sm text-[var(--color-danger)]">{projectVideoError(draft)}</p>}

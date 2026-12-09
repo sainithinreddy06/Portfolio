@@ -6,7 +6,7 @@ import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
 import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity } from './workSpiralGeometry';
-import { getPosterImageUrl } from '../../content/projectVideo';
+import { getPosterImageUrl, isGalleryPosterUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
 // SureStep is intentionally excluded until its current deployment is verified.
@@ -88,7 +88,7 @@ function ProjectCoverArtwork({ id }: { id: string }) {
 
 function ProjectCover({ project }: { project: ProjectItem }) {
   const [failed, setFailed] = useState(false);
-  const poster = getPosterImageUrl(project.videoPoster);
+  const poster = getPosterImageUrl(isGalleryPosterUrl(project.galleryPoster) ? project.galleryPoster : project.videoPoster);
   // Respect the existing player policy: no Drive requests before explicit playback.
   const safePoster = poster && new URL(poster, 'https://portfolio.invalid').hostname !== 'drive.google.com' ? poster : undefined;
   return safePoster && !failed
@@ -206,7 +206,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const cover = (project: ProjectItem, index: number) =>
     <button type="button" className="work-spiral-face work-spiral-project" data-project-id={project.id.toLowerCase()}
       data-active={index === active} aria-label={'Open ' + project.name} onFocus={(event) => { if (!reducedMotion && event.currentTarget.matches(':focus-visible')) select(index); }} onClick={() => open(index)}>
-      <ProjectCover key={project.id + ':' + (project.videoPoster || '')} project={project} />
+      <ProjectCover key={project.id + ':' + (project.galleryPoster || project.videoPoster || '')} project={project} />
     </button>;
 
   return (

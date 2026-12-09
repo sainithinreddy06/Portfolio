@@ -80,6 +80,9 @@ export interface ProjectItem {
   isUnavailable?: boolean;
   isManualOverride?: boolean;
 
+  // Optional Work gallery cover, independent of demonstration media
+  galleryPoster?: string;
+
   // Optional video demo fields
   videoUrl?: string | null;
   videoMimeType?: 'video/webm' | 'video/mp4' | null;

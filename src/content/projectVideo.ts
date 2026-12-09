@@ -35,6 +35,12 @@ export function getDrivePreviewUrl(value: unknown): string | undefined {
   return preview.href;
 }
 
+// Gallery images use direct HTTPS URLs or the existing managed poster storage.
+export function isGalleryPosterUrl(value: unknown): value is string {
+  return managedAssetType(value) === 'poster' ||
+    (isMediaUrl(value) && new URL(value).hostname !== 'drive.google.com');
+}
+
 // Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged
 // so existing projects automatically benefit and admins can edit the original link.
 export function getPosterImageUrl(value: unknown): string | undefined {
