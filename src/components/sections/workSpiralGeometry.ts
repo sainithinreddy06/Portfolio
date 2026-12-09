@@ -1,6 +1,7 @@
 export const SPIRAL_STEP = 135;
-export const SLOT_STEP = 45;
-export const SLOTS_PER_PROJECT = 3;
+export const SLOTS_PER_PROJECT = 4;
+export const SLOT_STEP = SPIRAL_STEP / SLOTS_PER_PROJECT;
+export const SPIRAL_END_SLOTS = 12;
 
 export function clampSpiral(position: number, count: number) {
   return Math.max(0, Math.min(Math.max(0, count - 1), position));
@@ -14,8 +15,8 @@ export function getSpiralPose(slot: number, position: number, count: number) {
 
 export function getSpiralSlots(count: number) {
   if (count <= 0) return [];
-  // Include all project panels and a full decorative turn at each end.
-  return Array.from({ length: (count - 1) * SLOTS_PER_PROJECT + 17 }, (_, i) => i - 8);
+  // Include extra black panels between projects and just over one turn at each end.
+  return Array.from({ length: (count - 1) * SLOTS_PER_PROJECT + 2 * SPIRAL_END_SLOTS + 1 }, (_, i) => i - SPIRAL_END_SLOTS);
 }
 
 // Finish the rotation while the gallery is still passing through the viewport.

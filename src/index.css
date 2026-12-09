@@ -721,8 +721,8 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-spiral-controls button:not(:disabled):hover { background: var(--surface-elevated); }
 .work-spiral-stage {
   --spiral-radius: clamp(88px, 21vw, 250px);
-  --spiral-pitch: clamp(16px, 2.2vw, 27px);
-  --spiral-tile-width: clamp(76px, 15vw, 176px);
+  --spiral-pitch: clamp(19px, 2.5vw, 30px);
+  --spiral-tile-width: clamp(60px, 11vw, 136px);
   --spiral-tile-height: calc(var(--spiral-tile-width) * .72);
   position: relative;
   height: max(100svh, calc(var(--spiral-span) * var(--spiral-pitch) * 1.5 + var(--spiral-tile-height) * 1.5 + var(--spiral-radius) * .45 + 110px));
@@ -770,11 +770,11 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 @media (max-width: 767px) {
   .work-spiral-top { gap: .4rem; }
   .work-spiral-top p { font-size: .7rem; }
-  .work-spiral-stage { --spiral-radius: clamp(96px, 29vw, 190px); --spiral-tile-width: clamp(74px, 21vw, 136px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
+  .work-spiral-stage { --spiral-radius: clamp(96px, 29vw, 190px); --spiral-tile-width: clamp(52px, 15vw, 104px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
 
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
-.work-spiral-empty, .work-spiral-back { background: color-mix(in srgb, var(--chapter-panel) 94%, var(--text-muted)); }
+.work-spiral-empty, .work-spiral-back { background: #191a1d; border-color: #45474a; }
 .work-spiral-project { box-shadow: 0 5px 12px rgb(0 0 0 / .23), inset 0 0 0 1px rgb(255 255 255 / .12); }
 .work-spiral-caption {
   position: absolute; top: calc(100% + 5px); left: 0; width: 100%; text-align: center;
