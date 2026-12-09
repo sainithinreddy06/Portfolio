@@ -1,104 +1,111 @@
-# Sai Nithin Reddy — Portfolio
+# Sai Nithin Reddy | Engineering Portfolio
 
-**Computer Science & Engineering · AI & Full-Stack Development · Systems Building**
+[Visit the portfolio](https://sai-nithin-portfolio.onrender.com/) · [Selected work](#selected-work) · [Run locally](#run-locally)
 
-Personal portfolio of Sai Nithin Reddy, a third-year Computer Science & Engineering student at Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad.
+I'm Sai Nithin Reddy, a third-year Computer Science and Engineering student at Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad. I build full-stack applications and applied AI projects, with interests ranging from public-health mapping to education. My work has received two college-level nominations for the Smart India Hackathon.
 
-## Highlights
+This repository powers my portfolio and the editor I use to maintain it. Visitors can explore case studies, watch project demonstrations where available, and download my résumé. I can update projects and media through the editor without rebuilding the frontend.
 
-- Responsive React and TypeScript portfolio
-- Express and Node.js backend served by the same application
-- Curated project showcases and case studies
-- Optional GitHub project synchronization and webhook support
-- Admin content-management workflow with server-side authentication
-- Resume and profile asset management
-- Two college-level nominations for Smart India Hackathon (SIH)
+## Selected work
 
-## Selected Work
+| Project | What it does |
+| --- | --- |
+| **PRAVAAH** | Tracks obligations, compliance checks and alerts across the AICTE approval workflow. |
+| **TAPAS** | Maps heat exposure and presents public-health advisories in a geospatial dashboard. |
+| **SureStep** | Explores how terrain, weather and camera observations can inform outdoor navigation. |
+| **TRAFFIQ** | Models traffic congestion and accident risk. |
+| **VidyaVistaar** | Applies AI to educational content and learning activities. |
 
-- **PRAVAAH** — AICTE approval workflow automation, compliance monitoring, obligation tracking, and auditable alert management.
-- **TAPAS** — Geospatial heat-safety analytics and public-health advisory platform.
-- **SureStep** — AI-assisted outdoor safety and terrain-risk navigation.
-- **TRAFFIQ** — Traffic congestion and accident-risk prediction.
-- **VidyaVistaar** — AI-powered educational learning platform.
+## How the portfolio works
 
-## Technology
+Express serves the compiled React application and the API from one Render web service. Public routes return the published portfolio. The authenticated editor can also retrieve drafts and asset histories.
 
-| Area | Technologies |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| UI | Tailwind CSS, Lucide React, Motion |
-| Backend | Node.js, Express, TypeScript |
-| Data | Versioned JSON portfolio store |
-| Integrations | GitHub API; optional Supabase Storage and Gemini |
-| Testing | Node.js test runner, TypeScript checks |
-
-## Repository Structure
-
-```text
-Portfolio/
-├── data/                  # Portfolio content and assets
-├── public/                # Static assets and sitemap
-├── server/                # Express backend services
-├── src/                   # React application, pages and components
-├── tests/                 # API and persistence tests
-├── server.ts              # Express application and API routes
-└── package.json           # Scripts and dependencies
+```mermaid
+flowchart TD
+    Visitor["Visitor"] -->|Browse portfolio| Web["React application"]
+    Editor["Portfolio owner"] -->|Edit content| Web
+    Web -->|Page and API requests| API["Express on Render"]
+    API -->|Read and save content| DB["Supabase PostgreSQL"]
+    API -->|Authorize media access| Media["Supabase Storage"]
+    API -->|Sync public repositories| GitHub["GitHub API"]
+    API -->|Optional résumé parsing| Gemini["Google Gemini"]
 ```
 
-## Local Development
+### From draft to published media
 
-Requirements: Node.js 22.18+ on the 22.x line or Node 24.11+ and npm.
+New managed uploads stay in private storage. Express checks publication status before issuing a two-minute signed read URL. External videos, including Google Drive embeds, follow their host's sharing settings.
 
-```bash
+```mermaid
+flowchart TD
+    Request["Request a managed asset"] --> Published{"Currently published?"}
+    Published -->|Yes| Sign["Issue signed read URL"]
+    Published -->|No| Session{"Valid admin session?"}
+    Session -->|Yes| Sign
+    Session -->|No| Hidden["Return 404"]
+    Sign --> Read["Browser reads file from Storage"]
+```
+
+## Tools and their roles
+
+| Area | Tools | Role in this repository |
+| --- | --- | --- |
+| Frontend | React, TypeScript, React Router | Render portfolio pages, case studies and the admin editor. |
+| Interface | Tailwind CSS, Lucide React, Motion | Style responsive layouts, provide icons and animate interactions. |
+| Build | Vite, esbuild, tsx | Run local development, bundle the client and compile the production server. |
+| Backend | Node.js, Express, express-rate-limit | Serve pages and APIs, verify sessions and limit requests before authorization. |
+| Persistence | Supabase PostgreSQL, Supabase Storage, local JSON | Store portfolio state and uploaded files. JSON provides a local fallback. |
+| Integrations | GitHub API, signed GitHub webhooks, Google Gemini | Synchronize public project information and optionally extract résumé updates for review. |
+| Verification | Node.js test runner, TypeScript, ESLint, Puppeteer, axe-core, Lighthouse | Check API behavior, types, browser workflows, accessibility and page delivery. |
+| Delivery and security | Render, GitHub Actions, CodeQL, Gitleaks, npm audit | Host the application and check changes for regressions, exposed credentials and vulnerable dependencies. |
+
+## Run locally
+
+Use Node.js 22.18 or newer on the 22.x line, or Node.js 24.11 or newer, with npm. Run the following in PowerShell.
+
+```powershell
 git clone https://github.com/sainithinreddy06/Portfolio.git
 cd Portfolio
-npm install
-cp .env.example .env
+npm ci
+Copy-Item .env.example .env
 npm run dev
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
-
-## Scripts
+Open [localhost:3000](http://localhost:3000), or the port printed by the server. The public portfolio can run with local content. Configure integrations in `.env` when you need the editor, durable storage or résumé parsing.
 
 | Command | Purpose |
-|---|---|
-| `npm run dev` | Start the Express/Vite development server |
-| `npm run build` | Build the frontend into `dist/` and compile the Node entry point |
-| `npm run preview` | Preview the Vite production build |
-| `npm run lint` | Run ESLint on JavaScript and TypeScript |
-| `npm run typecheck` | Check TypeScript types |
-| `npm test` | Run the API and persistence tests |
-| `npm start` | Start the production Express server |
+| --- | --- |
+| `npm run dev` | Start Express with Vite development middleware. |
+| `npm run typecheck` · `npm run lint` | Check TypeScript types and lint the source. |
+| `npm test` | Run API, publication, session, storage and media regression tests. |
+| `npm run build` | Write the client to `dist/` and compile `portfolio-server.mjs`. |
+| `npm start` | Serve the production client and API together after building. |
+| `npm run preview` | Preview the built frontend using Vite. |
 
-## Environment
+## Configuration and deployment
 
-See [`.env.example`](./.env.example). Configure only integrations you use:
+**Render** runs one Node web service. Set the build command to `npm ci --include=dev && npm run build`, the start command to `npm start`, and the health check path to `/api/health`. Use Supabase for durable edits and uploads because Render's local filesystem is ephemeral.
 
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` configure server-side admin authentication. See [SECURITY.md](SECURITY.md) for password migration and split-host cookies.
-- `GITHUB_USERNAME`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`: GitHub API and webhook integration.
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_PRIVATE_ASSET_BUCKET`: optional asset storage.
-- `GEMINI_API_KEY`: optional resume parsing.
-- `PORT`, `NODE_ENV`, `APP_URL`, `ALLOWED_ORIGINS`: runtime and origin configuration.
+| Feature | Configuration |
+| --- | --- |
+| Admin login | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` |
+| Durable content and private media | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_PRIVATE_ASSET_BUCKET`, `SUPABASE_VIDEO_STAGING_BUCKET` |
+| GitHub synchronization | `GITHUB_USERNAME`, optional `GITHUB_TOKEN`, and `GITHUB_WEBHOOK_SECRET` for webhook delivery |
+| Optional résumé parsing | `GEMINI_API_KEY` |
+| Hosting and origins | `PORT`, `NODE_ENV`, `APP_URL`, `ALLOWED_ORIGINS`. Set `VITE_API_ORIGIN` only for a separately hosted frontend. |
 
-Never commit populated environment files. Keep credentials in the hosting provider's environment settings.
+Keep service credentials in the hosting provider's secret settings. The client API origin is public. For bucket limits, password-verifier setup and release checks, see the [environment template](.env.example), [security guide](SECURITY.md) and [deployment readiness review](docs/READINESS.md).
 
-## Render Deployment
+## Repository guide
 
-Run the portfolio as **one full-stack Node.js web service**; Express serves both the built React frontend and API.
-
-- Runtime: Node
-- Build command: `npm ci --include=dev && npm run build`
-- Start command: `npm start`
-- Health check: `/api/health`
-
-The portfolio's durable state is stored in the Supabase `portfolio_state` table and uploaded profile assets use the configured private Storage bucket with publication-checked playback and download URLs. Configure `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in Render before relying on admin edits and uploads. The service-role key must never be exposed in frontend variables or committed to Git. Local JSON files are only a fallback/cache on Render's ephemeral filesystem.
-
-For verification results, remaining acceptance checks and deployment/rollback guidance, see [the readiness review](docs/READINESS.md).
+| Path | Start here for |
+| --- | --- |
+| [src/](src/) | React pages, the editor, media players and shared content types |
+| [server.ts](server.ts) · [server/](server/) | HTTP routes, authentication, publication rules and storage services |
+| [data/](data/) · [public/](public/) | Seed content and public assets |
+| [supabase/migrations/](supabase/migrations/) | Versioned database permission changes |
+| [tests/](tests/) · [scripts/](scripts/) | Regression tests, browser checks and production-bundle verification |
+| [.github/workflows/](.github/workflows/) | CI and security scanning |
 
 ## Contact
 
-- **GitHub:** [@sainithinreddy06](https://github.com/sainithinreddy06)
-- **LinkedIn:** [Sai Nithin Reddy](https://www.linkedin.com/in/sai-nithin-reddy-tadugam-906825372)
-- **Email:** [sainithinreddytadugam@gmail.com](mailto:sainithinreddytadugam@gmail.com)
+[GitHub](https://github.com/sainithinreddy06) · [LinkedIn](https://www.linkedin.com/in/sai-nithin-reddy-tadugam-906825372) · [Email](mailto:sainithinreddytadugam@gmail.com)
