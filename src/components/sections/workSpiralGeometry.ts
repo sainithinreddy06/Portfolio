@@ -1,7 +1,12 @@
 export const SPIRAL_STEP = 135;
 export const SLOTS_PER_PROJECT = 6;
 export const SLOT_STEP = SPIRAL_STEP / SLOTS_PER_PROJECT;
-export const SPIRAL_END_SLOTS = 12;
+export const SPIRAL_PANEL_COUNT = 80;
+
+export function getSpiralPanelCount(count: number) {
+  // Preserve real project panels if the repository collection eventually outgrows 80 slots.
+  return count <= 0 ? 0 : Math.max(SPIRAL_PANEL_COUNT, (count - 1) * SLOTS_PER_PROJECT + 1);
+}
 
 export function clampSpiral(position: number, count: number) {
   return Math.max(0, Math.min(Math.max(0, count - 1), position));
@@ -9,14 +14,15 @@ export function clampSpiral(position: number, count: number) {
 
 // Each panel is tangent to the same cylinder and advances along its vertical axis.
 export function getSpiralPose(slot: number, position: number, count: number) {
-  const center = Math.max(0, count - 1) * SLOTS_PER_PROJECT / 2;
+  const center = Math.max(0, count - 1) * SLOTS_PER_PROJECT / 2 + (getSpiralPanelCount(count) % 2 === 0 ? .5 : 0);
   return { angle: slot * SLOT_STEP - position * SPIRAL_STEP, y: slot - center };
 }
 
 export function getSpiralSlots(count: number) {
   if (count <= 0) return [];
-  // Keep the upright panels densely spaced around the circumference, with decorative ends.
-  return Array.from({ length: (count - 1) * SLOTS_PER_PROJECT + 2 * SPIRAL_END_SLOTS + 1 }, (_, i) => i - SPIRAL_END_SLOTS);
+  const length = getSpiralPanelCount(count);
+  const start = -Math.floor((length - ((count - 1) * SLOTS_PER_PROJECT + 1)) / 2);
+  return Array.from({ length }, (_, i) => start + i);
 }
 
 // Finish the rotation while the gallery is still passing through the viewport.
