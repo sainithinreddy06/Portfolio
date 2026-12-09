@@ -100,7 +100,11 @@ export function publicSnapshot() {
     if (project.caseStudySlug) delete caseStudies[project.caseStudySlug];
     const original = initialPortfolioContent.projects.find(item => item.id === project.id);
     if (original) {
-      projects.push({ ...original, githubUrl: undefined });
+      // Demonstration media is editor-authored, never imported by GitHub sync.
+      const media = project.source === 'manual' || project.source === 'curated'
+        ? { videoUrl: project.videoUrl, videoMimeType: project.videoMimeType, videoPoster: project.videoPoster, videoCaptions: project.videoCaptions }
+        : {};
+      projects.push({ ...original, ...media, githubUrl: undefined });
       const slug = original.caseStudySlug ?? original.id;
       const study = initialPortfolioContent.caseStudies[slug];
       if (study) caseStudies[slug] = { ...study, repoUrl: undefined };
