@@ -199,8 +199,8 @@
 }
 
 /* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
-#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --chapter-panel: #202922; --text-muted: #9ba9a0; --about-particle-ink: #b4c8b5; --about-particle-soft: #9d9f89; }
-html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --chapter-panel: #ffffff; --text-muted: #596373; --about-particle-ink: #66876f; --about-particle-soft: #a59a82; }
+#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --chapter-panel: #202922; --text-muted: #9ba9a0; --about-particle-ink: #9ddac7; --about-particle-soft: #e2b987; }
+html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --chapter-panel: #ffffff; --text-muted: #596373; --about-particle-ink: #357c71; --about-particle-soft: #a36b42; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }

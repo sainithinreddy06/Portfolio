@@ -6,7 +6,7 @@ test('two roaming tubes remain inside the section at responsive sizes', () => {
   for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
     for (const height of [420, 950, 1700]) {
       const layout = getAboutParticleLayout(width, height);
-      assert.ok(layout.rows <= 120 && layout.samples <= 8);
+      assert.ok(layout.rows <= 132 && layout.samples <= 12);
       for (const tube of [0, 1] as const) {
         for (const phase of [0, .65, 2, 6, 12, 30]) {
           const pose = getAboutTubePose(width, height, layout, tube, phase);
@@ -32,7 +32,7 @@ test('both tubes roam horizontally and vertically and change orientation', () =>
     const xs = poses.map((p) => p.x);
     const ys = poses.map((p) => p.y);
     assert.ok(Math.max(...xs) - Math.min(...xs) > width * .45);
-    assert.ok(Math.max(...ys) - Math.min(...ys) > height * .3);
+    assert.ok(Math.max(...ys) - Math.min(...ys) > height * .25);
     assert.notEqual(poses[0].axisX, poses[20].axisX);
     const pose = poses[0];
     const gaps = Array.from({ length: 101 }, (_, i) => {

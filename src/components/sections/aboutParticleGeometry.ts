@@ -1,15 +1,15 @@
 // Two independently drifting, rotating braids. Their centers are not tied to either edge.
 export function getAboutParticleLayout(width: number, height: number) {
   const compact = width <= 600;
-  const length = Math.min(width * (compact ? .78 : .56), height * .64, compact ? 350 : 620);
-  const amplitude = Math.min(length * .085, 48);
-  const radius = Math.min(length * .028, 14);
+  const length = Math.min(width * (compact ? .84 : .73), height * .76, compact ? 430 : 880);
+  const amplitude = Math.min(length * .115, 98);
+  const radius = Math.min(length * .048, 38);
   return {
     length,
     amplitude,
     radius,
-    rows: Math.min(120, Math.max(12, Math.ceil(length / (compact ? 6 : 4.5)))),
-    samples: compact ? 4 : 8,
+    rows: Math.min(compact ? 78 : 132, Math.max(12, Math.ceil(length / (compact ? 5 : 5.5)))),
+    samples: compact ? 7 : 12,
     compact,
   };
 }
@@ -41,7 +41,7 @@ export function getAboutTubeRow(
   progress: number, tube: 0 | 1, strand: 0 | 1, phase: number,
 ) {
   const direction = tube === 0 ? 1 : -1;
-  const turns = Math.max(1.35, Math.min(2.5, layout.length / 235));
+  const turns = Math.max(1.35, Math.min(2.5, layout.length / 300));
   const twist = progress * Math.PI * 2 * turns + direction * phase + tube * 1.3 + strand * Math.PI;
   const along = (progress - .5) * layout.length;
   const bend = .28 * Math.sin(progress * Math.PI * 2 + phase * .42 + tube * 1.4);

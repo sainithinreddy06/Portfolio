@@ -17,13 +17,13 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
     let frame = 0;
     let lastFrame = 0;
     let inView = !('IntersectionObserver' in window);
-    let ink = '#607b68';
-    let softInk = '#9d927d';
+    let ink = '#357c71';
+    let softInk = '#a36b42';
 
     const readTheme = () => {
       const style = getComputedStyle(canvas);
-      ink = style.getPropertyValue('--about-particle-ink').trim() || '#607b68';
-      softInk = style.getPropertyValue('--about-particle-soft').trim() || '#9d927d';
+      ink = style.getPropertyValue('--about-particle-ink').trim() || '#357c71';
+      softInk = style.getPropertyValue('--about-particle-soft').trim() || '#a36b42';
     };
 
     const draw = () => {
@@ -40,15 +40,16 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
             const point = getAboutTubeRow(layout, pose, progress, tube, strand, phaseRef.current);
             const ends = Math.min(1, progress * 10, (1 - progress) * 10);
             for (let sample = 0; sample < samples; sample++) {
-              const angle = sample / samples * Math.PI * 2 + point.twist * .7 + row * .24;
-              const cross = Math.cos(angle) * radius;
-              const along = Math.sin(angle) * radius * .35;
+              const angle = sample / samples * Math.PI * 2 + point.twist * .7 + row * .618;
+              const taper = .55 + .45 * Math.sin(Math.PI * progress);
+              const cross = Math.cos(angle) * radius * taper;
+              const along = Math.sin(angle) * radius * .52 * taper;
               const x = point.x + pose.normalX * cross + pose.axisX * along;
               const y = point.y + pose.normalY * cross + pose.axisY * along;
               const surfaceDepth = (Math.sin(angle) + 1) / 2;
-              ctx.globalAlpha = ends * (compact ? .42 : .56) *
-                (.28 + .46 * point.depth + .26 * surfaceDepth);
-              const size = (compact ? .30 : .36) + point.depth * .18 + surfaceDepth * .10;
+              ctx.globalAlpha = ends * (compact ? .54 : .69) *
+                (.18 + .39 * point.depth + .43 * surfaceDepth);
+              const size = (compact ? .30 : .34) + point.depth * .17 + surfaceDepth * .14;
               ctx.beginPath();
               ctx.arc(x, y, size, 0, Math.PI * 2);
               ctx.fill();
@@ -80,7 +81,7 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
       frame = 0;
       if (!canAnimate()) return;
       if (!lastFrame || now - lastFrame >= 1000 / (width <= 600 ? 18 : 24)) {
-        if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .46;
+        if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .115;
         lastFrame = now;
         draw();
       }
