@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getAboutParticleLayout, getAboutTubePose, getAboutTubeRow } from './aboutParticleGeometry';
+import { createNebulaParticle, getNebulaParticleCount, getNebulaPose, getNebulaPoint } from './aboutParticleGeometry';
 
 export function AboutParticleBackground({ paused }: { paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,45 +17,30 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
     let frame = 0;
     let lastFrame = 0;
     let inView = !('IntersectionObserver' in window);
-    let ink = '#357c71';
-    let softInk = '#a36b42';
+    let colors = ['#9b3658', '#ab5033', '#a57932'];
+    const particles = Array.from({ length: getNebulaParticleCount(1920) }, (_, i) => createNebulaParticle(i));
 
     const readTheme = () => {
       const style = getComputedStyle(canvas);
-      ink = style.getPropertyValue('--about-particle-ink').trim() || '#357c71';
-      softInk = style.getPropertyValue('--about-particle-soft').trim() || '#a36b42';
+      colors = [
+        style.getPropertyValue('--about-particle-ink').trim() || '#9b3658',
+        style.getPropertyValue('--about-particle-soft').trim() || '#ab5033',
+        style.getPropertyValue('--about-particle-edge').trim() || '#a57932',
+      ];
     };
 
     const draw = () => {
       if (!width || !height || forcedColors.matches) return;
-      const layout = getAboutParticleLayout(width, height);
-      const { rows, samples, compact, radius } = layout;
+      const pose = getNebulaPose(width, height, phaseRef.current);
+      const count = getNebulaParticleCount(width);
       ctx.clearRect(0, 0, width, height);
-      for (const tube of [0, 1] as const) {
-        const pose = getAboutTubePose(width, height, layout, tube, phaseRef.current);
-        for (const strand of [0, 1] as const) {
-          ctx.fillStyle = strand === 0 ? ink : softInk;
-          for (let row = 0; row <= rows; row++) {
-            const progress = row / rows;
-            const point = getAboutTubeRow(layout, pose, progress, tube, strand, phaseRef.current);
-            const ends = Math.min(1, progress * 10, (1 - progress) * 10);
-            for (let sample = 0; sample < samples; sample++) {
-              const angle = sample / samples * Math.PI * 2 + point.twist * .7 + row * .618;
-              const taper = .55 + .45 * Math.sin(Math.PI * progress);
-              const cross = Math.cos(angle) * radius * taper;
-              const along = Math.sin(angle) * radius * .52 * taper;
-              const x = point.x + pose.normalX * cross + pose.axisX * along;
-              const y = point.y + pose.normalY * cross + pose.axisY * along;
-              const surfaceDepth = (Math.sin(angle) + 1) / 2;
-              ctx.globalAlpha = ends * (compact ? .54 : .69) *
-                (.18 + .39 * point.depth + .43 * surfaceDepth);
-              const size = (compact ? .30 : .34) + point.depth * .17 + surfaceDepth * .14;
-              ctx.beginPath();
-              ctx.arc(x, y, size, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
+      for (let i = 0; i < count; i++) {
+        const p = getNebulaPoint(particles[i], pose, phaseRef.current);
+        ctx.fillStyle = colors[p.color];
+        ctx.globalAlpha = p.opacity * (pose.compact ? .68 : .82);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
     };
@@ -81,7 +66,7 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
       frame = 0;
       if (!canAnimate()) return;
       if (!lastFrame || now - lastFrame >= 1000 / (width <= 600 ? 18 : 24)) {
-        if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .115;
+        if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .019;
         lastFrame = now;
         draw();
       }

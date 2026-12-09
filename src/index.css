@@ -199,8 +199,8 @@
 }
 
 /* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
-#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --chapter-panel: #202922; --text-muted: #9ba9a0; --about-particle-ink: #9ddac7; --about-particle-soft: #e2b987; }
-html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --chapter-panel: #ffffff; --text-muted: #596373; --about-particle-ink: #357c71; --about-particle-soft: #a36b42; }
+#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --chapter-panel: #202922; --text-muted: #9ba9a0; --about-particle-ink: #df91b0; --about-particle-soft: #dd956d; --about-particle-edge: #e6c481; }
+html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --chapter-panel: #ffffff; --text-muted: #596373; --about-particle-ink: #9b3658; --about-particle-soft: #ab5033; --about-particle-edge: #a57932; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }
@@ -227,7 +227,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   background-image: none;
 }
 
-/* Two matte particle tubes sit behind the About content, never intercepting input. */
+/* A continuously dispersing particle nebula sits behind About, never intercepting input. */
 #about { position: relative; isolation: isolate; }
 #about > .about-particle-background {
   position: absolute;

@@ -1,55 +1,49 @@
-// Two independently drifting, rotating braids. Their centers are not tied to either edge.
-export function getAboutParticleLayout(width: number, height: number) {
-  const compact = width <= 600;
-  const length = Math.min(width * (compact ? .84 : .73), height * .76, compact ? 430 : 880);
-  const amplitude = Math.min(length * .115, 98);
-  const radius = Math.min(length * .048, 38);
+// A bounded, deterministic particle pool: each speck fades out and recycles invisibly.
+export function getNebulaParticleCount(width: number) {
+  return width <= 600 ? 2200 : 6400;
+}
+
+export function createNebulaParticle(index: number) {
+  const random = (seed: number) => {
+    const n = Math.sin((index + 1) * 127.1 + seed * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  };
   return {
-    length,
-    amplitude,
-    radius,
-    rows: Math.min(compact ? 78 : 132, Math.max(12, Math.ceil(length / (compact ? 5 : 5.5)))),
-    samples: compact ? 7 : 12,
-    compact,
+    age: random(1),
+    angle: random(2) * Math.PI * 2,
+    speed: .78 + random(3) * .44,
+    depth: random(4),
+    spread: .78 + random(5) * .22,
+    wobble: random(6) * Math.PI * 2,
   };
 }
 
-export function getAboutTubePose(
-  width: number, height: number, layout: ReturnType<typeof getAboutParticleLayout>,
-  tube: 0 | 1, phase: number,
-) {
-  const direction = tube === 0 ? 1 : -1;
-  const angle = direction * (Math.PI / 4 + .42 * Math.sin(phase * .37 + tube * 1.7));
-  const axisX = Math.cos(angle);
-  const axisY = Math.sin(angle);
-  const normalX = -axisY;
-  const normalY = axisX;
-  const spread = layout.amplitude * 1.28 + layout.radius + 2;
-  const marginX = Math.min(width / 2, Math.abs(axisX) * layout.length / 2 + Math.abs(normalX) * spread + layout.radius);
-  const marginY = Math.min(height / 2, Math.abs(axisY) * layout.length / 2 + Math.abs(normalY) * spread + layout.radius);
-  const travel = phase * (tube === 0 ? .86 : .74) + tube * Math.PI;
+export function getNebulaPose(width: number, height: number, phase: number) {
   return {
-    x: width / 2 + (width / 2 - marginX) * Math.sin(travel),
-    y: height / 2 + (height / 2 - marginY) * Math.cos(phase * (tube === 0 ? .59 : .67) + tube * 2.1),
-    axisX, axisY, normalX, normalY,
+    x: width * (.5 + .035 * Math.sin(phase * 1.4)),
+    y: height * (.46 + .05 * Math.cos(phase * 1.1)),
+    rx: width * .46,
+    ry: height * .40,
+    compact: width <= 600,
   };
 }
 
-export function getAboutTubeRow(
-  layout: ReturnType<typeof getAboutParticleLayout>,
-  pose: ReturnType<typeof getAboutTubePose>,
-  progress: number, tube: 0 | 1, strand: 0 | 1, phase: number,
+export function getNebulaPoint(
+  particle: ReturnType<typeof createNebulaParticle>,
+  pose: ReturnType<typeof getNebulaPose>,
+  phase: number,
 ) {
-  const direction = tube === 0 ? 1 : -1;
-  const turns = Math.max(1.35, Math.min(2.5, layout.length / 300));
-  const twist = progress * Math.PI * 2 * turns + direction * phase + tube * 1.3 + strand * Math.PI;
-  const along = (progress - .5) * layout.length;
-  const bend = .28 * Math.sin(progress * Math.PI * 2 + phase * .42 + tube * 1.4);
-  const across = layout.amplitude * (Math.cos(twist) + bend);
+  const age = (particle.age + phase * particle.speed) % 1;
+  const radius = (.045 + .955 * Math.pow(age, 1.55)) * particle.spread;
+  const angle = particle.angle + age * .72 + .16 * Math.sin(particle.wobble + age * 4);
+  const ripple = .90 + .10 * Math.cos(angle * 3 + particle.wobble);
+  const fade = Math.min(1, age / .075, (1 - age) / .21);
+  const opacity = fade * (.17 + .48 * particle.depth) * (1 - age * .48);
+  const size = (pose.compact ? .30 : .34) + particle.depth * .29;
+  const color = age < .30 + particle.depth * .12 ? 0 : age < .65 + particle.depth * .12 ? 1 : 2;
   return {
-    x: pose.x + pose.axisX * along + pose.normalX * across,
-    y: pose.y + pose.axisY * along + pose.normalY * across,
-    depth: (Math.sin(twist) + 1) / 2,
-    twist,
+    x: pose.x + Math.cos(angle) * pose.rx * radius * ripple,
+    y: pose.y + Math.sin(angle) * pose.ry * radius * ripple,
+    age, radius, opacity, size, color,
   };
 }
