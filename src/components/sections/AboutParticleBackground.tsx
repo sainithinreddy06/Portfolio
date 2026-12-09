@@ -46,9 +46,9 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
               const x = point.x + pose.normalX * cross + pose.axisX * along;
               const y = point.y + pose.normalY * cross + pose.axisY * along;
               const surfaceDepth = (Math.sin(angle) + 1) / 2;
-              ctx.globalAlpha = ends * (compact ? .30 : .43) *
+              ctx.globalAlpha = ends * (compact ? .42 : .56) *
                 (.28 + .46 * point.depth + .26 * surfaceDepth);
-              const size = (compact ? .6 : .78) + point.depth * .55 + surfaceDepth * .2;
+              const size = (compact ? .30 : .36) + point.depth * .18 + surfaceDepth * .10;
               ctx.beginPath();
               ctx.arc(x, y, size, 0, Math.PI * 2);
               ctx.fill();
