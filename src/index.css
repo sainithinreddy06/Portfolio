@@ -200,33 +200,42 @@
 
 /* Portfolio index chapters 02–08. Scoped to the existing section anchors; Intro is untouched.
    Decorative backgrounds use static CSS geometry and keep the theme's content colors. */
+/* Coordinated section colours: shared typography, theme surfaces and brand controls. */
+#about { --chapter-bg: #1a1815; --chapter-accent: #d4b482; }
+html.light #about { --chapter-bg: #f4ebda; --chapter-accent: #765421; }
+#work { --chapter-bg: #151624; --chapter-accent: #b9acfa; }
+html.light #work { --chapter-bg: #efedf8; --chapter-accent: #554297; }
+#engineering { --chapter-bg: #101e1e; --chapter-accent: #8fd5c7; }
+html.light #engineering { --chapter-bg: #e6f2ef; --chapter-accent: #23665e; }
+#architecture { --chapter-bg: #111e2d; --chapter-accent: #9bc9f1; }
+html.light #architecture { --chapter-bg: #e8f0fa; --chapter-accent: #285e90; }
+#experience { --chapter-bg: #20191a; --chapter-accent: #e2a995; }
+html.light #experience { --chapter-bg: #f6e9e5; --chapter-accent: #934a3a; }
+#resume { --chapter-bg: #1b1b1a; --chapter-accent: #c8c3af; }
+html.light #resume { --chapter-bg: #eeebe4; --chapter-accent: #605b49; }
+#contact { --chapter-bg: #15201c; --chapter-accent: #a8d8b3; }
+html.light #contact { --chapter-bg: #e7f1e6; --chapter-accent: #326944; }
 :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --chapter-rule: var(--grid-precision-minor);
-  --chapter-line: var(--grid-precision-major);
-}
-html.light :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --chapter-rule: var(--grid-precision-minor);
-  --chapter-line: var(--grid-precision-major);
+  --chapter-rule: color-mix(in srgb, var(--chapter-accent) 7%, transparent);
+  --chapter-line: color-mix(in srgb, var(--chapter-accent) 13%, transparent);
 }
 
 /* 02 — Editorial journal: a restrained paper grain and wide column rules. */
 #about {
-  background-color: var(--bg-primary);
+  background-color: var(--chapter-bg);
   background-image: radial-gradient(var(--chapter-rule) .6px, transparent .85px),
     linear-gradient(90deg, transparent calc(100% - 1px), var(--chapter-rule) 0);
   background-size: 5px 5px, min(24vw, 260px) 100%;
   background-position: center;
 }
-html.light #about { background-color: var(--bg-primary); }
 
 /* 03 — Exhibition: quiet gallery backdrop with individual project identities. */
 #work {
-  background-color: var(--bg-secondary);
+  background-color: var(--chapter-bg);
   background-image: linear-gradient(90deg, transparent calc(100% - 1px), var(--chapter-rule) 0);
   background-size: min(25vw, 320px) 100%;
   background-position: center;
 }
-html.light #work { background-color: var(--bg-secondary); }
 #work article[data-cursor="project"] {
   --exhibit-ink: var(--chapter-rule);
   --exhibit-surface: var(--chapter-panel);
@@ -272,37 +281,33 @@ html.light #work article[data-project-id="surestep"] {
 
 /* 04 — Technical lab: fine calibration dots, not a second blueprint. */
 #engineering {
-  background-color: var(--bg-primary);
+  background-color: var(--chapter-bg);
   background-image: radial-gradient(circle, var(--chapter-line) 1px, transparent 1.3px);
   background-size: 24px 24px;
 }
 #engineering > .bg-precision-grid { background-image: none; }
-html.light #engineering { background-color: var(--bg-primary); }
 
 /* 05 — System blueprint: major/minor orthogonal grid behind real diagrams. */
 #architecture {
-  background-color: var(--bg-secondary);
+  background-color: var(--chapter-bg);
   background-image: linear-gradient(var(--chapter-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px),
     linear-gradient(var(--chapter-rule) 1px, transparent 1px),
     linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
-html.light #architecture { background-color: var(--bg-secondary); }
 
 /* 06 — Journey: ruled archive paper alongside the existing milestone timeline. */
 #experience {
-  background-color: var(--bg-primary);
+  background-color: var(--chapter-bg);
   background-image: repeating-linear-gradient(0deg, transparent 0 39px, var(--chapter-rule) 40px 41px);
 }
-html.light #experience { background-color: var(--bg-primary); }
 
 /* 07 — Document desk: no pattern competing with the original PDF controls. */
 #resume {
-  background-color: var(--bg-secondary);
+  background-color: var(--chapter-bg);
   background-image: none;
 }
-html.light #resume { background-color: var(--bg-secondary); }
 #resume > div > div:last-child {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
@@ -312,8 +317,7 @@ html.light #resume { background-color: var(--bg-secondary); }
 }
 
 /* 08 — Finale: contrasting matte surface; existing contact actions remain prominent. */
-#contact { background-color: var(--surface-elevated); background-image: none; }
-html.light #contact { background-color: var(--surface-elevated); }
+#contact { background-color: var(--chapter-bg); background-image: none; }
 #contact h2 { font-size: clamp(1.875rem, 4vw, 3rem); line-height: 1.1; }
 
 @media (forced-colors: active) {
@@ -324,16 +328,13 @@ html.light #contact { background-color: var(--surface-elevated); }
   }
 }
 
-/* Index chapter compositions — one brand palette, different visual structures.
-   The existing Intro and global theme tokens remain the source of truth. */
+/* Index chapter compositions — coordinated colours and different visual structures. */
 :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --chapter-accent: color-mix(in srgb, var(--accent-primary) 64%, var(--text-primary));
-  --chapter-panel: var(--surface-elevated);
+  --chapter-panel: color-mix(in srgb, var(--chapter-bg) 60%, var(--surface-elevated));
   --chapter-stroke: var(--border-card);
 }
 html.light :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --chapter-accent: color-mix(in srgb, var(--accent-primary) 74%, var(--text-primary));
-  --chapter-panel: var(--surface-card);
+  --chapter-panel: color-mix(in srgb, var(--chapter-bg) 40%, var(--surface-card));
   --chapter-stroke: var(--border-card);
 }
 
@@ -619,13 +620,13 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-    --chapter-accent: CanvasText;
+    --chapter-accent: CanvasText !important;
     --chapter-panel: Canvas;
     --chapter-stroke: CanvasText;
   }
 }
 
-/* Original visual signatures — shared brand ink, distinct project geometry. */
+/* Original visual signatures — coordinated chapter ink, distinct project geometry. */
 .about-method { margin-top: 1.5rem; border-top: 1px solid var(--chapter-stroke); padding-top: .85rem; }
 .about-method-label { color: var(--chapter-accent); font: 600 .66rem/1.4 monospace; letter-spacing: .14em; }
 .about-method ol { list-style: none; margin: .5rem 0 0; padding: 0; }
@@ -638,6 +639,16 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #work .project-masthead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 125px); align-items: center; column-gap: 1rem; }
 #work .project-masthead > :not(.project-mark) { grid-column: 1; min-width: 0; }
 #work .project-masthead .project-mark { display: block; width: 100%; height: auto; max-height: 100px; grid-column: 2; grid-row: 1 / span 4; color: var(--chapter-accent); }
+#work article[data-project-id="pravaah"] { --chapter-accent: #a9c5ea; }
+html.light #work article[data-project-id="pravaah"] { --chapter-accent: #365e8a; }
+#work article[data-project-id="tapas"] { --chapter-accent: #e6ad83; }
+html.light #work article[data-project-id="tapas"] { --chapter-accent: #8e4826; }
+#work article[data-project-id="surestep"] { --chapter-accent: #a1d0aa; }
+html.light #work article[data-project-id="surestep"] { --chapter-accent: #386749; }
+#work article[data-project-id="traffiq"] { --chapter-accent: #a9bed6; }
+html.light #work article[data-project-id="traffiq"] { --chapter-accent: #435c79; }
+#work article[data-project-id="vidyavistaar"] { --chapter-accent: #d6bf8b; }
+html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #765723; }
 #work .project-masthead > h3 { color: var(--text-primary); }
 #work article[data-cursor="project"] > div > div:last-child a:hover { text-decoration: underline; }
 .engineering-inventory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 1rem; border-top: 1px solid var(--chapter-stroke); border-bottom: 1px solid var(--chapter-stroke); padding: 1.15rem 0; margin-bottom: 1.5rem; }
@@ -674,5 +685,5 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   #work article:hover .project-mark { transform: translateY(-3px); }
 }
 @media (forced-colors: active) {
-  #work article[data-project-id] { --chapter-accent: CanvasText; }
+  html #work article[data-project-id] { --chapter-accent: CanvasText !important; }
 }
