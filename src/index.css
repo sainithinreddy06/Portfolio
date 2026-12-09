@@ -761,7 +761,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 @media (prefers-reduced-motion: reduce) { .work-spiral-tile { transition: none; } }
 
-.work-spiral-sticky { position: sticky; top: 76px; }
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
 .work-spiral-tile { transition: transform .13s linear; }
 .work-spiral-empty, .work-spiral-back { background: color-mix(in srgb, var(--chapter-panel) 94%, var(--text-muted)); }

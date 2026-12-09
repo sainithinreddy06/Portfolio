@@ -1,7 +1,6 @@
 export const SPIRAL_STEP = 135;
 export const SLOT_STEP = 45;
 export const SLOTS_PER_PROJECT = 3;
-export const SPIRAL_SCROLL_STEP = 260;
 
 export function clampSpiral(position: number, count: number) {
   return Math.max(0, Math.min(Math.max(0, count - 1), position));
@@ -21,6 +20,20 @@ export function getSpiralSlots(position: number, count: number) {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 }
 
-export function scrollSpiralPosition(offset: number, count: number) {
-  return clampSpiral(offset / SPIRAL_SCROLL_STEP, count);
+// Finish the rotation while the gallery is still passing through the viewport.
+export function scrollSpiralPosition(offset: number, count: number, galleryHeight: number) {
+  const travel = Math.max(1, galleryHeight * .72);
+  return clampSpiral(offset / travel * Math.max(0, count - 1), count);
+}
+
+export function applySpiralSelection(natural: number, count: number, anchor: { natural: number; selected: number } | null) {
+  const last = Math.max(0, count - 1);
+  if (!anchor) return clampSpiral(natural, count);
+  // Rebase the scroll curve at a manual selection without moving the page.
+  const start = clampSpiral(anchor.natural, count);
+  const selected = clampSpiral(anchor.selected, count);
+  const current = clampSpiral(natural, count);
+  if (current === start) return selected;
+  if (current < start) return selected * current / start;
+  return selected + (last - selected) * (current - start) / (last - start);
 }

@@ -5,7 +5,7 @@ import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, scrollSpiralPosition, SPIRAL_SCROLL_STEP } from './workSpiralGeometry';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, scrollSpiralPosition, applySpiralSelection } from './workSpiralGeometry';
 import { getPosterImageUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
@@ -103,6 +103,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const scrollTrack = useRef<HTMLDivElement>(null);
+  const selectionAnchor = useRef<{ natural: number; selected: number } | null>(null);
   const [scrollPosition, setScrollPosition] = useState<number | null>(null);
   const suppressClick = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; axis: 'x' | 'y' | null } | null>(null);
@@ -115,9 +116,9 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     setSelected(next);
     setDragPosition(null);
     if (!reducedMotion && scrollTrack.current && count > 1) {
-      const top = scrollTrack.current.getBoundingClientRect().top + window.scrollY - 76;
+      const rect = scrollTrack.current.getBoundingClientRect();
+      selectionAnchor.current = { natural: scrollSpiralPosition(76 - rect.top, count, rect.height), selected: next };
       setScrollPosition(next);
-      window.scrollTo({ top: top + next * SPIRAL_SCROLL_STEP, behavior: 'instant' });
     }
   };
   const open = (index: number) => { setDetailId(projects[index].id); };
@@ -127,7 +128,10 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     const update = () => {
       frame = 0;
       if (!scrollTrack.current || gesture.current?.axis) return;
-      setScrollPosition(scrollSpiralPosition(76 - scrollTrack.current.getBoundingClientRect().top, count));
+      const rect = scrollTrack.current.getBoundingClientRect();
+      if (rect.bottom <= 76 || rect.top >= window.innerHeight) selectionAnchor.current = null;
+      const natural = scrollSpiralPosition(76 - rect.top, count, rect.height);
+      setScrollPosition(applySpiralSelection(natural, count, selectionAnchor.current));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -182,7 +186,6 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   return (
     <div className="work-spiral" aria-label="Interactive spiral project gallery">
       {!reducedMotion && <div ref={scrollTrack} className="work-spiral-scroll-track">
-        <div className="work-spiral-sticky">
         <div className="work-spiral-top">
           <span className="work-spiral-count" aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
           <p>Scroll or drag to spin · Select a cover</p>
@@ -210,8 +213,6 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
             })}
           </div>
         </div>
-        </div>
-        <div aria-hidden="true" style={{ height: Math.max(0, count - 1) * SPIRAL_SCROLL_STEP }} />
       </div>}
       {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}</div>)}</div>}
       <nav className="work-spiral-jump" aria-label="Open a project">
