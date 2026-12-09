@@ -318,7 +318,6 @@ html.light #work article[data-project-id="surestep"] {
 
 /* 08 — Finale: contrasting matte surface; existing contact actions remain prominent. */
 #contact { background-color: var(--chapter-bg); background-image: none; }
-#contact h2 { font-size: clamp(1.875rem, 4vw, 3rem); line-height: 1.1; }
 
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
@@ -352,9 +351,9 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--chapter-stroke);
 }
-#about .about-opening { align-items: end; }
+#about .about-opening { align-items: start; }
 #about h2 {
-  font-size: clamp(2.5rem, 5vw, 4.65rem);
+  font-size: clamp(2rem, 1.55rem + 2.6vw, 3.75rem);
   letter-spacing: -.055em;
   line-height: 1.03;
   text-wrap: balance;
@@ -371,7 +370,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #about > div > .grid:last-child > div:first-child > p {
   max-width: 67ch;
   line-height: 1.85;
-  font-size: clamp(.95rem, 1.5vw, 1.075rem);
+  font-size: var(--chapter-body);
 }
 #about > div > .grid:last-child > div:last-child {
   background: var(--chapter-panel);
@@ -389,7 +388,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 
 /* 03 / Project exhibition: strong project mastheads and wide media stages. */
-#work h2 { font-size: clamp(2.5rem, 5.4vw, 4.5rem); line-height: 1; }
+#work h2 { font-size: clamp(2rem, 1.55rem + 2.3vw, 3.5rem); line-height: 1; }
 #work [aria-label="Filter projects by category"] {
   padding: .25rem 0;
   gap: .25rem;
@@ -419,7 +418,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 #work article[data-cursor="project"] > div > div:first-child > div { justify-content: flex-start; }
 #work article[data-cursor="project"] > div > div:first-child > h3 {
-  font-size: clamp(1.85rem, 3.4vw, 3.2rem);
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
   letter-spacing: -.045em;
 }
 #work article[data-cursor="project"] > div > div:last-child {
@@ -435,7 +434,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 
 /* 04 / Tool inventory: numbered instrument panels, compact skill rows. */
-#engineering h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+#engineering h2 { font-size: var(--chapter-heading); }
 #engineering .grid {
   counter-reset: tool-panel;
   gap: 1px;
@@ -459,7 +458,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   font: 600 .72rem/1 var(--font-mono, monospace);
   color: var(--chapter-accent);
 }
-#engineering .grid h3 { font-size: .95rem; }
+#engineering .grid h3 { font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
 #engineering .grid li {
   display: flex;
   align-items: baseline;
@@ -480,7 +479,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #engineering .grid > div:hover { box-shadow: inset 0 3px var(--chapter-accent); }
 
 /* 05 / Blueprint drawing board: diagram title block, controls and stage connectors. */
-#architecture h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+#architecture h2 { font-size: var(--chapter-heading); }
 #architecture > div > div:has(> button) {
   width: 100%;
   border-radius: 3px;
@@ -513,14 +512,14 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   overflow-wrap: anywhere;
 }
 #architecture .grid > div:has(> svg) { color: var(--chapter-accent); }
-#architecture .grid > div:has(> div) > div:nth-child(2) > div:first-child { font-size: .88rem; }
+#architecture .grid > div:has(> div) > div:nth-child(2) > div:first-child { font-size: 1rem; line-height: 1.4; }
 @media (max-width: 1199px) {
   #architecture .grid { display: flex; flex-direction: column; }
   #architecture .grid > div:has(> svg) > svg { rotate: 90deg; transform: none; }
 }
 
 /* 06 / Timeline ledger: actual milestones and dates, without repeated boxes. */
-#experience h2 { font-size: clamp(2rem, 4vw, 3.4rem); }
+#experience h2 { font-size: var(--chapter-heading); }
 #experience > div > .relative.border-l {
   border-color: var(--chapter-accent);
   padding-bottom: 1rem;
@@ -551,7 +550,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 
 /* 07 / Resume folio: document-style identity block with prominent actions. */
-#resume h2 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 4vw, 3.4rem); }
+#resume h2 { font-family: Georgia, serif; font-weight: 400; font-size: var(--chapter-heading); }
 #resume > div > div:last-child {
   background: var(--chapter-panel);
   border-radius: 2px;
@@ -572,7 +571,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 /* 08 / Closing directory: a bold headline and direct, flat communication rows. */
 #contact h2 {
   max-width: 16ch;
-  font-size: clamp(2.7rem, 7vw, 5.8rem);
+  font-size: clamp(2.1rem, 1.3rem + 3vw, 4rem);
   letter-spacing: -.06em;
   line-height: .98;
 }
@@ -603,7 +602,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   border-color: var(--chapter-stroke);
   background: var(--chapter-panel);
 }
-#contact h3 { font-size: 1.05rem; }
+#contact h3 { font-size: 1.125rem; line-height: 1.35; }
 #contact > div > .grid > div > div:nth-child(2) {
   margin: 0;
   padding: 0;
@@ -612,7 +611,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #contact > div > .grid > div > div:nth-child(2) a { min-height: 44px; }
 #contact > div > .grid > div:hover { border-bottom-color: var(--chapter-accent); }
 @media (min-width: 900px) {
-  #contact > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  #contact > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3rem); align-items: start; }
 }
 @media (max-width: 479px) {
   #contact > div > .grid > div { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
@@ -686,4 +685,105 @@ html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #76
 }
 @media (forced-colors: active) {
   html #work article[data-project-id] { --chapter-accent: CanvasText !important; }
+}
+
+/* Chapter typography and spacing scale — keeps Intro and video controls out of scope. */
+:where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+  --chapter-body: clamp(1rem, .975rem + .15vw, 1.0625rem);
+  --chapter-heading: clamp(1.875rem, 1.5rem + 1.7vw, 3rem);
+  --chapter-caption: .8125rem;
+  --chapter-label: .75rem;
+  --chapter-space: clamp(1.25rem, .75rem + 2vw, 2rem);
+}
+:is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+  padding-block: clamp(3.5rem, 2.4rem + 4vw, 6rem);
+}
+:is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) > div:not([aria-hidden="true"]) {
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  max-width: 72rem;
+  min-width: 0;
+}
+:is(#work, #engineering, #architecture, #experience, #resume, #contact) > div > div:first-child {
+  margin-bottom: clamp(1.75rem, 1rem + 3vw, 3rem);
+}
+:is(#work, #engineering, #architecture, #experience, #resume, #contact) h2 {
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+#about h2 { line-height: 1.12; overflow-wrap: anywhere; }
+#about .about-opening > div,
+#about > div > .grid:last-child > div { min-width: 0; }
+#about > div > .grid > div:last-child p,
+:is(#work, #engineering, #architecture, #experience, #resume, #contact) > div > div:first-child p {
+  font-size: var(--chapter-body);
+  line-height: 1.65;
+  max-width: 68ch;
+}
+#about > div > .grid:last-child > div:first-child > p { line-height: 1.75; }
+#about .about-method li { font-size: .9375rem; line-height: 1.5; }
+#about .about-method-label, #about .about-method li > span,
+#work .project-masthead > span, #work .project-masthead > p,
+#work .project-masthead > div > span, #work article[data-cursor="project"] h4,
+#engineering .engineering-count, #architecture .blueprint-title-block,
+#experience .milestone-kicker, #contact .contact-signoff span {
+  font-size: var(--chapter-label);
+  line-height: 1.5;
+}
+#work article[data-cursor="project"] { max-width: 100%; }
+#work article[data-cursor="project"] > div { padding: var(--chapter-space); }
+#work article[data-cursor="project"] > div > div:nth-last-child(2) > p {
+  font-size: var(--chapter-body);
+  line-height: 1.65;
+  max-width: 66ch;
+}
+#work article[data-cursor="project"] > div > div:last-child > div:first-child > div > span {
+  font-size: var(--chapter-label);
+  line-height: 1.45;
+  padding: .3rem .55rem;
+}
+#work article[data-cursor="project"] > div > div:last-child a,
+#work [aria-label="Filter projects by category"] button,
+#architecture > div > div:has(> button) button,
+#resume > div > div:last-child :is(a,button),
+#contact > div > .grid > div > div:nth-child(2) :is(a,button) {
+  font-size: var(--chapter-caption);
+  line-height: 1.4;
+  min-height: 44px;
+}
+#work .work-index-summary > span, #engineering .engineering-inventory span { font-size: var(--chapter-caption); }
+#engineering .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#engineering .grid > div { padding: var(--chapter-space); }
+#engineering .grid li { font-size: .9375rem; line-height: 1.5; }
+#architecture .grid > div:has(> div) { padding: 1rem; }
+#architecture .grid > div:has(> div) span,
+#architecture .grid > div:has(> div) > div:nth-child(2) > div:nth-child(2),
+#architecture .grid > div:has(> div) > div:last-child {
+  font-size: var(--chapter-label);
+  line-height: 1.5;
+}
+#architecture > div > div:has(> .bg-precision-grid) > .relative > div:first-child p {
+  font-size: .9375rem;
+  line-height: 1.6;
+  max-width: 65ch;
+}
+#architecture .grid > div:has(> div) > div:first-child,
+#architecture .grid > div:has(> div) > div:last-child { flex-wrap: wrap; }
+#experience .experience-milestone > div:last-child > p { font-size: var(--chapter-body); line-height: 1.65; max-width: 70ch; }
+#experience .experience-milestone > div:last-child > div:nth-child(2) > span,
+#experience .experience-milestone > div:last-child > div:nth-child(3) { font-size: var(--chapter-caption); line-height: 1.5; }
+#resume > div > div:last-child > div > div:first-child { min-width: 0; }
+#resume > div > div:last-child > div > div:first-child > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+#resume > div > div:last-child p { font-size: .9375rem; line-height: 1.6; }
+#resume > div > div:last-child > div > div:last-child { min-width: 0; }
+#contact > div > .grid > div > div:first-child p { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; white-space: normal; -webkit-line-clamp: unset; display: block; }
+#contact > div > .grid > div > div:first-child > div { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; }
+:is(#work, #architecture, #resume, #contact) :is(a, button):focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 3px; }
+@media (min-width: 1024px) {
+  #engineering .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  #engineering .grid { grid-template-columns: minmax(0, 1fr); }
+  #work article[data-cursor="project"] > div > div:last-child { gap: .75rem; }
+  #work article[data-cursor="project"] > div > div:last-child > div:last-child { gap: .75rem; }
+  #contact > div > .grid > div { padding-block: 1.1rem; }
 }
