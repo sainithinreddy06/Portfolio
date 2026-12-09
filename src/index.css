@@ -199,8 +199,8 @@
 }
 
 /* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
-#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --about-side: #1c251f; --chapter-panel: #202922; --text-muted: #9ba9a0; }
-html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --about-side: #e9efe7; --chapter-panel: #ffffff; --text-muted: #596373; }
+#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --chapter-panel: #202922; --text-muted: #9ba9a0; --about-particle-ink: #b4c8b5; --about-particle-soft: #9d9f89; }
+html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --chapter-panel: #ffffff; --text-muted: #596373; --about-particle-ink: #66876f; --about-particle-soft: #a59a82; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }
@@ -227,12 +227,35 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   background-image: none;
 }
 
-/* One quiet sage margin on desktop; no pattern behind the biography. */
-#about {
-  background-image: linear-gradient(90deg, transparent 0 calc(50% + min(12vw, 8rem)), var(--about-side) calc(50% + min(12vw, 8rem)) 100%);
+/* Two matte particle tubes sit behind the About content, never intercepting input. */
+#about { position: relative; isolation: isolate; }
+#about > .about-particle-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
-@media (max-width: 1023px) {
-  #about { background-image: none; }
+#about > div { position: relative; z-index: 1; }
+#about .about-motion-control {
+  margin-left: auto;
+  min-height: 44px;
+  padding: .25rem .5rem;
+  background: none;
+  border: 0;
+  color: var(--chapter-accent);
+  font: 500 .75rem/1.4 var(--font-mono, monospace);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#about .about-motion-control:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px), (forced-colors: active) {
+  #about .about-motion-control { display: none; }
+}
+@media (forced-colors: active) {
+  #about > .about-particle-background { display: none; }
 }
 
 /* The gallery uses a neutral ground and a small tint specific to each actual project. */
