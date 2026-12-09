@@ -199,8 +199,8 @@
 }
 
 /* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
-#about { --chapter-bg: #151719; --chapter-accent: #b8c9ba; --chapter-panel: transparent; --text-muted: #9ba9a0; --about-particle-ink: #df91b0; --about-particle-soft: #dd956d; --about-particle-edge: #e6c481; }
-html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-panel: transparent; --text-muted: #596373; --about-particle-ink: #72243d; --about-particle-soft: #823a21; --about-particle-edge: #79531c; --about-particle-contrast: 1.75; }
+#about { --chapter-bg: #151719; --chapter-accent: #b8c9ba; --chapter-panel: transparent; --text-muted: #9ba9a0; --about-particle-ink: #ffe052; --about-particle-soft: #ffb92e; --about-particle-edge: #fff1a0; --about-particle-contrast: 1.25; }
+html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-panel: transparent; --text-muted: #596373; --about-particle-ink: #9b6900; --about-particle-soft: #d18a00; --about-particle-edge: #b88700; --about-particle-contrast: 2.05; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }
