@@ -803,6 +803,11 @@ html.light #work {
 
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
 .work-spiral-empty, .work-spiral-back { background: #202123; border-color: #3b3c3e; }
+/* Daylight: matte graphite panels and lighter poster mounts suit the concrete studio. */
+html.light #work .work-spiral-empty, html.light #work .work-spiral-back { background: #8b8e8d; border-color: #777b79; }
+html.light #work .work-spiral-empty::after { background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .40)); }
+html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
+
 .work-spiral-empty::after { background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .65)); }
 .work-spiral-back { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .065), inset -1px -1px 0 rgb(0 0 0 / .3); }
 .work-spiral-project { box-shadow: 0 5px 12px rgb(0 0 0 / .23), inset 0 0 0 1px rgb(255 255 255 / .12); }
