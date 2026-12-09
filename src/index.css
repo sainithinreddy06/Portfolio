@@ -199,7 +199,7 @@
 }
 
 /* Portfolio index chapters 02–08. Scoped to the existing section anchors; Intro is untouched.
-   Decorative backgrounds use static CSS geometry and keep the theme's content colors. */
+   Seven full-section CSS templates; no foreground artwork or external images. */
 /* Coordinated section colours: shared typography, theme surfaces and brand controls. */
 #about { --chapter-bg: #1a1815; --chapter-accent: #d4b482; }
 html.light #about { --chapter-bg: #f4ebda; --chapter-accent: #765421; }
@@ -221,23 +221,33 @@ html.light #contact { --chapter-bg: #e7f1e6; --chapter-accent: #326944; }
   --chapter-detail: color-mix(in srgb, var(--chapter-accent) 21%, transparent);
 }
 
-/* 02 — Editorial paper: ruled manuscript with prominent margin rails. */
+/* 02 — Notebook template: binding, page margins and writing rules. */
 #about {
   background-color: var(--chapter-bg);
   background-image:
-    linear-gradient(90deg, transparent 0 5%, var(--chapter-detail) 5% calc(5% + 1px), transparent calc(5% + 1px) 7%, var(--chapter-line) 7% calc(7% + 1px), transparent calc(7% + 1px) 93%, var(--chapter-line) 93% calc(93% + 1px), transparent calc(93% + 1px) 95%, var(--chapter-detail) 95% calc(95% + 1px), transparent calc(95% + 1px)),
-    repeating-linear-gradient(0deg, transparent 0 35px, var(--chapter-rule) 35px 36px);
-  background-size: 100% 100%, auto;
+    radial-gradient(circle at center, transparent 0 3px, var(--chapter-detail) 3px 4px, transparent 4.5px),
+    radial-gradient(circle at center, transparent 0 3px, var(--chapter-detail) 3px 4px, transparent 4.5px),
+    linear-gradient(90deg, transparent 12%, var(--chapter-line) 12% 14%, transparent 14% 85%, var(--chapter-line) 85% 87%, transparent 87%),
+    linear-gradient(90deg, var(--chapter-rule), var(--chapter-rule)),
+    linear-gradient(90deg, var(--chapter-rule), var(--chapter-rule)),
+    repeating-linear-gradient(0deg, transparent 0 37px, var(--chapter-rule) 37px 38px);
+  background-size: 22px 46px, 22px 46px, 5px 100%, 1px 100%, 1px 100%, 100% 100%;
+  background-position: 12px top, calc(100% - 12px) top, 34px top, 46px top, calc(100% - 40px) top, center;
+  background-repeat: repeat-y, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
-/* 03 — Exhibition: oversized offset architectural panels behind project showcases. */
+/* 03 — Exhibition template: gallery bays and staggered display frames. */
 #work {
   background-color: var(--chapter-bg);
   background-image:
-    repeating-linear-gradient(135deg, transparent 0 72px, var(--chapter-line) 72px 73px, transparent 73px 144px),
-    linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px);
-  background-size: auto, clamp(100px, 20vw, 260px) 100%;
-  background-position: center;
+    linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px calc(100% - 1px), var(--chapter-line) calc(100% - 1px)),
+    linear-gradient(0deg, var(--chapter-line) 1px, transparent 1px calc(100% - 1px), var(--chapter-line) calc(100% - 1px)),
+    linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px calc(100% - 1px), var(--chapter-line) calc(100% - 1px)),
+    linear-gradient(0deg, var(--chapter-line) 1px, transparent 1px calc(100% - 1px), var(--chapter-line) calc(100% - 1px)),
+    repeating-linear-gradient(90deg, transparent 0 119px, var(--chapter-rule) 119px 120px);
+  background-size: 56px 154px, 56px 154px, 56px 154px, 56px 154px, auto;
+  background-position: 12px 24px, 12px 24px, calc(100% - 12px) 101px, calc(100% - 12px) 101px, center;
+  background-repeat: repeat-y, repeat-y, repeat-y, repeat-y, no-repeat;
 }
 #work article[data-cursor="project"] {
   --exhibit-ink: var(--chapter-rule);
@@ -282,43 +292,60 @@ html.light #work article[data-project-id="surestep"] {
   background-size: auto;
 }
 
-/* 04 — Engineering: circuit-like tracks and calibration nodes. */
+/* 04 — Circuit-board template: alternating conductive traces and solder nodes. */
 #engineering {
   background-color: var(--chapter-bg);
   background-image:
-    radial-gradient(circle, var(--chapter-detail) 1.6px, transparent 2px),
-    repeating-linear-gradient(90deg, transparent 0 47px, var(--chapter-rule) 47px 48px, transparent 48px 96px),
-    repeating-linear-gradient(0deg, transparent 0 95px, var(--chapter-line) 95px 96px, transparent 96px 192px);
-  background-size: 24px 24px, auto, auto;
+    radial-gradient(circle at 20px 20px, var(--chapter-detail) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 60px 60px, transparent 0 3px, var(--chapter-detail) 3px 4px, transparent 4.5px),
+    linear-gradient(90deg, transparent 19px, var(--chapter-line) 19px 21px, transparent 21px 59px, var(--chapter-line) 59px 61px, transparent 61px),
+    linear-gradient(0deg, transparent 19px, var(--chapter-rule) 19px 21px, transparent 21px 59px, var(--chapter-rule) 59px 61px, transparent 61px),
+    radial-gradient(circle, var(--chapter-rule) .8px, transparent 1.2px);
+  background-size: 80px 80px, 80px 80px, 80px 80px, 80px 80px, 16px 16px;
+  background-position: 0 0, 0 0, 0 0, 0 0, center;
 }
 #engineering > .bg-precision-grid { background-image: none; }
 
-/* 05 — Blueprint: heavy drafting grid and finer measurement cells. */
+/* 05 — Drafting-sheet template: double frame, measuring ticks and blueprint grid. */
 #architecture {
   background-color: var(--chapter-bg);
   background-image:
-    linear-gradient(var(--chapter-detail) 1px, transparent 1px),
     linear-gradient(90deg, var(--chapter-detail) 1px, transparent 1px),
-    linear-gradient(var(--chapter-rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: center top;
+    linear-gradient(0deg, var(--chapter-detail) 1px, transparent 1px),
+    linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px),
+    linear-gradient(0deg, var(--chapter-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px),
+    linear-gradient(0deg, var(--chapter-rule) 1px, transparent 1px);
+  background-size: 12px 12px, 12px 12px, 144px 144px, 144px 144px, 24px 24px, 24px 24px;
+  background-position: center top, left center, center top, center top, center top, center top;
+  background-repeat: repeat-x, repeat-y, repeat, repeat, repeat, repeat;
 }
 
-/* 06 — Journey: staggered chronological bands and vertical ledger lines. */
+/* 06 — Journey template: archival chronology with bands and punched margin. */
 #experience {
   background-color: var(--chapter-bg);
   background-image:
-    repeating-linear-gradient(0deg, transparent 0 71px, var(--chapter-rule) 71px 72px, transparent 72px 143px, var(--chapter-line) 143px 144px),
-    linear-gradient(90deg, transparent 0 9%, var(--chapter-detail) 9% calc(9% + 1px), transparent calc(9% + 1px) 91%, var(--chapter-rule) 91% calc(91% + 1px), transparent calc(91% + 1px));
+    radial-gradient(circle at center, var(--chapter-detail) 0 2px, transparent 2.5px),
+    linear-gradient(90deg, var(--chapter-line), var(--chapter-line)),
+    repeating-linear-gradient(0deg, var(--chapter-rule) 0 1px, transparent 1px 70px, var(--chapter-rule) 70px 71px, transparent 71px 140px),
+    repeating-linear-gradient(0deg, transparent 0 140px, color-mix(in srgb, var(--chapter-accent) 4%, transparent) 140px 280px);
+  background-size: 16px 70px, 1px 100%, 100% 100%, 100% 100%;
+  background-position: 18px top, 25px top, center, center;
+  background-repeat: repeat-y, no-repeat, no-repeat, no-repeat;
 }
 
-/* 07 — Document desk: offset paper edges and wide architectural folds. */
+/* 07 — Document folio template: overlapping paper edges and a fine paper finish. */
 #resume {
   background-color: var(--chapter-bg);
   background-image:
-    linear-gradient(135deg, transparent 0 17%, var(--chapter-line) 17% calc(17% + 1px), transparent calc(17% + 1px) 83%, var(--chapter-line) 83% calc(83% + 1px), transparent calc(83% + 1px)),
-    repeating-linear-gradient(90deg, transparent 0 79px, var(--chapter-rule) 79px 80px, transparent 80px 160px);
+    linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px calc(100% - 1px), var(--chapter-line) calc(100% - 1px)),
+    linear-gradient(0deg, var(--chapter-line) 1px, transparent 1px calc(100% - 1px), var(--chapter-line) calc(100% - 1px)),
+    linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px calc(100% - 1px), var(--chapter-rule) calc(100% - 1px)),
+    linear-gradient(0deg, var(--chapter-rule) 1px, transparent 1px calc(100% - 1px), var(--chapter-rule) calc(100% - 1px)),
+    repeating-linear-gradient(0deg, transparent 0 5px, color-mix(in srgb, var(--chapter-accent) 3%, transparent) 5px 6px);
+  background-size: calc(100% - 56px) calc(100% - 48px), calc(100% - 56px) calc(100% - 48px), calc(100% - 40px) calc(100% - 32px), calc(100% - 40px) calc(100% - 32px), 100% 100%;
+  background-position: 22px 16px, 22px 16px, 24px 22px, 24px 22px, center;
+  background-repeat: no-repeat;
 }
 #resume > div > div:last-child {
   background-color: var(--surface-card);
@@ -328,12 +355,25 @@ html.light #work article[data-project-id="surestep"] {
   box-shadow: 0 4px 0 var(--border-subtle);
 }
 
-/* 08 — Contact: abstract connecting rings sweeping across the background. */
+/* 08 — Connection template: overlapping signal rings and a subtle node network. */
 #contact {
   background-color: var(--chapter-bg);
   background-image:
-    repeating-radial-gradient(ellipse at 100% 100%, transparent 0 58px, var(--chapter-line) 59px 60px, transparent 61px 92px),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent 0 88px, var(--chapter-rule) 89px 90px, transparent 91px 132px);
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 42px, var(--chapter-line) 43px 44px, transparent 45px 70px),
+    repeating-radial-gradient(circle at 0% 100%, transparent 0 65px, var(--chapter-rule) 66px 67px, transparent 68px 105px),
+    radial-gradient(circle, var(--chapter-detail) 1px, transparent 1.5px);
+  background-size: min(46vw, 520px) min(46vw, 520px), min(38vw, 420px) min(38vw, 420px), 28px 28px;
+  background-position: right top, left bottom, center;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* On narrow screens, keep fine motifs and scale the decorative margins. */
+@media (max-width: 600px) {
+  #about { background-size: 12px 40px, 12px 40px, 2px 100%, 1px 100%, 1px 100%, 100% 100%; background-position: 1px top, calc(100% - 1px) top, 10px top, 13px top, calc(100% - 13px) top, center; }
+  #work { background-size: 12px 110px, 12px 110px, 12px 110px, 12px 110px, auto; background-position: 2px 16px, 2px 16px, calc(100% - 2px) 71px, calc(100% - 2px) 71px, center; }
+  #experience { background-size: 10px 70px, 1px 100%, 100% 100%, 100% 100%; background-position: 2px top, 7px top, center, center; }
+  #resume { background-size: calc(100% - 24px) calc(100% - 32px), calc(100% - 24px) calc(100% - 32px), calc(100% - 14px) calc(100% - 20px), calc(100% - 14px) calc(100% - 20px), 100% 100%; background-position: 10px 12px, 10px 12px, 8px 10px, 8px 10px, center; }
+  #contact { background-size: 64vw 64vw, 60vw 60vw, 28px 28px; }
 }
 
 @media (forced-colors: active) {
