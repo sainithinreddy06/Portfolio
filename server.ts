@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { rateLimit } from 'express-rate-limit';
 import compression from 'compression';
 import express, { Request, Response, NextFunction } from 'express';
 import http from 'http';
@@ -188,6 +189,16 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // Cookie writes require a header that cross-origin HTML forms cannot set.
+// Limit before session verification, body allocation, and signed Storage URL requests.
+app.use(rateLimit({
+  windowMs: 60000,
+  limit: 240,
+  skip: req => !/^\/api(?:\/|$)/i.test(req.path),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many API requests. Please retry later.' },
+}));
+
 app.use('/api', (req, res, next) => {
   const cookiePresent = req.headers.cookie?.split(';').some(item => item.trim().startsWith(sessionCookie + '='));
   const origin = req.get('origin');

@@ -264,4 +264,12 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
     for (let i = 0; i < 5; i++) assert.equal((await post('/api/admin/login', { email: 'editor@example.invalid', password: 'incorrect' })).status, 401);
     assert.equal((await post('/api/admin/login', { email: 'editor@example.invalid', password: 'incorrect' })).status, 429);
   });
+  await t.test('API throttling runs before authorization and leaves static routes available', async () => {
+    let response = await get('/api/admin/verify');
+    for (let i = 0; response.status === 401 && i < 240; i++) response = await get('/api/admin/verify');
+    assert.equal(response.status, 429);
+    assert.ok(response.headers.get('retry-after'));
+    assert.notEqual((await get('/robots.txt')).status, 429);
+  });
+
 });

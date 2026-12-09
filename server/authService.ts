@@ -35,23 +35,25 @@ export function isAuthConfigured(): boolean {
   return hash ? passwordHashPattern.test(hash) : !!process.env.ADMIN_PASSWORD?.trim();
 }
 
+const migrationSalt = crypto.randomBytes(16);
+function derivePassword(value: string, salt: Buffer): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(value, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 },
+      (err, key) => err ? reject(err) : resolve(key));
+  });
+}
+
 export async function verifyAdminPassword(password: string): Promise<boolean> {
   if (!isAuthConfigured() || !password || Buffer.byteLength(password) > 1024) return false;
   const hash = process.env.ADMIN_PASSWORD_HASH;
-  if (!hash) {
-    const digest = (value: string) => crypto.createHash('sha256').update(value).digest();
-    return crypto.timingSafeEqual(digest(password), digest(process.env.ADMIN_PASSWORD!.trim()));
-  }
   if (activeVerifications >= 2) throw new StoreError(429, 'Login is busy. Please retry.');
   activeVerifications++;
   try {
-    const [, salt, expected] = passwordHashPattern.exec(hash)!;
-    const derived = await new Promise<Buffer>((resolve, reject) => {
-      crypto.scrypt(password, Buffer.from(salt, 'hex'), 64,
-        { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 },
-        (err, key) => err ? reject(err) : resolve(key));
-    });
-    return crypto.timingSafeEqual(derived, Buffer.from(expected, 'hex'));
+    const parsed = hash && passwordHashPattern.exec(hash);
+    const salt = parsed ? Buffer.from(parsed[1], 'hex') : migrationSalt;
+    const expected = parsed ? Buffer.from(parsed[2], 'hex') : await derivePassword(process.env.ADMIN_PASSWORD!.trim(), salt);
+    const actual = await derivePassword(password, salt);
+    return crypto.timingSafeEqual(actual, expected);
   } finally {
     activeVerifications--;
   }
