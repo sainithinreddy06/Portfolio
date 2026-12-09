@@ -27,4 +27,4 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all" --report-path="$RUNNER_TEMP/redacted.json" --exit-code 0 .
-          node -e 'for(const f of require(process.env.RUNNER_TEMP+"/redacted.json")) console.log("HISTORY_METADATA "+JSON.stringify({rule:f.RuleID,file:/^(tests\/|docs\/|\.env\.example$)/.test(f.File)?f.File:"withheld",commit:f.Commit.slice(0,12)}))'
+          node -e 'for(const f of require(process.env.RUNNER_TEMP+"/redacted.json")) console.log("HISTORY_METADATA "+JSON.stringify({rule:f.RuleID,file:/^(tests\/|docs\/|\.env\.example$)/.test(f.File)?f.File:"withheld",commit:f.Commit,line:f.StartLine,end:f.EndLine}))'
