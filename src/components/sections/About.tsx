@@ -57,14 +57,6 @@ export const About: React.FC = () => {
               systems that connect intelligent data pipelines with dependable, human-centered
               software.
             </p>
-            <div className="about-method" aria-label="Engineering approach">
-              <span className="about-method-label">MY APPROACH</span>
-              <ol>
-                <li><span aria-hidden="true">01</span> Understand the problem</li>
-                <li><span aria-hidden="true">02</span> Design the system</li>
-                <li><span aria-hidden="true">03</span> Build and iterate</li>
-              </ol>
-            </div>
           </div>
         </div>
 

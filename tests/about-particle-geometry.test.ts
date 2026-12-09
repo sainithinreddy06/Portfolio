@@ -6,7 +6,7 @@ test('nebula remains finite and confined to About on mobile and desktop', () => 
   for (const width of [320, 390, 768, 1440, 1920]) {
     for (const height of [420, 950, 1700]) {
       const count = getNebulaParticleCount(width);
-      assert.ok(count <= 6400 && count > 0);
+      assert.ok(count <= 12000 && count > 0);
       for (const phase of [0, .5, 2, 100, 100000]) {
         const pose = getNebulaPose(width, height, phase);
         for (let i = 0; i < count; i += 11) {
@@ -23,11 +23,24 @@ test('nebula remains finite and confined to About on mobile and desktop', () => 
 });
 
 test('specks drift outward and recycle at zero opacity', () => {
-  const particle = { ...createNebulaParticle(5), age: 0, speed: 1 };
+  const particle = { ...createNebulaParticle(5), field: false, age: 0, speed: 1 };
   const pose = getNebulaPose(1440, 950, 0);
   assert.ok(getNebulaPoint(particle, pose, .6).radius > getNebulaPoint(particle, pose, .2).radius);
   assert.ok(getNebulaPoint(particle, pose, .999999).opacity < .00001);
   assert.equal(getNebulaPoint(particle, pose, 1).opacity, 0);
   assert.ok(getNebulaPoint(particle, pose, 1.000001).opacity < .00002);
   assert.deepEqual(createNebulaParticle(5), createNebulaParticle(5));
+});
+
+test('dust field covers every region of the page', () => {
+  const width = 1440, height = 950;
+  const pose = getNebulaPose(width, height, 12);
+  const bins = new Array<number>(16).fill(0);
+  for (let i = 0; i < getNebulaParticleCount(width); i++) {
+    const particle = createNebulaParticle(i);
+    if (!particle.field) continue;
+    const point = getNebulaPoint(particle, pose, 12);
+    bins[Math.floor(point.y / height * 4) * 4 + Math.floor(point.x / width * 4)]++;
+  }
+  assert.ok(bins.every((count) => count > 250));
 });

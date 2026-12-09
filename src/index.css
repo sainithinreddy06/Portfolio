@@ -199,8 +199,8 @@
 }
 
 /* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
-#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --chapter-panel: #202922; --text-muted: #9ba9a0; --about-particle-ink: #df91b0; --about-particle-soft: #dd956d; --about-particle-edge: #e6c481; }
-html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --chapter-panel: #ffffff; --text-muted: #596373; --about-particle-ink: #9b3658; --about-particle-soft: #ab5033; --about-particle-edge: #a57932; }
+#about { --chapter-bg: #151719; --chapter-accent: #b8c9ba; --chapter-panel: transparent; --text-muted: #9ba9a0; --about-particle-ink: #df91b0; --about-particle-soft: #dd956d; --about-particle-edge: #e6c481; }
+html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-panel: transparent; --text-muted: #596373; --about-particle-ink: #9b3658; --about-particle-soft: #ab5033; --about-particle-edge: #a57932; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }
@@ -321,11 +321,8 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 
 /* 02 / Feature article: opening spread, margin notes, readable body columns. */
-#about > div > .flex.items-center {
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--chapter-stroke);
-}
-#about > div > .flex.items-center > span { color: var(--chapter-accent); }
+#about > div > .flex.items-center { padding-bottom: 0; border: 0; }
+#about > div > .flex.items-center > span { color: var(--accent-primary); }
 #about .about-opening { align-items: start; }
 #about h2 {
   font-size: clamp(2rem, 1.55rem + 2.6vw, 3.75rem);
@@ -333,14 +330,11 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   line-height: 1.03;
   text-wrap: balance;
 }
-#about h2 span { color: var(--chapter-accent); }
-#about > div > .grid > div:last-child {
-  padding: 1.25rem 0 1.25rem 1.15rem;
-  border-left: 2px solid var(--chapter-accent);
-}
+#about h2 span { color: var(--text-primary); }
+#about > div > .grid > div:last-child { padding: 0; border: 0; }
 #about > div > .grid:last-child {
-  border-top: 1px solid var(--chapter-stroke);
-  padding-top: clamp(1.5rem, 4vw, 3rem);
+  border: 0;
+  padding-top: clamp(.5rem, 2vw, 1.5rem);
 }
 #about > div > .grid:last-child > div:first-child > p {
   max-width: 67ch;
@@ -348,10 +342,9 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   font-size: var(--chapter-body);
 }
 #about > div > .grid:last-child > div:last-child {
-  background: var(--chapter-panel);
-  padding: clamp(1rem, 3vw, 1.8rem);
-  border: 1px solid var(--chapter-stroke);
-  border-left: 3px solid var(--chapter-accent);
+  background: transparent;
+  padding: 0;
+  border: 0;
 }
 
 /* 03 / Project exhibition: strong project mastheads and wide media stages. */
@@ -728,3 +721,8 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   #work article[data-cursor="project"] > div > div:last-child > div:last-child { gap: .75rem; }
   #contact > div > .grid > div { padding-block: 1.1rem; }
 }
+
+/* About keeps the same open editorial layout and one uninterrupted particle background. */
+#about > div { max-width: 90rem; padding-inline: clamp(1rem, 5.5vw, 5.5rem); }
+#about .about-opening { padding-bottom: clamp(2rem, 5vw, 4.5rem); }
+#about .about-opening h2 { font-size: clamp(2rem, 3.8vw, 3.75rem); letter-spacing: -.045em; }

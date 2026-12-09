@@ -37,10 +37,8 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
       for (let i = 0; i < count; i++) {
         const p = getNebulaPoint(particles[i], pose, phaseRef.current);
         ctx.fillStyle = colors[p.color];
-        ctx.globalAlpha = p.opacity * (pose.compact ? .68 : .82);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = p.opacity * (pose.compact ? .85 : .94);
+        ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
       }
       ctx.globalAlpha = 1;
     };
@@ -65,7 +63,7 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
     const tick = (now: number) => {
       frame = 0;
       if (!canAnimate()) return;
-      if (!lastFrame || now - lastFrame >= 1000 / (width <= 600 ? 18 : 24)) {
+      if (!lastFrame || now - lastFrame >= 1000 / (width <= 600 ? 15 : 20)) {
         if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .019;
         lastFrame = now;
         draw();
