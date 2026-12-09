@@ -197,3 +197,129 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Portfolio index chapters 02–08. Scoped to the existing section anchors; Intro is untouched.
+   Decorative backgrounds use static CSS geometry and keep the theme's content colors. */
+:where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+  --chapter-rule: rgba(180, 195, 210, .075);
+  --chapter-line: rgba(180, 195, 210, .13);
+}
+html.light :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+  --chapter-rule: rgba(73, 68, 58, .065);
+  --chapter-line: rgba(73, 68, 58, .12);
+}
+
+/* 02 — Editorial journal: a restrained paper grain and wide column rules. */
+#about {
+  background-color: #141513;
+  background-image: radial-gradient(var(--chapter-rule) .6px, transparent .85px),
+    linear-gradient(90deg, transparent calc(100% - 1px), var(--chapter-rule) 0);
+  background-size: 5px 5px, min(24vw, 260px) 100%;
+  background-position: center;
+}
+html.light #about { background-color: #f3eee4; }
+
+/* 03 — Exhibition: quiet gallery backdrop with individual project identities. */
+#work {
+  background-color: #101619;
+  background-image: linear-gradient(90deg, transparent calc(100% - 1px), var(--chapter-rule) 0);
+  background-size: min(25vw, 320px) 100%;
+  background-position: center;
+}
+html.light #work { background-color: #e9eeea; }
+#work article[data-cursor="project"] {
+  --exhibit-ink: rgba(164, 184, 196, .11);
+  --exhibit-surface: #151c21;
+  background-color: var(--exhibit-surface);
+  background-repeat: repeat;
+}
+html.light #work article[data-cursor="project"] {
+  --exhibit-ink: rgba(52, 74, 70, .105);
+  --exhibit-surface: #f6f7f2;
+}
+#work article:has(a[aria-label^="Detailed case study for PRAVAAH" i]) {
+  background-image: linear-gradient(90deg, var(--exhibit-ink) 1px, transparent 1px),
+    linear-gradient(var(--exhibit-ink) 1px, transparent 1px);
+  background-size: 76px 38px;
+}
+#work article:has(a[aria-label^="Detailed case study for TAPAS" i]) {
+  --exhibit-ink: rgba(205, 131, 75, .17);
+  background-image: repeating-radial-gradient(ellipse at 95% 5%, transparent 0 23px, var(--exhibit-ink) 24px 25px, transparent 26px 39px);
+  background-size: auto;
+}
+html.light #work article:has(a[aria-label^="Detailed case study for TAPAS" i]) {
+  --exhibit-ink: rgba(158, 82, 37, .12);
+  --exhibit-surface: #fbf3e9;
+}
+#work article:has(a[aria-label^="Detailed case study for SureStep" i]) {
+  --exhibit-ink: rgba(137, 171, 143, .18);
+  background-image: repeating-radial-gradient(ellipse at 8% 98%, transparent 0 19px, var(--exhibit-ink) 20px 21px, transparent 22px 35px);
+  background-size: auto;
+}
+html.light #work article:has(a[aria-label^="Detailed case study for SureStep" i]) {
+  --exhibit-ink: rgba(69, 109, 75, .13);
+  --exhibit-surface: #eff5ea;
+}
+#work article:has(a[aria-label^="Detailed case study for TRAFFIQ" i]) {
+  background-image: linear-gradient(30deg, transparent 48%, var(--exhibit-ink) 49% 51%, transparent 52%),
+    linear-gradient(150deg, transparent 48%, var(--exhibit-ink) 49% 51%, transparent 52%);
+  background-size: 90px 65px;
+}
+#work article:has(a[aria-label^="Detailed case study for VidyaVistaar" i]) {
+  background-image: repeating-linear-gradient(0deg, transparent 0 29px, var(--exhibit-ink) 30px 31px);
+  background-size: auto;
+}
+
+/* 04 — Technical lab: fine calibration dots, not a second blueprint. */
+#engineering {
+  background-color: #11191a;
+  background-image: radial-gradient(circle, var(--chapter-line) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+}
+#engineering > .bg-precision-grid { background-image: none; }
+html.light #engineering { background-color: #edf0ed; }
+
+/* 05 — System blueprint: major/minor orthogonal grid behind real diagrams. */
+#architecture {
+  background-color: #111e2b;
+  background-image: linear-gradient(var(--chapter-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px),
+    linear-gradient(var(--chapter-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+html.light #architecture { background-color: #e9eff4; }
+
+/* 06 — Journey: ruled archive paper alongside the existing milestone timeline. */
+#experience {
+  background-color: #1a1815;
+  background-image: repeating-linear-gradient(0deg, transparent 0 39px, var(--chapter-rule) 40px 41px);
+}
+html.light #experience { background-color: #f2ebe0; }
+
+/* 07 — Document desk: no pattern competing with the original PDF controls. */
+#resume {
+  background-color: #20211e;
+  background-image: none;
+}
+html.light #resume { background-color: #e4e0d7; }
+#resume > div > div:last-child {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: clamp(1rem, 3vw, 2rem);
+  box-shadow: 0 4px 0 var(--border-subtle);
+}
+
+/* 08 — Finale: contrasting matte surface; existing contact actions remain prominent. */
+#contact { background-color: #19231f; background-image: none; }
+html.light #contact { background-color: #dce7dc; }
+#contact h2 { font-size: clamp(1.875rem, 4vw, 3rem); line-height: 1.1; }
+
+@media (forced-colors: active) {
+  :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
+  #work article[data-cursor="project"] {
+    background-color: Canvas !important;
+    background-image: none !important;
+  }
+}
