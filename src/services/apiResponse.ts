@@ -17,3 +17,10 @@ export async function readApiJson(response: Response) {
     throw new Error(`API returned invalid JSON (HTTP ${response.status}). Please retry.`);
   }
 }
+
+export function adminRequest(path: string, options: RequestInit = {}) {
+  if (!path.startsWith('/api/')) throw new Error('Expected a portfolio API path.');
+  const headers = new Headers(options.headers);
+  headers.set('X-Portfolio-Session', '1');
+  return fetch(serverResourceUrl(path), { ...options, headers, credentials: 'include', redirect: 'error' });
+}

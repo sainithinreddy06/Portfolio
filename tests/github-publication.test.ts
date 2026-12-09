@@ -23,6 +23,9 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
   const legacy = { ...content.projects[0], id: 'withheld-card', repositoryId: 101,
     name: 'Withheld legacy title', caseStudySlug: 'withheld-study' };
   content.projects.push(legacy);
+  content.projects.push({ ...content.projects[1], id: 'editor-only', name: 'Unpublished fixture', repositoryId: undefined,
+    visible: false, caseStudySlug: 'editor-only' });
+  content.caseStudies['editor-only'] = { ...Object.values(content.caseStudies)[0], title: 'Unpublished fixture' };
   content.caseStudies['withheld-study'] = { ...Object.values(content.caseStudies)[0], title: legacy.name };
   const seed = { content, lastUpdated: '2025-01-01', syncedRepositories: { 101: { repoId: 101, name: legacy.name } } };
   const storePath = path.join(dir, 'data/syncedPortfolio.json');
@@ -87,6 +90,28 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
   const login = await (await post('/api/admin/login', { email: 'editor@example.invalid', password: 'disposable-password' })).json();
   assert.ok(login.token);
   const auth = { Authorization: 'Bearer ' + login.token };
+  await t.test('hidden projects and studies stay in the editor', async () => {
+    for (const url of ['/api/projects', '/api/github/projects', '/api/portfolio', '/sitemap.xml', '/llms.txt']) {
+      assert.doesNotMatch(await (await get(url)).text(), /Unpublished fixture|editor-only/);
+    }
+    assert.match(await (await get('/api/admin/portfolio', auth)).text(), /Unpublished fixture/);
+  });
+
+  await t.test('browser session is HttpOnly, header-bound for writes and revocable', async () => {
+    const browser = { 'X-Portfolio-Session': '1' };
+    const response = await post('/api/admin/login', { email: 'editor@example.invalid', password: 'disposable-password' }, browser);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).token, undefined);
+    const setCookie = response.headers.get('set-cookie')!;
+    for (const attr of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/api']) assert.ok(setCookie.includes(attr));
+    const headers = { Cookie: setCookie.split(';')[0] };
+    assert.equal((await get('/api/admin/verify', headers)).status, 200);
+    assert.equal((await post('/api/admin/logout', {}, headers)).status, 403);
+    assert.equal((await post('/api/admin/logout', {}, { ...headers, ...browser, Origin: 'https://unrelated.invalid' })).status, 403);
+    const logout = await post('/api/admin/logout', {}, { ...headers, ...browser });
+    assert.equal(logout.status, 200);
+    assert.equal((await get('/api/admin/verify', headers)).status, 401);
+  });
   const initialRequests = await log();
   const initialState = await readFile(storePath, 'utf8');
   for (const headers of [undefined, auth]) {
@@ -191,7 +216,13 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
     const cors = await get('/api/portfolio', { Origin: 'http://localhost:3000' });
     assert.equal(cors.headers.has('access-control-allow-origin'), false);
     assert.match(cors.headers.get('vary')!, /Origin/);
-    assert.ok(cors.headers.get('content-security-policy'));
+    assert.match(cors.headers.get('content-security-policy')!, /object-src 'none'/);
+    assert.match(cors.headers.get('permissions-policy')!, /camera=\(\)/);
+    assert.ok(cors.headers.get('strict-transport-security'));
+    assert.equal(cors.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(cors.headers.get('cache-control'), 'no-store');
+    for (let i = 0; i < 6; i++) await post('/api/resume/parse', { pdfBase64: 'AAAA' }, auth);
+    assert.equal((await post('/api/resume/parse', {}, auth)).status, 429);
     assert.equal((await post('/api/admin/logout', {}, auth)).status, 200);
     assert.equal((await get('/api/admin/verify', auth)).status, 401);
     for (let i = 0; i < 5; i++) assert.equal((await post('/api/admin/login', { email: 'editor@example.invalid', password: 'incorrect' })).status, 401);

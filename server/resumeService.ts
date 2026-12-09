@@ -18,7 +18,7 @@ export async function extractTextFromPDF(pdfBuffer: Buffer): Promise<string> {
       }
     }
   } catch (err) {
-    console.warn('[Resume Parser] PDF extraction fallback:', err);
+    console.warn('[Resume Parser] Using local text extraction.');
   }
 
   // Fallback to basic string extraction
@@ -47,6 +47,7 @@ async function parseWithGemini(
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
+        timeout: 20000,
         headers: {
           'User-Agent': 'aistudio-build',
         },

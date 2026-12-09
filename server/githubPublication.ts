@@ -83,7 +83,14 @@ export function publicSnapshot() {
   const now = Date.now();
   const projects: ProjectItem[] = [];
   const caseStudies = { ...store.content.caseStudies };
+  const hiddenIds = new Set<number>();
   for (const project of store.content.projects) {
+    if (project.visible === false) {
+      delete caseStudies[project.id];
+      if (project.caseStudySlug) delete caseStudies[project.caseStudySlug];
+      if (project.repositoryId !== undefined) hiddenIds.add(project.repositoryId);
+      continue;
+    }
     if (!withheld(project, now)) {
       projects.push(project);
       continue;
@@ -118,7 +125,7 @@ export function publicSnapshot() {
     if (!allowedLink(study.repoUrl)) caseStudies[slug] = { ...study, repoUrl: undefined };
   }
   const syncedRepositories = Object.fromEntries(Object.entries(store.syncedRepositories)
-    .filter(([id]) => isVerified(Number(id), now)));
+    .filter(([id]) => isVerified(Number(id), now) && !hiddenIds.has(Number(id))));
   const publicProjects = projects.map(project =>
     allowedLink(project.githubUrl) ? project : { ...project, githubUrl: undefined }
   );

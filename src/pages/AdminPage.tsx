@@ -1,5 +1,5 @@
 import { serverResourceUrl } from '../services/apiResponse';
-import { readApiJson } from '../services/apiResponse';
+import { adminRequest, readApiJson } from '../services/apiResponse';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../content';
@@ -40,15 +40,7 @@ export const AdminPage: React.FC = () => {
   const { content, resetContent, refreshServerPortfolio } = usePortfolio();
 
   // Authentication State
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return (
-      sessionStorage.getItem('sai_nithin_admin_auth') === 'true' &&
-      Boolean(
-        sessionStorage.getItem('sai_nithin_admin_token') ||
-          localStorage.getItem('sai_nithin_admin_token')
-      )
-    );
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isVerifyingSession, setIsVerifyingSession] = useState<boolean>(true);
   const [draftRevision, setDraftRevision] = useState('');
   const [emailInput, setEmailInput] = useState('');
@@ -110,43 +102,22 @@ export const AdminPage: React.FC = () => {
     };
   }, []);
 
-  // Helper to obtain current token
-  const getAdminToken = (): string | null => {
-    // localStorage is the canonical copy shared across tabs. Prefer it so an
-    // older per-tab sessionStorage token cannot shadow a newer valid login.
-    return (
-      localStorage.getItem('sai_nithin_admin_token') ||
-      sessionStorage.getItem('sai_nithin_admin_token')
-    );
-  };
-
-  const getAuthHeaders = (): Record<string, string> => {
-    const token = getAdminToken();
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  };
-
   // Verify session on mount
   useEffect(() => {
     const verifySession = async () => {
       setIsVerifyingSession(true);
-      const token = getAdminToken();
-      if (!token) {
-        setIsAuthenticated(false);
-        setIsVerifyingSession(false);
-        return;
-      }
-
       try {
-        const res = await fetch(serverResourceUrl('/api/admin/verify'), {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        // Remove credentials left behind by older builds.
+        sessionStorage.removeItem('sai_nithin_admin_auth');
+        sessionStorage.removeItem('sai_nithin_admin_token');
+        localStorage.removeItem('sai_nithin_admin_token');
+      } catch { /* Browser storage may be disabled. */ }
+      try {
+        const res = await adminRequest('/api/admin/verify');
         if (res.ok) {
           const data = await readApiJson(res);
           if (data.success) {
             setIsAuthenticated(true);
-            sessionStorage.setItem('sai_nithin_admin_auth', 'true');
-            sessionStorage.setItem('sai_nithin_admin_token', token);
-            localStorage.removeItem('sai_nithin_admin_token');
           } else {
             handleSessionInvalid();
           }
@@ -165,20 +136,16 @@ export const AdminPage: React.FC = () => {
 
   const handleSessionInvalid = () => {
     setIsAuthenticated(false);
-    sessionStorage.removeItem('sai_nithin_admin_auth');
-    sessionStorage.removeItem('sai_nithin_admin_token');
-    localStorage.removeItem('sai_nithin_admin_token');
+    setEditorReady(false);
+    setDraft(content);
+    setDiagnostics(null);
   };
 
   /**
    * Authenticated Fetch Wrapper that catches 401s cleanly
    */
   const authFetch = async (url: string, options: RequestInit = {}): Promise<Response> => {
-    const headers = {
-      ...getAuthHeaders(),
-      ...(options.headers || {}),
-    };
-    const res = await fetch(serverResourceUrl(url), { ...options, headers });
+    const res = await adminRequest(url, options);
     if (res.status === 401) {
       handleSessionInvalid();
       setAuthError('Your admin session has expired. Please sign in again.');
@@ -249,18 +216,16 @@ export const AdminPage: React.FC = () => {
     const password = passwordInput;
 
     try {
-      const res = await fetch(serverResourceUrl('/api/admin/login'), {
+      const res = await adminRequest('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: user, password }),
       });
       const data = await readApiJson(res);
 
-      if (res.ok && data.success && data.token) {
+      if (res.ok && data.success) {
         setIsAuthenticated(true);
-        sessionStorage.setItem('sai_nithin_admin_auth', 'true');
-        sessionStorage.setItem('sai_nithin_admin_token', data.token);
-        localStorage.removeItem('sai_nithin_admin_token');
+        setPasswordInput('');
         setAuthError('');
       } else {
         if (res.status === 503) {
@@ -282,16 +247,12 @@ export const AdminPage: React.FC = () => {
 
   // Logout handler
   const handleLogout = async () => {
-    const token = getAdminToken();
-    if (token) {
-      try {
-        await fetch(serverResourceUrl('/api/admin/logout'), {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        // ignore
-      }
+    try {
+      const res = await adminRequest('/api/admin/logout', { method: 'POST' });
+      if (!res.ok && res.status !== 401) throw new Error();
+    } catch {
+      setErrorMessage('Sign-out could not be confirmed. Please retry.');
+      return;
     }
     handleSessionInvalid();
   };

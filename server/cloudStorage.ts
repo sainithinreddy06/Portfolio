@@ -1,4 +1,4 @@
-import { StoreError } from './portfolioStore';
+import { validStorageOrigin, StoreError } from './portfolioStore';
 
 export function getStorageProviderStatus(): 'supabase' | 'repository_static' {
   return process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? 'supabase' : 'repository_static';
@@ -12,6 +12,7 @@ export async function uploadAssetToStorage(
   const role = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url && !role) return undefined;
   if (!url || !role) throw new StoreError(503, 'Asset storage configuration is incomplete.');
+  if (!validStorageOrigin(url)) throw new StoreError(503, 'Asset storage configuration is invalid.');
   const bucket = encodeURIComponent(type === 'poster'
     ? (process.env.SUPABASE_POSTER_BUCKET || 'project-posters')
     : (process.env.SUPABASE_STORAGE_BUCKET || (type === 'photo' ? 'photos' : 'resumes')));
@@ -21,6 +22,7 @@ export async function uploadAssetToStorage(
       method: 'POST',
       headers: { Authorization: `Bearer ${role}`, apikey: role, 'Content-Type': mime },
       body: new Uint8Array(buffer),
+      redirect: 'error',
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error();
