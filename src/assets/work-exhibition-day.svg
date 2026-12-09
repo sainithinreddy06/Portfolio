@@ -25,8 +25,4 @@
 <path d="M1321 425L1395 402V1222L1290 1254Z" fill="url(#brush)"/>
 <path d="M0 1390H1440V1600H0Z" fill="url(#floor)"/>
 <g stroke="#777a72" opacity=".17" fill="none"><path d="M0 1390H1440M0 1480H1440M0 1560H1440M720 1390L80 1600M720 1390L420 1600M720 1390V1600M720 1390L1020 1600M720 1390L1360 1600"/></g>
-<ellipse cx="720" cy="1507" rx="478" ry="65" fill="url(#shadow)"/>
-<path d="M360 1465V1482C360 1512 1080 1512 1080 1482V1465Z" fill="url(#metal)"/>
-<ellipse cx="720" cy="1465" rx="360" ry="37" fill="#c9c9c3" stroke="#eeeeea" stroke-width="1.5"/>
-<ellipse cx="720" cy="1461" rx="305" ry="27" fill="url(#shadow)" opacity=".65"/>
 </svg>

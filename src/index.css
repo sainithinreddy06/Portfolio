@@ -783,8 +783,30 @@ html.light #work {
 .work-spiral-project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .work-spiral-tile .work-spiral-project { background: #191a1d; }
 .work-spiral-cover-fallback { display: grid; place-items: center; height: 100%; padding: .4rem; font-size: clamp(.75rem, 1.5vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
-.work-spiral-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; font: .75rem/1.4 var(--font-mono, monospace); }
-.work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; color: var(--text-secondary); }
+.work-spiral-footer {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem;
+  width: min(100%, clamp(360px, 50vw, 720px)); min-height: 108px;
+  margin: 1.5rem auto 0; padding: 20px clamp(20px, 4vw, 56px);
+  border-radius: 50%; border: 1px solid #62584b;
+  background: radial-gradient(ellipse at 50% 36%, #403b32, #2b2926 80%);
+  box-shadow: 0 9px 0 #1a1917, 0 18px 28px rgb(0 0 0 / .35);
+  font: .75rem/1.4 var(--font-mono, monospace); text-align: center;
+}
+html.light #work .work-spiral-footer {
+  border-color: #f2f1eb;
+  background: radial-gradient(ellipse at 50% 36%, #d8d8d0, #b8bab3 85%);
+  box-shadow: 0 9px 0 #a5a8a0, 0 18px 28px rgb(44 45 39 / .18);
+}
+#work .work-spiral-footer > span, #work .work-spiral-footer a { color: var(--text-primary); }
+#work .work-spiral-footer button { background: transparent; flex: 0 0 44px; }
+.work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; white-space: nowrap; }
+@media (max-width: 599px) {
+  .work-spiral-footer { width: 100%; max-width: 380px; min-height: 116px; padding: 16px 26px; gap: .1rem .6rem; }
+  .work-spiral-footer > span { flex-basis: 100%; }
+}
+@media (forced-colors: active) {
+  #work .work-spiral-footer, html.light #work .work-spiral-footer { background: Canvas; border-color: CanvasText; box-shadow: none; }
+}
 .work-spiral-static { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; }
 .work-spiral-static > div { position: relative; aspect-ratio: 4 / 3; }
 .work-spiral-dialog { width: min(94vw, 68rem); max-height: 90dvh; margin: auto; padding: clamp(.5rem, 2vw, 1.25rem); overflow: auto; background: var(--chapter-bg); color: var(--text-primary); border: 1px solid var(--chapter-stroke); border-radius: 6px; }
