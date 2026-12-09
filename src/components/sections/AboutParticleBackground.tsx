@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getAboutParticleLayout, getAboutTubeRow } from './aboutParticleGeometry';
+import { getAboutParticleLayout, getAboutTubePose, getAboutTubeRow } from './aboutParticleGeometry';
 
 export function AboutParticleBackground({ paused }: { paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -28,26 +28,27 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
 
     const draw = () => {
       if (!width || !height || forcedColors.matches) return;
-      const { lane, rows, samples, compact } = getAboutParticleLayout(width, height);
+      const layout = getAboutParticleLayout(width, height);
+      const { rows, samples, compact, radius } = layout;
       ctx.clearRect(0, 0, width, height);
-      for (const side of [0, 1] as const) {
+      for (const tube of [0, 1] as const) {
+        const pose = getAboutTubePose(width, height, layout, tube, phaseRef.current);
         for (const strand of [0, 1] as const) {
           ctx.fillStyle = strand === 0 ? ink : softInk;
           for (let row = 0; row <= rows; row++) {
             const progress = row / rows;
-            const point = getAboutTubeRow(width, height, lane, progress, side, strand, phaseRef.current);
-            const ends = Math.min(1, progress * 9, (1 - progress) * 9);
+            const point = getAboutTubeRow(layout, pose, progress, tube, strand, phaseRef.current);
+            const ends = Math.min(1, progress * 10, (1 - progress) * 10);
             for (let sample = 0; sample < samples; sample++) {
               const angle = sample / samples * Math.PI * 2 + point.twist * .7 + row * .24;
-              const radius = Math.min(18, lane * .095);
-              const x = point.x + Math.cos(angle) * radius;
-              const y = point.y + Math.sin(angle) * radius * .35;
-              const localX = side === 0 ? x : width - x;
-              const innerFade = Math.max(0, Math.min(1, (lane - localX) / (lane * .23)));
+              const cross = Math.cos(angle) * radius;
+              const along = Math.sin(angle) * radius * .35;
+              const x = point.x + pose.normalX * cross + pose.axisX * along;
+              const y = point.y + pose.normalY * cross + pose.axisY * along;
               const surfaceDepth = (Math.sin(angle) + 1) / 2;
-              ctx.globalAlpha = ends * innerFade * (compact ? .25 : .64) *
-                (.24 + .5 * point.depth + .26 * surfaceDepth);
-              const size = (compact ? .6 : .72) + point.depth * .65 + surfaceDepth * .22;
+              ctx.globalAlpha = ends * (compact ? .30 : .43) *
+                (.28 + .46 * point.depth + .26 * surfaceDepth);
+              const size = (compact ? .6 : .78) + point.depth * .55 + surfaceDepth * .2;
               ctx.beginPath();
               ctx.arc(x, y, size, 0, Math.PI * 2);
               ctx.fill();
@@ -73,13 +74,13 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
 
     const canAnimate = () =>
       inView && !document.hidden && !paused && !reduced.matches &&
-      !forcedColors.matches && width > 600;
+      !forcedColors.matches && width > 0;
 
     const tick = (now: number) => {
       frame = 0;
       if (!canAnimate()) return;
-      if (!lastFrame || now - lastFrame >= 1000 / 24) {
-        if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .32;
+      if (!lastFrame || now - lastFrame >= 1000 / (width <= 600 ? 18 : 24)) {
+        if (lastFrame) phaseRef.current += Math.min(now - lastFrame, 90) / 1000 * .46;
         lastFrame = now;
         draw();
       }

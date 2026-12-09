@@ -251,7 +251,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   text-underline-offset: 3px;
 }
 #about .about-motion-control:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce), (max-width: 600px), (forced-colors: active) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   #about .about-motion-control { display: none; }
 }
 @media (forced-colors: active) {

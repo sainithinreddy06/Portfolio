@@ -1,26 +1,54 @@
-// Edge-confined geometry for two independent braided, dotted tubes.
+// Two independently drifting, rotating braids. Their centers are not tied to either edge.
 export function getAboutParticleLayout(width: number, height: number) {
   const compact = width <= 600;
+  const length = Math.min(width * (compact ? .78 : .56), height * .64, compact ? 350 : 620);
+  const amplitude = Math.min(length * .085, 48);
+  const radius = Math.min(length * .028, 14);
   return {
-    lane: Math.min(width / 2, 238, Math.max(compact ? 18 : 36, (width - 1152) / 2 + 32)),
-    rows: Math.min(180, Math.max(12, Math.ceil(height / (compact ? 9 : 6)))),
+    length,
+    amplitude,
+    radius,
+    rows: Math.min(120, Math.max(12, Math.ceil(length / (compact ? 6 : 4.5)))),
     samples: compact ? 4 : 8,
     compact,
   };
 }
 
-export function getAboutTubeRow(
-  width: number, height: number, lane: number,
-  progress: number, side: 0 | 1, strand: 0 | 1, phase: number,
+export function getAboutTubePose(
+  width: number, height: number, layout: ReturnType<typeof getAboutParticleLayout>,
+  tube: 0 | 1, phase: number,
 ) {
-  const direction = side === 0 ? 1 : -1;
-  const turns = Math.max(1.35, Math.min(2.5, height / 430));
-  const twist = progress * Math.PI * 2 * turns + direction * phase + side * 1.3 + strand * Math.PI;
-  const drift = Math.sin(progress * Math.PI * 2 + phase * .42 + side * 1.4);
-  const localX = lane * (.49 + .065 * drift + .28 * Math.cos(twist));
+  const direction = tube === 0 ? 1 : -1;
+  const angle = direction * (Math.PI / 4 + .42 * Math.sin(phase * .37 + tube * 1.7));
+  const axisX = Math.cos(angle);
+  const axisY = Math.sin(angle);
+  const normalX = -axisY;
+  const normalY = axisX;
+  const spread = layout.amplitude * 1.28 + layout.radius + 2;
+  const marginX = Math.min(width / 2, Math.abs(axisX) * layout.length / 2 + Math.abs(normalX) * spread + layout.radius);
+  const marginY = Math.min(height / 2, Math.abs(axisY) * layout.length / 2 + Math.abs(normalY) * spread + layout.radius);
+  const travel = phase * (tube === 0 ? .86 : .74) + tube * Math.PI;
   return {
-    x: side === 0 ? localX : width - localX,
-    y: progress * height,
+    x: width / 2 + (width / 2 - marginX) * Math.sin(travel),
+    y: height / 2 + (height / 2 - marginY) * Math.cos(phase * (tube === 0 ? .59 : .67) + tube * 2.1),
+    axisX, axisY, normalX, normalY,
+  };
+}
+
+export function getAboutTubeRow(
+  layout: ReturnType<typeof getAboutParticleLayout>,
+  pose: ReturnType<typeof getAboutTubePose>,
+  progress: number, tube: 0 | 1, strand: 0 | 1, phase: number,
+) {
+  const direction = tube === 0 ? 1 : -1;
+  const turns = Math.max(1.35, Math.min(2.5, layout.length / 235));
+  const twist = progress * Math.PI * 2 * turns + direction * phase + tube * 1.3 + strand * Math.PI;
+  const along = (progress - .5) * layout.length;
+  const bend = .28 * Math.sin(progress * Math.PI * 2 + phase * .42 + tube * 1.4);
+  const across = layout.amplitude * (Math.cos(twist) + bend);
+  return {
+    x: pose.x + pose.axisX * along + pose.normalX * across,
+    y: pose.y + pose.axisY * along + pose.normalY * across,
     depth: (Math.sin(twist) + 1) / 2,
     twist,
   };
