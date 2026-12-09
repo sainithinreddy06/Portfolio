@@ -1714,7 +1714,7 @@ export const AdminPage: React.FC = () => {
                     >
                       <div className="aspect-square rounded overflow-hidden bg-[var(--surface-card)] flex items-center justify-center relative">
                         <img
-                          src={ver.url}
+                          src={serverResourceUrl(ver.url)}
                           alt={ver.fileName}
                           className="w-full h-full object-cover"
                         />

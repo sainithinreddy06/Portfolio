@@ -1,18 +1,10 @@
-# Project video upload
+# Project video and poster uploads
 
-Create two distinct Supabase Storage buckets before enabling uploads:
+The editor authorizes a single MP4 or WebM upload to the private staging bucket. It verifies the stored size, content type and file signature before copying the object to `verified/` in the same bucket. The API returns a stable portfolio path. The browser can preview it while signed in. Visitors can play it once a visible project references that path. Removing the reference stops new playback URLs. Issued URLs expire in two minutes.
 
-- `project-video-staging`: private, maximum file size 50 MiB (52428800 bytes), allowed MIME types video/mp4 and video/webm only.
-- `project-videos`: public read, same MIME and file size restrictions. No anonymous insert/update/delete policies.
-- Neither bucket should allow ordinary authenticated users to write or overwrite objects. The existing server service role issues object-scoped signed upload URLs, then copies verified media.
-- Optionally override names using SUPABASE_VIDEO_STAGING_BUCKET and SUPABASE_VIDEO_BUCKET. Existing photo/resume buckets are unchanged.
-- Ensure the frontend CSP (if customized) permits the storage origin in connect-src and media-src. Check cross-origin PUT and byte-range playback on the actual host.
+Configure `SUPABASE_VIDEO_STAGING_BUCKET` as private, with MP4 and WebM MIME types and a 50 MiB limit. Keep the verified prefix when cleaning up expired staging uploads. Uploaded posters use `SUPABASE_PRIVATE_ASSET_BUCKET` and the same publication check. External Drive and HTTPS media retain their provider permissions.
 
-Uploads bypass Render's large request buffers. Only upload authorization and verification metadata travel to the portfolio API. Verification checks MIME, byte size and basic container signature; it is not full codec validation, malware scanning or a guarantee of playback. Preview the video before saving. Signed storage upload URLs are valid according to Supabase's expiry policy; do not share them. The public file is accessible by URL after storage finalization, even before project publication.
-
-Files are never overwritten or deleted on replacement/removal or failed project save. This deliberately preserves existing references and prevents destructive rollback. Cancelled, failed and abandoned uploads can leave staging or unassociated public files. Periodically review storage usage, removing only files confirmed unreferenced across current and retained portfolio snapshots, after signed URLs have expired. No automated destructive cleanup is included. Poster and caption URLs remain optional; the built-in project cover is generated in the UI, not extracted from video frames.
-
-Run typecheck, lint, tests and production build, then verify both MP4/WebM with real configured buckets, actual CORS, upload cancellation, playback/seek, and a failed save. Do not deploy or change live bucket policies without owner approval.
+Previously returned links in public storage keep their original visibility. Review the migration and verification instructions in [SECURITY.md](../SECURITY.md) before changing those buckets.
 
 ## Google Drive sharing links
 
@@ -28,4 +20,4 @@ Poster troubleshooting: use a public direct HTTPS image URL (such as a public Su
 
 A saved Google Drive image sharing URL is converted to Google's thumbnail endpoint at display time; existing records need no migration. Public sharing is required and the thumbnail endpoint is not guaranteed stable, so use the admin image-load check. Direct HTTPS images still work and failures fall back to the built-in cover.
 
-For reliable poster uploads create a public Supabase Storage bucket named `project-posters` (or set SUPABASE_POSTER_BUCKET), with a 5 MiB maximum file size and allowed MIME types image/jpeg, image/png and image/webp. Deny anonymous and ordinary authenticated writes; the existing service role uploads through the protected API. Custom CSP must allow the chosen image host in img-src, including Google's thumbnail redirect origin if using Drive. The API limits raw requests to 5 MiB after authentication, rejects mismatched file signatures and content types, and assigns unique keys. Signature checks are not full image decoding. Images are public as soon as stored; the project association is published only after confirming the project save. Failed or abandoned saves can leave unreferenced images; no automatic deletion. No video bucket changes are needed. Test real Drive thumbnail rendering and poster uploads against configured storage before release.
+Uploaded posters use the private asset bucket. The editor checks image signatures, MIME and the 5 MiB upload limit. Treat externally hosted posters and Drive thumbnails as public media.

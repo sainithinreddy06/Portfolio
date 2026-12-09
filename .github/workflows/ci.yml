@@ -23,6 +23,28 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all" .
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify portfolio table privileges on disposable PostgreSQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls; create table public.portfolio_state (id text primary key, state jsonb, updated_at timestamptz); grant all on portfolio_state to anon, authenticated, service_role;"
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_portfolio_state_access.sql
+          psql -v ON_ERROR_STOP=1 -f tests/portfolio-privileges.sql
   check:
     runs-on: ubuntu-latest
     steps:

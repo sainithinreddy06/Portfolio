@@ -1,3 +1,4 @@
+import { managedAssetType } from '../../content/posterUpload';
 import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
 import { getDrivePreviewUrl, getProjectVideo, projectVideoError, isMediaUrl } from '../../content/projectVideo';
@@ -58,7 +59,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const [saving, setSaving] = useState(false);
   const hasVideo = Boolean(getProjectVideo(draft));
   const [videoAvailable, setVideoAvailable] = useState<boolean>(hasVideo);
-  const [videoSource, setVideoSource] = useState<'upload' | 'url'>(initialProject?.videoUrl ? 'url' : 'upload');
+  const [videoSource, setVideoSource] = useState<'upload' | 'url'>(initialProject?.videoUrl && !initialProject.videoUrl.startsWith('/api/portfolio/video/') ? 'url' : 'upload');
   const [uploading, setUploading] = useState(false);
   const [posterUploading, setPosterUploading] = useState(false);
   const [posterUploadError, setPosterUploadError] = useState('');
@@ -77,7 +78,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
         method: 'POST', headers: { 'Content-Type': file.type }, body: file,
       });
       const { url } = await response.json();
-      if (!isMediaUrl(url)) throw new Error('Invalid poster upload response.');
+      if (!isMediaUrl(url) && managedAssetType(url) !== 'poster') throw new Error('Invalid poster upload response.');
       setDraft(prev => ({ ...prev, videoPoster: url }));
     } catch (error) {
       setPosterUploadError(error instanceof Error ? error.message : 'Poster upload failed.');
@@ -476,7 +477,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
                   <input
                     aria-label="Poster Image URL"
                     disabled={posterUploading || saving}
-                    type="url"
+                    type={managedAssetType(draft.videoPoster) === 'poster' ? 'text' : 'url'}
                     value={(draft.videoPoster as string) || ''}
                     onChange={(e) => setDraft({ ...draft, videoPoster: e.target.value })}
                     placeholder="Public Google Drive link or direct HTTPS image URL"

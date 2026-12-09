@@ -99,11 +99,11 @@ import {
   getActivePhotoFile,
 
 } from './server/assetManager';
-import { getStorageProviderStatus, uploadAssetToStorage } from './server/cloudStorage';
-import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from './src/content/posterUpload';
+import { getStorageProviderStatus, uploadAssetToStorage, privateAssetBucket, signStorageRead } from './server/cloudStorage';
+import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES, managedAssetType } from './src/content/posterUpload';
 import { isLegalRoute } from './src/content/legalRoutes';
-import { isMediaUrl } from './src/content/projectVideo';
-import { authorizeVideoUpload, finalizeVideoUpload } from './server/projectVideoStorage';
+import { isManagedVideo } from './src/content/projectVideo';
+import { authorizeVideoUpload, finalizeVideoUpload, signVerifiedVideo } from './server/projectVideoStorage';
 
 let storeInitialized = false;
 const storeStart = performance.now();
@@ -484,8 +484,8 @@ app.post('/api/admin/project-poster', requireAdminAuth, async (req, res) => {
     }
     const { ext, mime } = validateImageSignature(req.body);
     if (!req.is(mime)) throw new StoreError(400, 'Image content does not match its media type.');
-    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, 'poster', mime);
-    if (!isMediaUrl(url)) throw new StoreError(503, 'Public poster storage is not configured.');
+    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, mime);
+    if (managedAssetType(url) !== 'poster') throw new StoreError(503, 'Private poster storage is not configured.');
     res.json({ url });
   } catch (error) { sendFailure(res, error); }
 });
@@ -498,6 +498,30 @@ app.post('/api/admin/project-video/authorize', requireAdminAuth, async (req, res
 app.post('/api/admin/project-video/finalize', requireAdminAuth, async (req, res) => {
   try { res.json(await finalizeVideoUpload(req.body?.key, req.body?.size)); }
   catch (error) { sendFailure(res, error); }
+});
+
+app.get('/api/portfolio/asset/:key', async (req, res) => {
+  const assetPath = '/api/portfolio/asset/' + req.params.key;
+  const type = managedAssetType(assetPath);
+  if (!type) return res.sendStatus(404);
+  const { profile, projects } = publicSnapshot().content;
+  const published = type === 'poster' ? projects.some(project => project.videoPoster === assetPath)
+    : type === 'resume' ? profile.resume.isAvailable && profile.resume.fileUrl === assetPath
+    : profile.photo.url === assetPath;
+  if (!published && !verifyAdminToken(requestToken(req)).valid) return res.sendStatus(404);
+  try {
+    res.set('Referrer-Policy', 'no-referrer').redirect(await signStorageRead(privateAssetBucket(), req.params.key));
+  } catch (error) { sendFailure(res, error); }
+});
+
+app.get('/api/portfolio/video/:key', async (req, res) => {
+  const mediaPath = '/api/portfolio/video/' + req.params.key;
+  if (!isManagedVideo(mediaPath)) return res.sendStatus(404);
+  const published = publicSnapshot().content.projects.some(project => project.videoUrl === mediaPath);
+  if (!published && !verifyAdminToken(requestToken(req)).valid) return res.sendStatus(404);
+  try {
+    res.set('Referrer-Policy', 'no-referrer').redirect(await signVerifiedVideo(req.params.key));
+  } catch (error) { sendFailure(res, error); }
 });
 
 app.post('/api/portfolio/save', requireAdminAuth, async (req: Request, res: Response) => {

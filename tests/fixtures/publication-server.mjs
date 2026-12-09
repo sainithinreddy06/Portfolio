@@ -17,6 +17,10 @@ globalThis.fetch = async (url, options = {}) => {
   if (hostname === 'storage.invalid') {
     while (existsSync('hold-initial-read')) await delay(10);
     stored ??= { state: JSON.parse(readFileSync('data/syncedPortfolio.json', 'utf8')), updated_at: '2025-01-01' };
+    if (pathname.startsWith('/storage/v1/bucket/')) return Response.json({ public: existsSync('public-bucket') });
+    if (pathname.startsWith('/storage/v1/object/sign/')) {
+      return Response.json({ signedURL: pathname.slice('/storage/v1'.length) + '?token=fixture-only' });
+    }
     if (pathname.startsWith('/storage/')) return new Response(null, { status: existsSync('asset-fail') ? 503 : 200 });
     if (options.method === 'PATCH') {
       if (existsSync('save-fail')) return new Response(null, {status: 503});

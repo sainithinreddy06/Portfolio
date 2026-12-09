@@ -98,6 +98,24 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
     assert.equal((await get('/api/storage/health')).status, 401);
   });
 
+  await t.test('managed video playback follows the saved publication decision', async () => {
+    const media = '/api/portfolio/video/12345678-1234-4000-8000-000000000000.mp4';
+    const read = (headers = {}) => fetch(`http://127.0.0.1:${port}${media}`, { headers, redirect: 'manual' });
+    assert.equal((await read()).status, 404);
+    assert.equal((await read(auth)).status, 302);
+    const archive = await (await get('/api/admin/portfolio', auth)).json();
+    const content = structuredClone(archive.content);
+    const draft = content.projects.find((item: {id: string}) => item.id === 'editor-only');
+    draft.videoUrl = media;
+    draft.visible = true;
+    assert.equal((await post('/api/portfolio/save', { content }, auth)).status, 200);
+    const playback = await read();
+    assert.equal(playback.status, 302);
+    assert.match(playback.headers.get('location')!, /\/object\/sign\/project-video-staging\/verified\//);
+    assert.equal(playback.headers.get('cache-control'), 'no-store');
+    assert.equal((await post('/api/portfolio/save', { content: archive.content }, auth)).status, 200);
+    assert.equal((await read()).status, 404);
+  });
   await t.test('browser session is HttpOnly, header-bound for writes and revocable', async () => {
     const browser = { 'X-Portfolio-Session': '1' };
     const response = await post('/api/admin/login', { email: 'editor@example.invalid', password: 'disposable-password' }, browser);
