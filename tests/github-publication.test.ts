@@ -20,6 +20,10 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
   const content = structuredClone(initialPortfolioContent);
   content.projects[0].repositoryId = 202;
   content.projects[0].description = 'Stale imported description';
+  content.projects[0].source = 'manual';
+  content.projects[0].videoUrl = 'https://media.example.invalid/curated-demo.mp4';
+  content.projects[0].videoMimeType = 'video/mp4';
+  content.projects[0].videoPoster = 'https://media.example.invalid/curated-poster.png';
   const legacy = { ...content.projects[0], id: 'withheld-card', repositoryId: 101,
     name: 'Withheld legacy title', caseStudySlug: 'withheld-study' };
   content.projects.push(legacy);
@@ -147,6 +151,11 @@ test('public HTTP reads, admin sync, and visibility changes share one publicatio
       const data = await response.json();
       assert.ok((data.projects ?? data.content.projects).some((p: {id: string}) => p.id === 'pravaah'));
       assert.doesNotMatch(JSON.stringify(data), /Withheld legacy title|withheld-study|Stale imported description/);
+      const curated = (data.projects ?? data.content.projects).find((p: {id: string}) => p.id === 'pravaah');
+      assert.equal(curated.videoUrl, content.projects[0].videoUrl);
+      assert.equal(curated.videoMimeType, 'video/mp4');
+      assert.equal(curated.videoPoster, content.projects[0].videoPoster);
+      assert.equal(curated.githubUrl, undefined);
     }
   }
   assert.equal(await log(), initialRequests);
