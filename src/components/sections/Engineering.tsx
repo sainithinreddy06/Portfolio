@@ -45,6 +45,11 @@ export const Engineering: React.FC = () => {
           </p>
         </div>
 
+        <div className="engineering-inventory" aria-label="Technology inventory">
+          <div><strong>{skillCategories.length}</strong><span>Focus areas</span></div>
+          <div><strong>{skillCategories.reduce((count, category) => count + category.skills.length, 0)}</strong><span>Listed technologies</span></div>
+          <span className="inventory-note">Grouped by discipline, not scored by percentage.</span>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {skillCategories.map((cat, idx) => (
             <div
@@ -58,6 +63,7 @@ export const Engineering: React.FC = () => {
                 <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-wide">
                   {cat.title}
                 </h3>
+                <span className="engineering-count">{cat.skills.length}</span>
               </div>
               <ul className="space-y-2.5">
                 {cat.skills.map((skill) => (

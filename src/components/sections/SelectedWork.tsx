@@ -172,6 +172,10 @@ export const SelectedWork: React.FC = () => {
             <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl leading-relaxed">
               A curated project archive with repository links, implementation notes, and project status labels.
             </p>
+            <div className="work-index-summary">
+              <span><strong>{String(featuredProjects.length).padStart(2, '0')}</strong> Featured projects</span>
+              <span><strong>{String(learningExperiments.length).padStart(2, '0')}</strong> Learning experiments</span>
+            </div>
           </div>
 
           {/* Dynamic Category Filter Bar */}

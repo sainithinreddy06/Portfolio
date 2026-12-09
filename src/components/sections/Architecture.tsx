@@ -71,6 +71,8 @@ export const Architecture: React.FC = () => {
             {architectureProjects.map((p) => (
               <button
                 key={p.id}
+                type="button"
+                aria-pressed={currentProject?.id === p.id}
                 onClick={() => setActiveProjectId(p.id)}
                 className={`px-3.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${
                   activeProjectId === p.id
@@ -93,6 +95,10 @@ export const Architecture: React.FC = () => {
             <div className="relative z-10">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-[var(--border-subtle)] mb-8">
                 <div>
+                  <div className="blueprint-title-block">
+                    <span>SCHEMATIC / {currentProject.name}</span>
+                    <span>{currentNodes.length} STAGES</span>
+                  </div>
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">
                     {currentProject.architectureFlow.title}
                   </h3>
@@ -120,7 +126,7 @@ export const Architecture: React.FC = () => {
                       <div className="min-w-0 lg:flex-1 flex flex-col justify-between p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--text-primary)]/50 transition-colors">
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <span className="text-[10px] font-mono text-[var(--text-muted)]">
-                            0{idx + 1}
+                            {String(idx + 1).padStart(2, '0')}
                           </span>
                           <div className="flex items-center gap-1">
                             {getStatusIcon(node.status)}

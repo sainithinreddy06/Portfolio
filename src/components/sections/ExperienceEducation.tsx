@@ -47,12 +47,13 @@ export const ExperienceEducation: React.FC = () => {
         </div>
 
         <div className="relative border-l border-[var(--border-subtle)] ml-3 sm:ml-4 pl-6 sm:pl-8 space-y-6">
-          {timeline.map((item) => (
-            <div key={item.id} className="relative group">
+          {timeline.map((item, index) => (
+            <div key={item.id} className="relative group experience-milestone">
               <div className="absolute -left-[31px] sm:-left-[39px] top-1 w-6 h-6 rounded-full bg-[var(--bg-primary)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] group-hover:border-[var(--accent-primary)] group-hover:text-[var(--accent-primary)] transition-colors shadow-xs">
                 {getTypeIcon(item.type)}
               </div>
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5 sm:p-6 transition-all duration-200 hover:border-[var(--text-primary)]/50 shadow-xs">
+                <div className="milestone-kicker"><span aria-hidden="true">{String(index + 1).padStart(2, '0')} /</span> {item.type}</div>
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-base font-bold text-[var(--text-primary)]">

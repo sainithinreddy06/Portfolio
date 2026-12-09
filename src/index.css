@@ -237,35 +237,35 @@ html.light #work article[data-cursor="project"] {
   --exhibit-ink: rgba(52, 74, 70, .105);
   --exhibit-surface: #f6f7f2;
 }
-#work article:has(a[aria-label^="Detailed case study for PRAVAAH" i]) {
+#work article[data-project-id="pravaah"] {
   background-image: linear-gradient(90deg, var(--exhibit-ink) 1px, transparent 1px),
     linear-gradient(var(--exhibit-ink) 1px, transparent 1px);
   background-size: 76px 38px;
 }
-#work article:has(a[aria-label^="Detailed case study for TAPAS" i]) {
+#work article[data-project-id="tapas"] {
   --exhibit-ink: rgba(205, 131, 75, .17);
   background-image: repeating-radial-gradient(ellipse at 95% 5%, transparent 0 23px, var(--exhibit-ink) 24px 25px, transparent 26px 39px);
   background-size: auto;
 }
-html.light #work article:has(a[aria-label^="Detailed case study for TAPAS" i]) {
+html.light #work article[data-project-id="tapas"] {
   --exhibit-ink: rgba(158, 82, 37, .12);
   --exhibit-surface: #fbf3e9;
 }
-#work article:has(a[aria-label^="Detailed case study for SureStep" i]) {
+#work article[data-project-id="surestep"] {
   --exhibit-ink: rgba(137, 171, 143, .18);
   background-image: repeating-radial-gradient(ellipse at 8% 98%, transparent 0 19px, var(--exhibit-ink) 20px 21px, transparent 22px 35px);
   background-size: auto;
 }
-html.light #work article:has(a[aria-label^="Detailed case study for SureStep" i]) {
+html.light #work article[data-project-id="surestep"] {
   --exhibit-ink: rgba(69, 109, 75, .13);
   --exhibit-surface: #eff5ea;
 }
-#work article:has(a[aria-label^="Detailed case study for TRAFFIQ" i]) {
+#work article[data-project-id="traffiq"] {
   background-image: linear-gradient(30deg, transparent 48%, var(--exhibit-ink) 49% 51%, transparent 52%),
     linear-gradient(150deg, transparent 48%, var(--exhibit-ink) 49% 51%, transparent 52%);
   background-size: 90px 65px;
 }
-#work article:has(a[aria-label^="Detailed case study for VidyaVistaar" i]) {
+#work article[data-project-id="vidyavistaar"] {
   background-image: repeating-linear-gradient(0deg, transparent 0 29px, var(--exhibit-ink) 30px 31px);
   background-size: auto;
 }
@@ -362,7 +362,7 @@ html.light #contact { --chapter-accent: #315c42; --chapter-panel: #f0f5ed; }
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--chapter-stroke);
 }
-#about > div > .grid:first-of-type { align-items: end; }
+#about .about-opening { align-items: end; }
 #about h2 {
   font-size: clamp(2.5rem, 5vw, 4.65rem);
   letter-spacing: -.055em;
@@ -634,4 +634,66 @@ html.light #contact { --chapter-accent: #315c42; --chapter-panel: #f0f5ed; }
     --chapter-panel: Canvas;
     --chapter-stroke: CanvasText;
   }
+}
+
+/* Original visual signatures — native SVG and CSS, with real content and no external assets. */
+.about-method { margin-top: 1.5rem; border-top: 1px solid var(--chapter-stroke); padding-top: .85rem; }
+.about-method-label { color: var(--chapter-accent); font: 600 .66rem/1.4 monospace; letter-spacing: .14em; }
+.about-method ol { list-style: none; margin: .5rem 0 0; padding: 0; }
+.about-method li { display: flex; gap: .65rem; align-items: baseline; padding: .5rem 0; border-bottom: 1px solid var(--chapter-stroke); color: var(--text-primary); font-size: .85rem; }
+.about-method li > span { color: var(--chapter-accent); font: 600 .7rem monospace; }
+.work-index-summary { display: flex; gap: clamp(.75rem, 3vw, 2rem); flex-wrap: wrap; margin-top: 1.4rem; }
+.work-index-summary > span { display: flex; align-items: baseline; gap: .5rem; font-size: .75rem; color: var(--text-secondary); }
+.work-index-summary strong { color: var(--chapter-accent); font: 500 1.65rem/1 monospace; }
+.project-mark { display: none; }
+#work .project-masthead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 125px); align-items: center; column-gap: 1rem; }
+#work .project-masthead > :not(.project-mark) { grid-column: 1; min-width: 0; }
+#work .project-masthead .project-mark { display: block; width: 100%; height: auto; max-height: 100px; grid-column: 2; grid-row: 1 / span 4; color: var(--chapter-accent); }
+#work [data-project-id="pravaah"] { --chapter-accent: #a6c2d5; }
+#work [data-project-id="tapas"] { --chapter-accent: #dcaa82; }
+#work [data-project-id="surestep"] { --chapter-accent: #acc6a2; }
+#work [data-project-id="traffiq"] { --chapter-accent: #b4bdc8; }
+#work [data-project-id="vidyavistaar"] { --chapter-accent: #d2bc8e; }
+html.light #work [data-project-id="pravaah"] { --chapter-accent: #395f7a; }
+html.light #work [data-project-id="tapas"] { --chapter-accent: #964b23; }
+html.light #work [data-project-id="surestep"] { --chapter-accent: #426d46; }
+html.light #work [data-project-id="traffiq"] { --chapter-accent: #4e606e; }
+html.light #work [data-project-id="vidyavistaar"] { --chapter-accent: #7b6136; }
+#work .project-masthead > h3 { color: var(--text-primary); }
+#work article[data-cursor="project"] > div > div:last-child a:hover { text-decoration: underline; }
+.engineering-inventory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 1rem; border-top: 1px solid var(--chapter-stroke); border-bottom: 1px solid var(--chapter-stroke); padding: 1.15rem 0; margin-bottom: 1.5rem; }
+.engineering-inventory > div { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+.engineering-inventory strong { font: 500 clamp(1.65rem, 4vw, 2.7rem)/1 monospace; color: var(--chapter-accent); }
+.engineering-inventory span { color: var(--text-secondary); font-size: .75rem; }
+.engineering-inventory .inventory-note { grid-column: 1 / -1; }
+.engineering-count { margin-left: auto; color: var(--chapter-accent); font: 600 .75rem monospace; }
+.blueprint-title-block { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; margin-bottom: .5rem; color: var(--chapter-accent); font: 600 .68rem/1.4 monospace; letter-spacing: .07em; }
+#architecture [aria-pressed="true"] { color: var(--text-primary); border-color: var(--chapter-accent); box-shadow: inset 0 -2px var(--chapter-accent); }
+.milestone-kicker { color: var(--chapter-accent); font: 600 .72rem/1.4 monospace; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; }
+.milestone-kicker span { margin-right: .3rem; }
+#experience .experience-milestone > div:last-child > div:nth-child(2) > span { color: var(--chapter-accent); font-weight: 600; white-space: normal; }
+.resume-document-mark { display: flex; position: relative; flex-direction: column; width: 86px; min-height: 108px; padding: .75rem .65rem; border: 1px solid var(--chapter-stroke); background: var(--chapter-panel); color: var(--chapter-accent); box-shadow: 4px 4px 0 var(--chapter-stroke); flex-shrink: 0; gap: .35rem; }
+.resume-document-fold { position: absolute; top: 0; right: 0; width: 17px; height: 17px; border-left: 1px solid var(--chapter-stroke); border-bottom: 1px solid var(--chapter-stroke); }
+.resume-document-line { height: 1px; background: currentColor; opacity: .65; width: 100%; }
+.resume-document-line:nth-last-child(2) { width: 62%; }
+.resume-document-mark > span { margin-top: auto; font: 600 .68rem monospace; letter-spacing: .12em; }
+.contact-signoff { margin-top: 2rem; color: var(--chapter-accent); display: grid; gap: .5rem; width: fit-content; }
+.contact-signoff svg { width: min(180px, 100%); height: auto; }
+.contact-signoff span { font: 600 .65rem/1.4 monospace; letter-spacing: .12em; }
+@media (min-width: 768px) {
+  .engineering-inventory { grid-template-columns: max-content max-content minmax(0, 1fr); gap: 2rem; }
+  .engineering-inventory .inventory-note { grid-column: auto; justify-self: end; text-align: right; }
+}
+@media (max-width: 479px) {
+  #work .project-masthead { grid-template-columns: minmax(0, 1fr) 64px; column-gap: .5rem; }
+  .resume-document-mark { width: 64px; min-height: 90px; padding: .5rem; }
+  #resume > div > div:last-child > div > div:first-child { gap: .85rem; }
+  .engineering-inventory > div { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #work .project-mark { transition: transform .22s ease; }
+  #work article:hover .project-mark { transform: translateY(-3px); }
+}
+@media (forced-colors: active) {
+  #work article[data-project-id] { --chapter-accent: CanvasText; }
 }

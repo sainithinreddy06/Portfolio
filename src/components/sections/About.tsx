@@ -26,7 +26,7 @@ export const About: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start pb-8 sm:pb-12">
+        <div className="about-opening grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start pb-8 sm:pb-12">
           <div className="lg:col-span-7">
             <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-[var(--text-primary)] leading-[1.14]">
               I build intelligent systems,{' '}
@@ -46,6 +46,14 @@ export const About: React.FC = () => {
               systems that connect intelligent data pipelines with dependable, human-centered
               software.
             </p>
+            <div className="about-method" aria-label="Engineering approach">
+              <span className="about-method-label">MY APPROACH</span>
+              <ol>
+                <li><span aria-hidden="true">01</span> Understand the problem</li>
+                <li><span aria-hidden="true">02</span> Design the system</li>
+                <li><span aria-hidden="true">03</span> Build and iterate</li>
+              </ol>
+            </div>
           </div>
         </div>
 

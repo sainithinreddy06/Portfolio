@@ -53,6 +53,12 @@ export const ContactSection: React.FC = () => {
           <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
             I&apos;m open to meaningful engineering projects, collaborations and opportunities to build useful systems.
           </p>
+          <div className="contact-signoff" aria-hidden="true">
+            <svg viewBox="0 0 180 50" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="9" cy="25" r="5" /><path d="M14 25h43l17-15h43l18 15h34M57 25l17 15h43l18-15" /><circle cx="174" cy="25" r="5" />
+            </svg>
+            <span>IDEA / CONNECTION / BUILD</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl">

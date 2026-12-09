@@ -50,8 +50,13 @@ export const ResumeSection: React.FC = () => {
         <div className="p-0 sm:p-2">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className="p-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--accent-primary)] shrink-0 shadow-xs">
-                <FileText className="w-8 h-8" />
+              <div className="resume-document-mark" aria-hidden="true">
+                <div className="resume-document-fold" />
+                <FileText className="w-7 h-7" />
+                <div className="resume-document-line" />
+                <div className="resume-document-line" />
+                <div className="resume-document-line" />
+                <span>PDF</span>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">
