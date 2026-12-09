@@ -98,3 +98,14 @@ test('the globe fills its interior and rotates in three dimensions', () => {
   const after = getNebulaPoint(particle, getNebulaPose(1440, 950, 2), 2);
   assert.notEqual(before.z, after.z);
 });
+
+test('the smaller sphere concentrates the same particle budget', () => {
+  const pose = getNebulaPose(1440, 950, 0);
+  assert.equal(pose.sphereRadius, 285);
+  const sphereParticles = Array.from({ length: getNebulaParticleCount(1440, true) }, (_, index) => createNebulaParticle(index))
+    .filter((p) => !p.field && !p.escaping && !p.joining);
+  assert.equal(sphereParticles.length, 9000);
+  const density = sphereParticles.length / (Math.PI * pose.sphereRadius ** 2);
+  const previousDensity = sphereParticles.length / (Math.PI * (950 * .41) ** 2);
+  assert.ok(density > previousDensity * 1.8);
+});

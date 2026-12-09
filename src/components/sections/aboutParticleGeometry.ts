@@ -38,7 +38,7 @@ export function getNebulaPose(width: number, height: number, phase: number) {
     width, height,
     x: width * (.5 + .008 * Math.sin(phase * 1.4)),
     y: height * (.5 + .008 * Math.cos(phase * 1.1)),
-    sphereRadius: Math.min(width, height) * .41,
+    sphereRadius: Math.min(width, height) * .30,
     cosYaw: Math.cos(yaw), sinYaw: Math.sin(yaw),
     cosPitch: Math.cos(pitch), sinPitch: Math.sin(pitch),
     compact: width <= 600,
