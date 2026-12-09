@@ -46,7 +46,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
     >
       <div className="p-4 sm:p-6 md:p-8 space-y-0">
         {/* ---- Header: number + name + category + status ---- */}
-        <div className={`project-masthead text-center space-y-1 ${showVideo ? 'project-has-video' : 'project-illustrated'}`}>
+        <div className="project-masthead text-center space-y-1">
           <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors select-none">
             {projectNumber}
           </span>
@@ -74,26 +74,6 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               Exploratory prototype &middot; not production software
             </p>
           )}
-          <div className="project-artwork" aria-hidden="true">
-            <div className="project-artwork-frame">
-            <svg className="project-mark" viewBox="0 0 128 88" fill="none" stroke="currentColor" strokeWidth="1.5" focusable="false">
-            {project.id.toLowerCase() === 'pravaah' ? (
-              <><rect x="11" y="26" width="27" height="36" rx="2" /><path d="M17 35h15M17 42h15M17 49h10M38 44h20m0-20v40m0-40h18m-18 40h18" /><rect x="76" y="14" width="41" height="20" rx="2" /><rect x="76" y="54" width="41" height="20" rx="2" /><path d="m85 24 4 4 8-8m-12 44 4 4 8-8" /></>
-            ) : project.id.toLowerCase() === 'tapas' ? (
-              <><path d="M8 48c15-32 39-39 70-35 24 3 38 11 42 27s-12 35-36 38C49 82 6 75 8 48Z" /><path d="M24 48c8-21 32-28 53-24 21 3 32 14 26 27-6 15-32 20-51 16S17 65 24 48Z" /><path d="M41 49c7-12 20-17 35-14s19 12 10 18-28 7-40 3Z" /><circle cx="68" cy="45" r="4" /></>
-            ) : project.id.toLowerCase() === 'surestep' ? (
-              <><path d="m8 70 36-51 19 27 15-21 42 45H8Z" /><path d="m32 36 12-17 12 17m13 1 9-12 13 14" /><path strokeDasharray="4 4" d="M14 67c20-9 25-27 47-19 17 6 20-13 31-9" /><circle cx="92" cy="39" r="3" /></>
-            ) : project.id.toLowerCase() === 'traffiq' ? (
-              <><path d="M9 13h41v26h69M9 74h41V48h69M87 8v69M9 39h30v10H9" /><path strokeDasharray="4 4" d="M16 20h25v24h72M16 67h25V44" /><circle cx="87" cy="44" r="8" /><circle cx="50" cy="44" r="4" /></>
-            ) : project.id.toLowerCase() === 'vidyavistaar' ? (
-              <><path d="M64 20C47 8 25 13 10 19v53c16-6 39-10 54 1 15-11 38-7 54-1V19c-15-6-37-11-54 1Z M64 20v53M20 31c12-4 24-4 34 0m-34 12c12-4 24-4 34 0m20-12c10-4 22-4 34 0m-34 12c10-4 22-4 34 0" /></>
-            ) : (
-              <><rect x="10" y="18" width="108" height="52" rx="2" /><path d="M10 29h108M40 40l-12 10 12 10m48-20 12 10-12 10m-20-22-8 24" /></>
-            )}
-            </svg>
-            </div>
-            <span className="project-artwork-caption">PROJECT CONCEPT / {project.name}</span>
-          </div>
         </div>
 
         {/* ---- Optional Video ---- */}

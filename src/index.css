@@ -216,24 +216,27 @@ html.light #resume { --chapter-bg: #eeebe4; --chapter-accent: #605b49; }
 #contact { --chapter-bg: #15201c; --chapter-accent: #a8d8b3; }
 html.light #contact { --chapter-bg: #e7f1e6; --chapter-accent: #326944; }
 :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --chapter-rule: color-mix(in srgb, var(--chapter-accent) 7%, transparent);
-  --chapter-line: color-mix(in srgb, var(--chapter-accent) 13%, transparent);
+  --chapter-rule: color-mix(in srgb, var(--chapter-accent) 8%, transparent);
+  --chapter-line: color-mix(in srgb, var(--chapter-accent) 16%, transparent);
+  --chapter-detail: color-mix(in srgb, var(--chapter-accent) 21%, transparent);
 }
 
-/* 02 — Editorial journal: a restrained paper grain and wide column rules. */
+/* 02 — Editorial paper: ruled manuscript with prominent margin rails. */
 #about {
   background-color: var(--chapter-bg);
-  background-image: radial-gradient(var(--chapter-rule) .6px, transparent .85px),
-    linear-gradient(90deg, transparent calc(100% - 1px), var(--chapter-rule) 0);
-  background-size: 5px 5px, min(24vw, 260px) 100%;
-  background-position: center;
+  background-image:
+    linear-gradient(90deg, transparent 0 5%, var(--chapter-detail) 5% calc(5% + 1px), transparent calc(5% + 1px) 7%, var(--chapter-line) 7% calc(7% + 1px), transparent calc(7% + 1px) 93%, var(--chapter-line) 93% calc(93% + 1px), transparent calc(93% + 1px) 95%, var(--chapter-detail) 95% calc(95% + 1px), transparent calc(95% + 1px)),
+    repeating-linear-gradient(0deg, transparent 0 35px, var(--chapter-rule) 35px 36px);
+  background-size: 100% 100%, auto;
 }
 
-/* 03 — Exhibition: quiet gallery backdrop with individual project identities. */
+/* 03 — Exhibition: oversized offset architectural panels behind project showcases. */
 #work {
   background-color: var(--chapter-bg);
-  background-image: linear-gradient(90deg, transparent calc(100% - 1px), var(--chapter-rule) 0);
-  background-size: min(25vw, 320px) 100%;
+  background-image:
+    repeating-linear-gradient(135deg, transparent 0 72px, var(--chapter-line) 72px 73px, transparent 73px 144px),
+    linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px);
+  background-size: auto, clamp(100px, 20vw, 260px) 100%;
   background-position: center;
 }
 #work article[data-cursor="project"] {
@@ -279,34 +282,43 @@ html.light #work article[data-project-id="surestep"] {
   background-size: auto;
 }
 
-/* 04 — Technical lab: fine calibration dots, not a second blueprint. */
+/* 04 — Engineering: circuit-like tracks and calibration nodes. */
 #engineering {
   background-color: var(--chapter-bg);
-  background-image: radial-gradient(circle, var(--chapter-line) 1px, transparent 1.3px);
-  background-size: 24px 24px;
+  background-image:
+    radial-gradient(circle, var(--chapter-detail) 1.6px, transparent 2px),
+    repeating-linear-gradient(90deg, transparent 0 47px, var(--chapter-rule) 47px 48px, transparent 48px 96px),
+    repeating-linear-gradient(0deg, transparent 0 95px, var(--chapter-line) 95px 96px, transparent 96px 192px);
+  background-size: 24px 24px, auto, auto;
 }
 #engineering > .bg-precision-grid { background-image: none; }
 
-/* 05 — System blueprint: major/minor orthogonal grid behind real diagrams. */
+/* 05 — Blueprint: heavy drafting grid and finer measurement cells. */
 #architecture {
   background-color: var(--chapter-bg);
-  background-image: linear-gradient(var(--chapter-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--chapter-line) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--chapter-detail) 1px, transparent 1px),
+    linear-gradient(90deg, var(--chapter-detail) 1px, transparent 1px),
     linear-gradient(var(--chapter-rule) 1px, transparent 1px),
     linear-gradient(90deg, var(--chapter-rule) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
 }
 
-/* 06 — Journey: ruled archive paper alongside the existing milestone timeline. */
+/* 06 — Journey: staggered chronological bands and vertical ledger lines. */
 #experience {
   background-color: var(--chapter-bg);
-  background-image: repeating-linear-gradient(0deg, transparent 0 39px, var(--chapter-rule) 40px 41px);
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 71px, var(--chapter-rule) 71px 72px, transparent 72px 143px, var(--chapter-line) 143px 144px),
+    linear-gradient(90deg, transparent 0 9%, var(--chapter-detail) 9% calc(9% + 1px), transparent calc(9% + 1px) 91%, var(--chapter-rule) 91% calc(91% + 1px), transparent calc(91% + 1px));
 }
 
-/* 07 — Document desk: no pattern competing with the original PDF controls. */
+/* 07 — Document desk: offset paper edges and wide architectural folds. */
 #resume {
   background-color: var(--chapter-bg);
-  background-image: none;
+  background-image:
+    linear-gradient(135deg, transparent 0 17%, var(--chapter-line) 17% calc(17% + 1px), transparent calc(17% + 1px) 83%, var(--chapter-line) 83% calc(83% + 1px), transparent calc(83% + 1px)),
+    repeating-linear-gradient(90deg, transparent 0 79px, var(--chapter-rule) 79px 80px, transparent 80px 160px);
 }
 #resume > div > div:last-child {
   background-color: var(--surface-card);
@@ -316,8 +328,13 @@ html.light #work article[data-project-id="surestep"] {
   box-shadow: 0 4px 0 var(--border-subtle);
 }
 
-/* 08 — Finale: contrasting matte surface; existing contact actions remain prominent. */
-#contact { background-color: var(--chapter-bg); background-image: none; }
+/* 08 — Contact: abstract connecting rings sweeping across the background. */
+#contact {
+  background-color: var(--chapter-bg);
+  background-image:
+    repeating-radial-gradient(ellipse at 100% 100%, transparent 0 58px, var(--chapter-line) 59px 60px, transparent 61px 92px),
+    repeating-radial-gradient(ellipse at 0% 0%, transparent 0 88px, var(--chapter-rule) 89px 90px, transparent 91px 132px);
+}
 
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
@@ -625,7 +642,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   }
 }
 
-/* Original visual signatures — coordinated chapter ink, distinct project geometry. */
+/* Chapter content styling, without added foreground illustrations. */
 .about-method { margin-top: 1.5rem; border-top: 1px solid var(--chapter-stroke); padding-top: .85rem; }
 .about-method-label { color: var(--chapter-accent); font: 600 .66rem/1.4 monospace; letter-spacing: .14em; }
 .about-method ol { list-style: none; margin: .5rem 0 0; padding: 0; }
@@ -634,10 +651,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-index-summary { display: flex; gap: clamp(.75rem, 3vw, 2rem); flex-wrap: wrap; margin-top: 1.4rem; }
 .work-index-summary > span { display: flex; align-items: baseline; gap: .5rem; font-size: .75rem; color: var(--text-secondary); }
 .work-index-summary strong { color: var(--chapter-accent); font: 500 1.65rem/1 monospace; }
-.project-mark { display: none; }
-#work .project-masthead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 125px); align-items: center; column-gap: 1rem; }
-#work .project-masthead > :not(.project-mark) { grid-column: 1; min-width: 0; }
-#work .project-masthead .project-mark { display: block; width: 100%; height: auto; max-height: 100px; grid-column: 2; grid-row: 1 / span 4; color: var(--chapter-accent); }
 #work article[data-project-id="pravaah"] { --chapter-accent: #a9c5ea; }
 html.light #work article[data-project-id="pravaah"] { --chapter-accent: #365e8a; }
 #work article[data-project-id="tapas"] { --chapter-accent: #e6ad83; }
@@ -661,27 +674,14 @@ html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #76
 .milestone-kicker { color: var(--chapter-accent); font: 600 .72rem/1.4 monospace; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; }
 .milestone-kicker span { margin-right: .3rem; }
 #experience .experience-milestone > div:last-child > div:nth-child(2) > span { color: var(--chapter-accent); font-weight: 600; white-space: normal; }
-.resume-document-mark { display: flex; position: relative; flex-direction: column; width: 86px; min-height: 108px; padding: .75rem .65rem; border: 1px solid var(--chapter-stroke); background: var(--chapter-panel); color: var(--chapter-accent); box-shadow: 4px 4px 0 var(--chapter-stroke); flex-shrink: 0; gap: .35rem; }
-.resume-document-fold { position: absolute; top: 0; right: 0; width: 17px; height: 17px; border-left: 1px solid var(--chapter-stroke); border-bottom: 1px solid var(--chapter-stroke); }
-.resume-document-line { height: 1px; background: currentColor; opacity: .65; width: 100%; }
-.resume-document-line:nth-last-child(2) { width: 62%; }
-.resume-document-mark > span { margin-top: auto; font: 600 .68rem monospace; letter-spacing: .12em; }
-.contact-signoff { margin-top: 2rem; color: var(--chapter-accent); display: grid; gap: .5rem; width: fit-content; }
-.contact-signoff svg { width: min(180px, 100%); height: auto; }
-.contact-signoff span { font: 600 .65rem/1.4 monospace; letter-spacing: .12em; }
 @media (min-width: 768px) {
   .engineering-inventory { grid-template-columns: max-content max-content minmax(0, 1fr); gap: 2rem; }
   .engineering-inventory .inventory-note { grid-column: auto; justify-self: end; text-align: right; }
 }
 @media (max-width: 479px) {
-  #work .project-masthead { grid-template-columns: minmax(0, 1fr) 64px; column-gap: .5rem; }
-  .resume-document-mark { width: 64px; min-height: 90px; padding: .5rem; }
+
   #resume > div > div:last-child > div > div:first-child { gap: .85rem; }
   .engineering-inventory > div { flex-direction: column; align-items: flex-start; }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  #work .project-mark { transition: transform .22s ease; }
-  #work article:hover .project-mark { transform: translateY(-3px); }
 }
 @media (forced-colors: active) {
   html #work article[data-project-id] { --chapter-accent: CanvasText !important; }
@@ -725,7 +725,7 @@ html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #76
 #work .project-masthead > span, #work .project-masthead > p,
 #work .project-masthead > div > span, #work article[data-cursor="project"] h4,
 #engineering .engineering-count, #architecture .blueprint-title-block,
-#experience .milestone-kicker, #contact .contact-signoff span {
+#experience .milestone-kicker {
   font-size: var(--chapter-label);
   line-height: 1.5;
 }
@@ -786,72 +786,4 @@ html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #76
   #work article[data-cursor="project"] > div > div:last-child { gap: .75rem; }
   #work article[data-cursor="project"] > div > div:last-child > div:last-child { gap: .75rem; }
   #contact > div > .grid > div { padding-block: 1.1rem; }
-}
-
-/* Visible section artwork: lightweight vector compositions, no new image requests. */
-.about-studio-art { margin: clamp(1.5rem, 4vw, 2.6rem) 0 0; padding: clamp(.8rem, 2vw, 1.25rem); border: 1px solid var(--chapter-stroke); background: var(--chapter-panel); color: var(--chapter-accent); }
-.about-studio-art svg { width: 100%; display: block; height: auto; }
-.about-studio-art figcaption { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-top: .7rem; text-align: center; font: 600 clamp(.55rem, 1vw, .72rem)/1.4 monospace; letter-spacing: .03em; }
-
-#work .project-masthead { grid-template-columns: minmax(0, 1fr) minmax(96px, 190px); }
-#work .project-masthead > :not(.project-artwork) { grid-column: 1; }
-#work .project-masthead > .project-artwork { grid-column: 2; grid-row: 1 / span 4; min-width: 0; }
-#work .project-artwork { color: var(--chapter-accent); border: 1px solid var(--chapter-stroke); padding: .5rem; background: color-mix(in srgb, var(--chapter-bg) 55%, var(--surface-card)); }
-#work .project-artwork-frame { position: relative; display: grid; place-items: center; background: repeating-linear-gradient(90deg, transparent 0 29px, var(--chapter-rule) 30px 31px), repeating-linear-gradient(0deg, transparent 0 29px, var(--chapter-rule) 30px 31px); }
-#work .project-artwork-frame::before, #work .project-artwork-frame::after { content: ""; position: absolute; width: 12px; height: 12px; border-color: currentColor; opacity: .8; pointer-events: none; }
-#work .project-artwork-frame::before { inset: 4px auto auto 4px; border-top: 1px solid; border-left: 1px solid; }
-#work .project-artwork-frame::after { inset: auto 4px 4px auto; border-bottom: 1px solid; border-right: 1px solid; }
-#work .project-artwork .project-mark { width: 100%; max-width: 150px; height: auto; max-height: none; padding: .5rem; }
-#work .project-artwork-caption { display: block; font: 600 .65rem/1.4 monospace; text-align: center; margin-top: .45rem; color: var(--text-secondary); overflow-wrap: anywhere; }
-#work .project-illustrated > .project-artwork { grid-column: 1 / -1; grid-row: auto; margin-top: 1rem; padding: .75rem; }
-#work .project-illustrated .project-artwork-frame { min-height: clamp(145px, 23vw, 220px); }
-#work .project-illustrated .project-artwork .project-mark { max-width: clamp(180px, 35vw, 295px); }
-#work .project-illustrated > .project-artwork .project-artwork-caption { margin-top: .75rem; }
-
-.engineering-board { border: 1px solid var(--chapter-stroke); border-top: 2px solid var(--chapter-accent); background: var(--chapter-panel); color: var(--chapter-accent); padding: clamp(1rem, 4vw, 2rem); margin-bottom: 1.5rem; }
-.engineering-board svg { width: 100%; max-width: 640px; display: block; margin-inline: auto; height: auto; }
-.engineering-board-label { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; border-top: 1px solid var(--chapter-stroke); margin-top: 1rem; padding-top: .8rem; font: 600 .75rem/1.4 monospace; letter-spacing: .05em; }
-
-.architecture-trace { display: flex; padding: 1rem .65rem; margin: 0 0 1.35rem; background: var(--chapter-panel); border: 1px solid var(--chapter-stroke); }
-.architecture-trace:empty { display: none; }
-.architecture-trace-node { min-width: 0; position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; color: var(--text-muted); font: 600 .72rem/1 monospace; }
-.architecture-trace-node::after { content: ""; position: absolute; width: 100%; top: calc(.72rem + .6rem + 5px); left: 50%; border-top: 1px solid var(--chapter-accent); opacity: .5; }
-.architecture-trace-node:last-child::after { display: none; }
-.architecture-trace-node i { width: 11px; height: 11px; border: 2px solid currentColor; background: var(--chapter-panel); border-radius: 50%; z-index: 1; }
-.architecture-trace-node[data-status="Implemented" i] { color: var(--color-success); }
-.architecture-trace-node[data-status="Prototype" i] { color: var(--accent-secondary); }
-
-.experience-cover { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--chapter-panel); color: var(--chapter-accent); border: 1px solid var(--chapter-stroke); padding: clamp(1rem, 4vw, 2rem); margin-bottom: 2rem; }
-.experience-cover svg { width: 55%; max-width: 330px; height: auto; }
-.experience-cover > div { display: grid; justify-items: end; text-align: right; gap: .5rem; }
-.experience-cover strong { font: 500 clamp(2.6rem, 6vw, 4.5rem)/1 monospace; }
-.experience-cover span { font: 600 .68rem/1.5 monospace; letter-spacing: .04em; }
-
-#resume .resume-folio .resume-document-mark { width: clamp(92px, 13vw, 152px); min-height: clamp(140px, 18vw, 205px); padding: clamp(.6rem, 1.5vw, 1rem); gap: .45rem; }
-.folio-masthead { display: flex; gap: .4rem; align-items: center; }
-.folio-masthead strong { font: 600 clamp(1rem, 2.5vw, 1.6rem)/1 monospace; }
-.folio-rule { height: 1px; width: 100%; background: currentColor; opacity: .6; margin-block: .25rem; }
-.folio-columns { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; }
-.folio-columns > div { display: grid; gap: .45rem; align-content: start; }
-.folio-columns i { height: 2px; background: currentColor; opacity: .48; }
-.folio-columns i:nth-child(2n) { width: 80%; }
-#resume .resume-document-mark > span { font-size: .6rem; letter-spacing: .03em; }
-
-#contact .contact-signoff { width: min(100%, 360px); border: 1px solid var(--chapter-stroke); background: var(--chapter-panel); padding: 1rem; }
-#contact .contact-signoff svg { width: 100%; }
-#contact .contact-signoff span { text-align: center; }
-@media (max-width: 520px) {
-  #work .project-has-video { grid-template-columns: minmax(0, 1fr) 96px; gap: .5rem; }
-  #work .project-has-video .project-artwork-caption { display: none; }
-  .engineering-board-label { font-size: .65rem; }
-  .experience-cover { gap: .5rem; }
-  .experience-cover span { font-size: .6rem; }
-  #resume .resume-folio .resume-document-mark { width: 78px; min-height: 120px; padding: .5rem; }
-  #resume .resume-folio .folio-masthead { gap: .2rem; }
-  #resume .resume-folio .folio-masthead svg { width: 20px; height: 20px; }
-  #resume .resume-folio .folio-columns { gap: .3rem; }
-  #resume .resume-folio .resume-document-mark > span { font-size: .52rem; }
-}
-@media (forced-colors: active) {
-  .about-studio-art, .engineering-board, .experience-cover, .architecture-trace, #work .project-artwork, #contact .contact-signoff { background: Canvas; color: CanvasText; }
 }

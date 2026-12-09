@@ -46,16 +46,6 @@ export const ExperienceEducation: React.FC = () => {
           </p>
         </div>
 
-        <div className="experience-cover" aria-hidden="true">
-          <svg viewBox="0 0 220 120" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M13 98h194M30 98V71h43V48h43V25h43V10h31" opacity=".7" />
-            <path d="M51 71v27M94 48v50M137 25v73M179 10v88" strokeDasharray="3 5" opacity=".5"/>
-            <circle cx="51" cy="71" r="5" fill="currentColor"/><circle cx="94" cy="48" r="5" fill="currentColor"/><circle cx="137" cy="25" r="5" fill="currentColor"/>
-            <path d="M179 1v18m-9-9h18" strokeWidth="2"/>
-            <path d="M13 108h40m5 0h35m5 0h35m5 0h35m5 0h29" opacity=".35"/>
-          </svg>
-          <div><strong>{String(timeline.length).padStart(2, '0')}</strong><span>RECORDED MILESTONES</span></div>
-        </div>
         <div className="relative border-l border-[var(--border-subtle)] ml-3 sm:ml-4 pl-6 sm:pl-8 space-y-6">
           {timeline.map((item, index) => (
             <div key={item.id} className="relative group experience-milestone">

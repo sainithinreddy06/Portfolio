@@ -35,29 +35,6 @@ export const About: React.FC = () => {
                 and turn real-world problems into software.
               </span>
             </h2>
-            <figure className="about-studio-art" aria-hidden="true">
-              <svg viewBox="0 0 360 174" fill="none" stroke="currentColor" strokeWidth="1.6">
-                <rect x="13" y="17" width="334" height="140" rx="3" opacity=".45"/>
-                <path d="M22 42h316M124 42v104M238 42v104" opacity=".32"/>
-                <path d="M30 28h28m7 0h8m7 0h8M312 28h24" opacity=".65"/>
-                <g transform="translate(37 61)">
-                  <circle cx="31" cy="31" r="23"/><circle cx="31" cy="31" r="11" opacity=".55"/>
-                  <path d="M48 48l17 17M31 4v10M4 31h10M48 31h10M31 48v10"/>
-                  <path d="M21 31h20m-10-10v20" opacity=".55"/>
-                </g>
-                <path d="M109 92h25m-7-5 7 5-7 5M223 92h25m-7-5 7 5-7 5" />
-                <g transform="translate(146 63)">
-                  <rect x="1" y="1" width="26" height="20" rx="2"/><rect x="45" y="1" width="26" height="20" rx="2"/>
-                  <rect x="23" y="45" width="26" height="20" rx="2"/>
-                  <path d="M14 21v12h44V21M36 33v12M7 8h14m-14 5h9m42-5h10m-10 5h7" />
-                </g>
-                <g transform="translate(260 61)">
-                  <rect x="1" y="1" width="72" height="55" rx="2"/><path d="M1 14h72M9 8h3m5 0h3m5 0h3M18 29l-9 8 9 8m36-16 9 8-9 8M43 25 31 49M22 56v10h30V56" />
-                </g>
-                <path d="M45 137h45m65 0h51m58 0h58" strokeWidth="3" opacity=".4"/>
-              </svg>
-              <figcaption><span>01 / EXPLORE</span><span>02 / DESIGN</span><span>03 / BUILD</span></figcaption>
-            </figure>
           </div>
 
           <div className="lg:col-span-5 space-y-2">
