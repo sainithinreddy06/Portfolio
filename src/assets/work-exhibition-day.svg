@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1600" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="wall" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#e7e4dd"/><stop offset=".48" stop-color="#d7d5cf"/><stop offset="1" stop-color="#bfc0bb"/></linearGradient>
+ <linearGradient id="side" x1="0" x2="1"><stop stop-color="#a4a5a1"/><stop offset="1" stop-color="#d8d7d0"/></linearGradient>
+ <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b4b4ad"/><stop offset="1" stop-color="#dddcd5"/></linearGradient>
+ <linearGradient id="metal" x1="0" x2="1"><stop stop-color="#a1a19c"/><stop offset=".2" stop-color="#cdcdc7"/><stop offset=".65" stop-color="#d9d9d3"/><stop offset="1" stop-color="#969994"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#fffdf6" stop-opacity=".67"/><stop offset="1" stop-color="#fffdf6" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shadow"><stop stop-color="#33342f" stop-opacity=".24"/><stop offset="1" stop-color="#33342f" stop-opacity="0"/></radialGradient>
+ <pattern id="concrete" width="480" height="400" patternUnits="userSpaceOnUse"><path d="M0 0H480V400" fill="none" stroke="#696b65" stroke-opacity=".12"/><g fill="#666760" opacity=".14"><circle cx="20" cy="20" r="2.4"/><circle cx="460" cy="20" r="2.4"/><circle cx="20" cy="380" r="2.4"/><circle cx="460" cy="380" r="2.4"/></g></pattern>
+ <pattern id="brush" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H3" stroke="#fff" opacity=".1" stroke-width=".5"/></pattern>
+</defs>
+<rect width="1440" height="1600" fill="url(#wall)"/>
+<rect x="142" y="0" width="1156" height="1390" fill="url(#concrete)" opacity=".6"/>
+<path d="M0 0H142L190 1390H0Z" fill="#e9e8e2"/>
+<path d="M1440 0H1300L1250 1390H1440Z" fill="url(#side)"/>
+<path d="M0 0H1440V36L1300 90H142L0 48Z" fill="#b9bab5"/>
+<path d="M0 50L142 90H1300L1440 36V58L1300 110H142L0 70Z" fill="#f1efe8" opacity=".65"/>
+<!-- Structural ribs and soft side-window lighting leave the central wall uninterrupted. -->
+<g opacity=".67"><path d="M0 325L119 370V1110L0 1170Z" fill="#c4c9c7" stroke="#727976" stroke-width="8"/>
+<path d="M0 480L119 511M0 650L119 650M0 820L119 789M0 990L119 928M56 350V1140" stroke="#828886" stroke-width="5"/>
+<path d="M126 374L557 542L557 990L126 1106Z" fill="url(#light)" opacity=".46"/></g>
+<ellipse cx="360" cy="640" rx="510" ry="750" fill="url(#light)"/>
+<g opacity=".26" fill="#fffdf2"><path d="M0 530L141 559L510 903L407 866Z"/><path d="M0 680L141 680L486 1046L396 1040Z"/></g>
+<path d="M1321 425L1395 402V1222L1290 1254Z" fill="url(#metal)" stroke="#8f918c" stroke-opacity=".45"/>
+<path d="M1321 425L1395 402V1222L1290 1254Z" fill="url(#brush)"/>
+<path d="M0 1390H1440V1600H0Z" fill="url(#floor)"/>
+<g stroke="#777a72" opacity=".17" fill="none"><path d="M0 1390H1440M0 1480H1440M0 1560H1440M720 1390L80 1600M720 1390L420 1600M720 1390V1600M720 1390L1020 1600M720 1390L1360 1600"/></g>
+<ellipse cx="720" cy="1507" rx="478" ry="65" fill="url(#shadow)"/>
+<path d="M360 1465V1482C360 1512 1080 1512 1080 1482V1465Z" fill="url(#metal)"/>
+<ellipse cx="720" cy="1465" rx="360" ry="37" fill="#c9c9c3" stroke="#eeeeea" stroke-width="1.5"/>
+<ellipse cx="720" cy="1461" rx="305" ry="27" fill="url(#shadow)" opacity=".65"/>
+</svg>

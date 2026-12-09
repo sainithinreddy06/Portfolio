@@ -708,7 +708,34 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 
 
 /* 03 / Work — a vertical 3D helix of equal-sized, double-sided covers. */
-#work { overflow: clip; }
+#work {
+  overflow: clip;
+  --chapter-bg: #20201f;
+  --chapter-accent: #e1c7a0;
+  background-color: var(--chapter-bg);
+  background-image: url('./assets/work-exhibition-night.svg');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html.light #work {
+  --chapter-bg: #d7d5cf;
+  --chapter-accent: #3d423f;
+  background-image: url('./assets/work-exhibition-day.svg');
+}
+#work .work-spiral-controls button, #work .work-spiral-footer button {
+  background-color: color-mix(in srgb, var(--chapter-bg) 92%, var(--text-primary));
+}
+#work .work-spiral-controls button:not(:disabled):hover, #work .work-spiral-footer button:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--chapter-bg) 78%, var(--text-primary));
+}
+#work .work-spiral-caption { text-shadow: 0 1px 4px var(--chapter-bg), 0 0 10px var(--chapter-bg); }
+@media (max-width: 767px) {
+  #work { background-size: auto 100%; }
+}
+@media (forced-colors: active) {
+  #work, html.light #work { background-image: none !important; }
+}
 #work > div { max-width: 96rem; }
 #work .work-spiral-heading { margin-bottom: 1.1rem; }
 #work .work-spiral-heading h2 { font-size: .85rem; line-height: 1.5; letter-spacing: .16em; color: var(--chapter-accent); }
