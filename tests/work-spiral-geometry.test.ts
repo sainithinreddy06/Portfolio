@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, scrollSpiralPosition, applySpiralSelection } from '../src/components/sections/workSpiralGeometry.ts';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, scrollSpiralPosition, applySpiralSelection, getSpiralFaceShade } from '../src/components/sections/workSpiralGeometry.ts';
 test('projects are 135 degrees apart and the full helix stays vertically centered', () => {
   assert.equal(SPIRAL_STEP, 135); assert.equal(SLOTS_PER_PROJECT, 3);
   for (let i = 0; i < 5; i++) {
@@ -35,4 +35,12 @@ test('manual rotation does not require a page jump and preserves the scroll endp
   assert.equal(applySpiralSelection(0, 5, { natural: 0, selected: 2 }), 2);
   assert.equal(applySpiralSelection(4, 5, { natural: 4, selected: 2 }), 2);
   assert.equal(applySpiralSelection(0, 1, null), 0);
+});
+
+test('lighting follows rotational depth and repeats each turn', () => {
+  assert.equal(getSpiralFaceShade(0), .05);
+  assert.equal(getSpiralFaceShade(180), .45);
+  assert.equal(getSpiralFaceShade(360), .05);
+  assert.ok(getSpiralFaceShade(90) > getSpiralFaceShade(0));
+  assert.ok(getSpiralFaceShade(-45) === getSpiralFaceShade(45));
 });

@@ -730,12 +730,27 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
 .work-spiral-stage[data-dragging="true"] { cursor: grabbing; }
-.work-spiral-world { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-8deg); }
-.work-spiral-tile { position: absolute; width: var(--spiral-tile-width); height: var(--spiral-tile-height); left: calc(var(--spiral-tile-width) * -.5); top: calc(var(--spiral-tile-height) * -.5); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,.61,.36,1); }
-.work-spiral-stage[data-dragging="true"] .work-spiral-tile { transition: none; }
+.work-spiral-world { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-12deg); animation: work-helix-ambient 16s ease-in-out infinite; animation-play-state: paused; }
+.work-spiral-stage[data-idle="true"] .work-spiral-world { animation-play-state: running; }
+.work-spiral-stage:focus-within .work-spiral-world { animation-play-state: paused; }
+@keyframes work-helix-ambient {
+  0%, 100% { transform: rotateX(-12deg) rotateZ(0deg); }
+  50% { transform: rotateX(-7deg) rotateZ(1deg); }
+}
+.work-spiral-rotor { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transition: transform .28s cubic-bezier(.18,.65,.25,1); }
+.work-spiral-stage[data-dragging="true"] .work-spiral-rotor { transition: none; }
+.work-spiral-tile { position: absolute; width: var(--spiral-tile-width); height: var(--spiral-tile-height); left: calc(var(--spiral-tile-width) * -.5); top: calc(var(--spiral-tile-height) * -.5); transform-style: preserve-3d; }
 .work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.work-spiral-project, .work-spiral-empty { transform: translateZ(2px); }
+.work-spiral-project::after, .work-spiral-empty::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .20), inset 0 -2px 0 rgb(0 0 0 / .20);
+  background: rgb(0 0 0 / var(--spiral-shade, .05)); transition: background-color .28s ease-out;
+}
+.work-spiral-stage[data-dragging="true"] .work-spiral-face::after { transition: none; }
+.work-spiral-project:hover::after, .work-spiral-project:focus-visible::after { background: transparent; }
 .work-spiral-empty, .work-spiral-back { background: color-mix(in srgb, var(--chapter-panel) 88%, var(--text-muted)); pointer-events: none; }
-.work-spiral-back { transform: rotateY(180deg); }
+.work-spiral-back { transform: rotateY(180deg) translateZ(2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -1px 0 rgb(0 0 0 / .25); }
 .work-spiral-project { width: 100%; height: 100%; overflow: hidden; text-align: center; color: var(--text-primary); background: var(--surface-card); cursor: pointer; }
 .work-spiral-project[data-project-id="pravaah"] { background: #284b64; color: #fff; }
 .work-spiral-project[data-project-id="tapas"] { background: #805438; color: #fff; }
@@ -757,11 +772,13 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   .work-spiral-top p { font-size: .7rem; }
   .work-spiral-stage { --spiral-radius: clamp(78px, 28vw, 205px); --spiral-tile-width: clamp(74px, 24vw, 136px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
-@media (prefers-reduced-motion: reduce) { .work-spiral-tile { transition: none; } }
 
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
-.work-spiral-tile { transition: transform .13s linear; }
 .work-spiral-empty, .work-spiral-back { background: color-mix(in srgb, var(--chapter-panel) 94%, var(--text-muted)); }
 .work-spiral-project { box-shadow: 0 3px 10px rgb(0 0 0 / .15); }
 .work-spiral-dialog { overscroll-behavior: contain; }
-@media (prefers-reduced-motion: reduce) { .work-spiral-tile { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .work-spiral-world { animation: none; }
+  .work-spiral-rotor, .work-spiral-face::after { transition: none; }
+}

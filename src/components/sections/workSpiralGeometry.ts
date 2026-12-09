@@ -35,3 +35,9 @@ export function applySpiralSelection(natural: number, count: number, anchor: { n
   if (current < start) return selected * current / start;
   return selected + (last - selected) * (current - start) / (last - start);
 }
+
+// A fixed light source brightens faces as they rotate toward the camera.
+export function getSpiralFaceShade(angle: number) {
+  const facing = (Math.cos(angle * Math.PI / 180) + 1) / 2;
+  return .05 + .40 * (1 - facing);
+}
