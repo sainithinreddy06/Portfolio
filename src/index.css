@@ -710,6 +710,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 /* 03 / Work — a vertical 3D helix of equal-sized, double-sided covers. */
 #work {
   overflow: clip;
+  padding-block: clamp(1.75rem, 2.6vw, 2.75rem) clamp(2.25rem, 3.2vw, 3.25rem);
   --chapter-bg: #20201f;
   --chapter-accent: #e1c7a0;
   background-color: var(--chapter-bg);
@@ -737,7 +738,7 @@ html.light #work {
   #work, html.light #work { background-image: none !important; }
 }
 #work > div { max-width: 96rem; }
-#work .work-spiral-heading { margin-bottom: 1.1rem; }
+#work .work-spiral-heading { margin-bottom: .5rem; }
 #work .work-spiral-heading h2 { font-size: .85rem; line-height: 1.5; letter-spacing: .16em; color: var(--chapter-accent); }
 .work-spiral-footer button, .work-spiral-dialog-bar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
 .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
@@ -747,7 +748,7 @@ html.light #work {
   --spiral-tile-width: clamp(46px, 8vw, 96px);
   --spiral-tile-height: calc(var(--spiral-tile-width) * 1.15);
   position: relative;
-  height: max(100svh, calc(var(--spiral-span) * var(--spiral-pitch) * 1.5 + var(--spiral-tile-height) * 1.5 + var(--spiral-radius) * .45 + 110px));
+  height: calc(var(--spiral-span) * var(--spiral-pitch) * 1.28 + var(--spiral-tile-height) * 1.4 + var(--spiral-radius) * .35 + 64px);
   perspective: max(1100px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
@@ -786,7 +787,7 @@ html.light #work {
 .work-spiral-footer {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem;
   width: min(100%, clamp(360px, 50vw, 720px)); min-height: 108px;
-  margin: 1.5rem auto 0; padding: 20px clamp(20px, 4vw, 56px);
+  margin: .25rem auto 0; padding: 20px clamp(20px, 4vw, 56px);
   border-radius: 50%; border: 1px solid #62584b;
   background: radial-gradient(ellipse at 50% 36%, #403b32, #2b2926 80%);
   box-shadow: 0 9px 0 #1a1917, 0 18px 28px rgb(0 0 0 / .35);
@@ -819,7 +820,7 @@ html.light #work .work-spiral-footer {
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
 .work-spiral-empty, .work-spiral-back { background: #202123; border-color: #3b3c3e; }
 /* Daylight: matte graphite panels and lighter poster mounts suit the concrete studio. */
-html.light #work .work-spiral-empty, html.light #work .work-spiral-back { background: #353837; border-color: #292c2b; }
+html.light #work .work-spiral-empty, html.light #work .work-spiral-back { background: #282a2a; border-color: #202222; }
 html.light #work .work-spiral-empty::after { background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .40)); }
 html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 
