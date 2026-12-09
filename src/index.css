@@ -706,7 +706,8 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #about .about-opening { padding-bottom: clamp(2rem, 5vw, 4.5rem); }
 #about .about-opening h2 { font-size: clamp(2rem, 3.8vw, 3.75rem); letter-spacing: -.045em; }
 
-/* 03 / Work — a single drag-controlled vertical helix, with interactive media only at its front. */
+
+/* 03 / Work — a vertical 3D helix of equal-sized, double-sided covers. */
 #work { overflow: hidden; }
 #work > div { max-width: 96rem; }
 #work .work-spiral-heading { margin-bottom: 1.1rem; }
@@ -715,35 +716,47 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-spiral-top p { font-size: .8rem; text-align: center; margin: 0; }
 .work-spiral-count { font: 600 .8rem/1.4 var(--font-mono, monospace); color: var(--chapter-accent); white-space: nowrap; }
 .work-spiral-controls { display: flex; gap: .35rem; }
-.work-spiral-controls button, .work-spiral-footer button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
+.work-spiral-controls button, .work-spiral-footer button, .work-spiral-dialog-bar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
 .work-spiral-controls button:disabled, .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
 .work-spiral-controls button:not(:disabled):hover { background: var(--surface-elevated); }
-.work-spiral-stage { position: relative; display: grid; place-items: center; min-height: 540px; padding: clamp(4rem, 8vw, 7rem) 0; perspective: 1200px; isolation: isolate; touch-action: pan-y; cursor: grab; }
-.work-spiral-stage[data-dragging="true"] { cursor: grabbing; user-select: none; }
-.work-spiral-track { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
-.work-spiral-axis { stroke: var(--chapter-stroke); stroke-width: 9; vector-effect: non-scaling-stroke; opacity: .7; }
-.work-spiral-helix { fill: none; stroke: var(--chapter-accent); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .55; }
-.work-spiral-plane { position: absolute; width: 39%; min-height: 10rem; display: flex; flex-direction: column; justify-content: center; gap: .55rem; padding: 1.4rem; border: 1px solid var(--chapter-stroke); border-left: 3px solid var(--chapter-accent); background: var(--chapter-panel); color: var(--text-primary); border-radius: 4px; pointer-events: none; transition: top .38s ease, left .38s ease, transform .38s ease, opacity .25s; overflow-wrap: anywhere; }
-.work-spiral-plane > span { font: 600 .7rem/1.4 var(--font-mono, monospace); color: var(--chapter-accent); }
-.work-spiral-plane > strong { font-size: clamp(1.1rem, 2.4vw, 2.2rem); line-height: 1.1; }
-.work-spiral-plane > small { color: var(--text-secondary); font-size: .78rem; line-height: 1.45; }
-.work-spiral-front { width: min(71%, 62rem); min-width: 0; position: relative; z-index: 5; transition: transform .38s ease; }
-.work-spiral-stage[data-dragging="true"] :is(.work-spiral-plane, .work-spiral-front) { transition: none; }
+.work-spiral-stage {
+  --spiral-radius: clamp(88px, 24vw, 285px);
+  --spiral-pitch: clamp(22px, 3.4vw, 42px);
+  --spiral-tile-width: clamp(76px, 15vw, 176px);
+  --spiral-tile-height: calc(var(--spiral-tile-width) * .72);
+  position: relative; height: clamp(620px, 80vw, 940px); perspective: 1350px; perspective-origin: 50% 47%;
+  overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
+}
+.work-spiral-stage[data-dragging="true"] { cursor: grabbing; }
+.work-spiral-world { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-8deg); }
+.work-spiral-tile { position: absolute; width: var(--spiral-tile-width); height: var(--spiral-tile-height); left: calc(var(--spiral-tile-width) * -.5); top: calc(var(--spiral-tile-height) * -.5); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,.61,.36,1); }
+.work-spiral-stage[data-dragging="true"] .work-spiral-tile { transition: none; }
+.work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.work-spiral-empty, .work-spiral-back { background: color-mix(in srgb, var(--chapter-panel) 88%, var(--text-muted)); pointer-events: none; }
+.work-spiral-back { transform: rotateY(180deg); }
+.work-spiral-project { width: 100%; height: 100%; overflow: hidden; text-align: center; color: var(--text-primary); background: var(--surface-card); cursor: pointer; }
+.work-spiral-project[data-project-id="pravaah"] { background: #284b64; color: #fff; }
+.work-spiral-project[data-project-id="tapas"] { background: #805438; color: #fff; }
+.work-spiral-project[data-project-id="surestep"] { background: #365a46; color: #fff; }
+.work-spiral-project[data-project-id="traffiq"] { background: #485c71; color: #fff; }
+.work-spiral-project[data-project-id="vidyavistaar"] { background: #71613e; color: #fff; }
+.work-spiral-project[data-active="true"] { border: 2px solid var(--chapter-accent); }
+.work-spiral-project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.work-spiral-cover-fallback { display: grid; place-items: center; height: 100%; padding: .4rem; font-size: clamp(.75rem, 1.5vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
 .work-spiral-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; border-block: 1px solid var(--chapter-stroke); padding: .5rem 0; }
 .work-spiral-jump button { padding: .4rem .65rem; min-height: 44px; color: var(--text-secondary); border-bottom: 2px solid transparent; font: 500 .75rem/1.4 var(--font-mono, monospace); }
 .work-spiral-jump button[aria-current="true"] { color: var(--text-primary); border-color: var(--chapter-accent); }
 .work-spiral-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; font: .75rem/1.4 var(--font-mono, monospace); }
 .work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; color: var(--text-secondary); }
-.work-spiral-static { display: grid; gap: 1.5rem; }
+.work-spiral-static { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; }
+.work-spiral-static > div { position: relative; aspect-ratio: 4 / 3; }
+.work-spiral-dialog { width: min(94vw, 68rem); max-height: 90dvh; margin: auto; padding: clamp(.5rem, 2vw, 1.25rem); overflow: auto; background: var(--chapter-bg); color: var(--text-primary); border: 1px solid var(--chapter-stroke); border-radius: 6px; }
+.work-spiral-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.work-spiral-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
 @media (max-width: 767px) {
   .work-spiral-top { gap: .4rem; }
   .work-spiral-top p { font-size: .7rem; }
-  .work-spiral-stage { min-height: 400px; padding: 5rem 0; perspective: 800px; }
-  .work-spiral-front { width: 94%; }
-  .work-spiral-plane { width: 58%; min-height: 7rem; padding: .65rem; }
-  .work-spiral-plane > small { display: none; }
+  .work-spiral-stage { height: 610px; --spiral-radius: clamp(78px, 28vw, 205px); --spiral-tile-width: clamp(74px, 24vw, 136px); perspective: 950px; }
   .work-spiral-jump { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .work-spiral-stage :is(.work-spiral-front, .work-spiral-plane) { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { .work-spiral-tile { transition: none; } }

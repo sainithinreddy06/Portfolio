@@ -1,17 +1,21 @@
 export const SPIRAL_STEP = 135;
+export const SLOT_STEP = 45;
+export const SLOTS_PER_PROJECT = 3;
+
 export function clampSpiral(position: number, count: number) {
   return Math.max(0, Math.min(Math.max(0, count - 1), position));
 }
-export function getSpiralPose(index: number, position: number) {
-  const offset = index - position;
-  const angle = offset * SPIRAL_STEP * Math.PI / 180;
-  const depth = (Math.cos(angle) + 1) / 2;
-  return {
-    x: Math.sin(angle) * 35,
-    y: offset * 18,
-    rotation: Math.sin(angle) * 54,
-    scale: .61 + .39 * depth,
-    opacity: Math.max(0, 1 - Math.abs(offset) / 2.75) * (.45 + .55 * depth),
-    depth,
-  };
+
+// Each panel is tangent to the same cylinder and advances along its vertical axis.
+export function getSpiralPose(slot: number, position: number, count: number) {
+  const center = count <= 5 ? (count - 1) * SLOTS_PER_PROJECT / 2 : position * SLOTS_PER_PROJECT;
+  return { angle: slot * SLOT_STEP - position * SPIRAL_STEP, y: slot - center };
+}
+
+export function getSpiralSlots(position: number, count: number) {
+  if (count <= 0) return [];
+  const center = count <= 5 ? (count - 1) * SLOTS_PER_PROJECT / 2 : position * SLOTS_PER_PROJECT;
+  const first = Math.max(-3, Math.floor(center - 10));
+  const last = Math.min((count - 1) * SLOTS_PER_PROJECT + 3, Math.ceil(center + 10));
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 }

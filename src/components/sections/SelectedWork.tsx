@@ -1,11 +1,12 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
-import { ArrowRight, RefreshCw, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose } from './workSpiralGeometry';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT } from './workSpiralGeometry';
+import { getPosterImageUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
 // SureStep is intentionally excluded until its current deployment is verified.
@@ -50,40 +51,53 @@ function WorkProject({ project, index }: { project: ProjectItem; index: number }
 
 }
 
+function ProjectCover({ project }: { project: ProjectItem }) {
+  const [failed, setFailed] = useState(false);
+  const poster = getPosterImageUrl(project.videoPoster);
+  // Respect the existing player policy: no Drive requests before explicit playback.
+  const safePoster = poster && new URL(poster, 'https://portfolio.invalid').hostname !== 'drive.google.com' ? poster : undefined;
+  return safePoster && !failed
+    ? <img src={safePoster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />
+    : <span className="work-spiral-cover-fallback">{project.name}</span>;
+}
+
 function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const reducedMotion = useReducedMotion();
   const [selected, setSelected] = useState(0);
   const [dragPosition, setDragPosition] = useState<number | null>(null);
-  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; active: boolean } | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const suppressClick = useRef(false);
+  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; axis: 'x' | 'y' | null } | null>(null);
   const count = projects.length;
   const active = clampSpiral(selected, count);
   const position = clampSpiral(dragPosition ?? active, count);
-  const select = (index: number) => {
-    setSelected(clampSpiral(index, count));
-    setDragPosition(null);
-  };
+  const detailIndex = projects.findIndex((project) => project.id === detailId);
+  const select = (index: number) => { setSelected(clampSpiral(index, count)); setDragPosition(null); };
+  const open = (index: number) => { select(index); setDetailId(projects[index].id); };
+  useEffect(() => {
+    const element = dialog.current;
+    if (detailIndex >= 0 && element && !element.open) element.showModal();
+  }, [detailIndex]);
 
   const onDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    suppressClick.current = false;
     if (count < 2 || !event.isPrimary || event.button !== 0) return;
-    const target = event.target as Element;
-    if (target.closest('a, button, input, select, textarea, video, iframe, [role="slider"], [contenteditable], .project-video-shell')) return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: active, position: active, active: false };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: active, position: active, axis: null };
   };
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!drag.active && Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-    if (event.pointerType === 'touch' && !drag.active && Math.abs(dy) > Math.abs(dx)) {
-      gesture.current = null;
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-      return;
+    if (!drag.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) { gesture.current = null; return; }
+      drag.axis = event.pointerType === 'touch' || Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      event.currentTarget.setPointerCapture(event.pointerId);
+      suppressClick.current = true;
     }
-    drag.active = true;
-    const distance = event.pointerType === 'touch' || Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-    const pixelsPerProject = Math.max(110, Math.min(240, event.currentTarget.clientWidth * .23));
-    drag.position = clampSpiral(drag.origin - distance / pixelsPerProject, count);
+    const distance = drag.axis === 'x' ? dx : dy;
+    drag.position = clampSpiral(drag.origin - distance / Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), count);
     setDragPosition(drag.position);
   };
   const finish = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
@@ -92,66 +106,54 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     gesture.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (cancelled) setDragPosition(null);
-    else if (drag.active) select(Math.round(drag.position));
+    else if (drag.axis) select(Math.round(drag.position));
   };
 
-  if (reducedMotion) {
-    return <div className="work-spiral-static">{projects.map((project, index) => <WorkProject key={project.id} project={project} index={index} />)}</div>;
-  }
-
-  const curve = Array.from({ length: 81 }, (_, i) => {
-    const p = getSpiralPose(position - 2.75 + i / 80 * 5.5, position);
-    return (i === 0 ? 'M' : 'L') + (500 + p.x * 10).toFixed(1) + ' ' + (300 + p.y * 6).toFixed(1);
-  }).join(' ');
-  const current = projects[active];
-  const frontPose = getSpiralPose(active, position);
+  const cover = (project: ProjectItem, index: number, tabIndex?: number) =>
+    <button type="button" className="work-spiral-face work-spiral-project" data-project-id={project.id.toLowerCase()}
+      data-active={index === active} aria-label={'Open ' + project.name} tabIndex={tabIndex} onClick={() => open(index)}>
+      <ProjectCover key={project.id + ':' + (project.videoPoster || '')} project={project} />
+    </button>;
 
   return (
     <div className="work-spiral" aria-label="Interactive spiral project gallery">
-      <div className="work-spiral-top">
-        <span className="work-spiral-count" aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-        <p>{count > 1 ? 'Drag to rotate the spiral' : 'Project gallery'}</p>
-        <div className="work-spiral-controls">
-          <button type="button" aria-label="Previous project" disabled={active === 0} onClick={() => select(active - 1)}><ChevronLeft size={20} /></button>
-          <button type="button" aria-label="Next project" disabled={active === count - 1} onClick={() => select(active + 1)}><ChevronRight size={20} /></button>
+      {!reducedMotion && <>
+        <div className="work-spiral-top">
+          <span className="work-spiral-count" aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+          <p>Drag to spin · Select a cover to open</p>
+          <div className="work-spiral-controls">
+            <button type="button" aria-label="Previous project" disabled={active === 0} onClick={() => select(active - 1)}><ChevronLeft size={20} /></button>
+            <button type="button" aria-label="Next project" disabled={active === count - 1} onClick={() => select(active + 1)}><ChevronRight size={20} /></button>
+          </div>
         </div>
-      </div>
-      <div
-        className="work-spiral-stage"
-        data-dragging={dragPosition !== null}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={finish}
-        onPointerCancel={(event) => finish(event, true)}
-        onLostPointerCapture={(event) => finish(event, true)}
-      >
-        <svg className="work-spiral-track" aria-hidden="true" viewBox="0 0 1000 600" preserveAspectRatio="none">
-          <line x1="500" y1="16" x2="500" y2="584" className="work-spiral-axis" />
-          <path d={curve} className="work-spiral-helix" />
-        </svg>
-        {projects.map((project, index) => {
-          if (index === active) return null;
-          const pose = getSpiralPose(index, position);
-          if (Math.abs(index - position) > 2.75) return null;
-          return (
-            <div key={project.id} aria-hidden="true" className="work-spiral-plane"
-              style={{ left: (50 + pose.x) + '%', top: (50 + pose.y) + '%', opacity: pose.opacity, zIndex: 1 + Math.round(pose.depth * 2),
-                transform: 'translate(-50%, -50%) rotateY(' + pose.rotation + 'deg) scale(' + pose.scale + ')' }}>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <strong>{project.name}</strong>
-              <small>{project.tagline || project.category || project.status}</small>
-            </div>
-          );
-        })}
-        <div className="work-spiral-front" style={{
-          transform: 'translate(' + frontPose.x + '%, ' + (frontPose.y * .75) + 'px) rotateY(' + frontPose.rotation + 'deg) scale(' + frontPose.scale + ')',
-        }}>
-          <WorkProject key={current.id} project={current} index={active} />
+        <div className="work-spiral-stage" data-dragging={dragPosition !== null}
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(event) => finish(event)}
+          onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
+          onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
+          onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
+          <div className="work-spiral-world">
+            {getSpiralSlots(position, count).map((slot) => {
+              const index = slot / SLOTS_PER_PROJECT;
+              const project = Number.isInteger(index) ? projects[index] : undefined;
+              const pose = getSpiralPose(slot, position, count);
+              return <div key={slot} className="work-spiral-tile" style={{
+                transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius))',
+              }}>
+                {project ? cover(project, index, index === active ? 0 : -1) : <div className="work-spiral-face work-spiral-empty" aria-hidden="true" />}
+                <div className="work-spiral-face work-spiral-back" aria-hidden="true" />
+              </div>;
+            })}
+          </div>
         </div>
-      </div>
-      {count > 1 && <nav className="work-spiral-jump" aria-label="Choose a project">
-        {projects.map((project, index) => <button key={project.id} type="button" aria-current={index === active ? 'true' : undefined} onClick={() => select(index)}>{String(index + 1).padStart(2, '0')} <span>{project.name}</span></button>)}
-      </nav>}
+      </>}
+      {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}</div>)}</div>}
+      <nav className="work-spiral-jump" aria-label="Open a project">
+        {projects.map((project, index) => <button key={project.id} type="button" aria-current={index === active ? 'true' : undefined} onClick={() => open(index)}>{project.name}</button>)}
+      </nav>
+      {detailIndex >= 0 && <dialog ref={dialog} className="work-spiral-dialog" aria-label={projects[detailIndex].name} onClose={() => setDetailId(null)}>
+        <div className="work-spiral-dialog-bar"><span>{projects[detailIndex].name}</span><button type="button" aria-label="Close project" onClick={() => dialog.current?.close()}><X size={22} /></button></div>
+        <WorkProject key={projects[detailIndex].id} project={projects[detailIndex]} index={detailIndex} />
+      </dialog>}
     </div>
   );
 }
