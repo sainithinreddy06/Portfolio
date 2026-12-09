@@ -48,7 +48,13 @@ test('authenticated video save, replacement, failure and removal preserve projec
   assert.equal((await poster(Buffer.alloc(5 * 1024 * 1024 + 1), 'image/png')).status, 413);
   const uploadedPoster = await poster(png, 'image/png');
   assert.equal(uploadedPoster.status, 200);
-  assert.match((await uploadedPoster.json()).url, /^https:\/\/storage\.invalid\/storage\/v1\/object\/public\/project-posters\/poster-[0-9a-f-]+\.png$/);
+  const posterPath = (await uploadedPoster.json()).url;
+  assert.match(posterPath, /^\/api\/portfolio\/asset\/poster-[0-9a-f-]+\.png$/);
+  assert.equal((await fetch(origin + posterPath, { redirect: 'manual' })).status, 404);
+  assert.equal((await fetch(origin + posterPath, { redirect: 'manual', headers: { Authorization: 'Bearer ' + token } })).status, 302);
+  await writeFile(path.join(dir, 'public-bucket'), '');
+  assert.equal((await poster(png, 'image/png')).status, 503);
+  await rm(path.join(dir, 'public-bucket'));
   await writeFile(path.join(dir, 'asset-fail'), '');
   assert.equal((await poster(png, 'image/png')).status, 503);
   await rm(path.join(dir, 'asset-fail'));

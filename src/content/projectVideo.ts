@@ -1,4 +1,11 @@
+import { managedAssetType } from './posterUpload';
 import type { ProjectItem } from './types';
+
+import { serverResourceUrl } from '../services/apiResponse';
+
+export function isManagedVideo(value: unknown): value is string {
+  return typeof value === 'string' && /^\/api\/portfolio\/video\/[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(mp4|webm)$/.test(value);
+}
 
 type VideoFields = Pick<ProjectItem, 'videoUrl' | 'videoMimeType' | 'videoPoster' | 'videoCaptions'>;
 const empty = (value: unknown) => value == null || (typeof value === 'string' && !value.trim());
@@ -31,6 +38,7 @@ export function getDrivePreviewUrl(value: unknown): string | undefined {
 // Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged
 // so existing projects automatically benefit and admins can edit the original link.
 export function getPosterImageUrl(value: unknown): string | undefined {
+  if (typeof value === 'string' && managedAssetType(value) === 'poster') return serverResourceUrl(value);
   if (!isMediaUrl(value)) return undefined;
   const preview = getDrivePreviewUrl(value);
   if (!preview) return value;
@@ -48,14 +56,14 @@ export function projectVideoError(project: VideoFields): string | undefined {
     return [project.videoMimeType, project.videoPoster, project.videoCaptions].every(empty)
       ? undefined : 'Provide a video URL or remove its media settings.';
   }
-  if (!isMediaUrl(project.videoUrl)) return 'Use a direct HTTPS video URL without credentials or spaces.';
-  if (!empty(project.videoPoster) && !isMediaUrl(project.videoPoster)) return 'Poster must use an HTTPS URL without credentials or spaces.';
-  if (new URL(project.videoUrl).hostname === 'drive.google.com') {
+  if (!isMediaUrl(project.videoUrl) && !isManagedVideo(project.videoUrl)) return 'Use a direct HTTPS video URL without credentials or spaces.';
+  if (!empty(project.videoPoster) && !isMediaUrl(project.videoPoster) && managedAssetType(project.videoPoster) !== 'poster') return 'Poster must use an HTTPS URL without credentials or spaces.';
+  if (new URL(project.videoUrl, 'https://portfolio.invalid').hostname === 'drive.google.com') {
     if (!getDrivePreviewUrl(project.videoUrl)) return 'Use a Google Drive file sharing link, not a folder or other Drive page.';
     if (![project.videoMimeType, project.videoCaptions].every(empty)) return 'Google Drive manages its own video format and captions. Remove custom format and captions.';
     return undefined;
   }
-  const extension = new URL(project.videoUrl).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
+  const extension = new URL(project.videoUrl, 'https://portfolio.invalid').pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
   if (!empty(project.videoMimeType) && !['video/mp4', 'video/webm'].includes(project.videoMimeType!)) return 'Video format must be MP4 or WebM.';
   if (!extension && empty(project.videoMimeType)) return 'Select MP4 or WebM when the video URL has no file extension.';
   if (extension && !empty(project.videoMimeType) && project.videoMimeType !== `video/${extension}`) return 'The video format must match its file extension.';
@@ -67,9 +75,9 @@ export function getProjectVideo(project: VideoFields) {
   if (empty(project.videoUrl) || projectVideoError(project)) return undefined;
   const url = project.videoUrl!;
   const drivePreview = getDrivePreviewUrl(url);
-  const extension = new URL(url).pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
+  const extension = new URL(url, 'https://portfolio.invalid').pathname.match(/\.(mp4|webm)$/i)?.[1].toLowerCase();
   return {
-    url,
+    url: isManagedVideo(url) ? serverResourceUrl(url) : url,
     drivePreview,
     mime: drivePreview ? undefined : (project.videoMimeType || (extension ? `video/${extension}` : undefined)),
     poster: getPosterImageUrl(project.videoPoster?.trim()),

@@ -1,4 +1,4 @@
-import { serverResourceUrl } from '../services/apiResponse';
+import { adminRequest, serverResourceUrl } from '../services/apiResponse';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { PortfolioContent, ProjectItem } from './types';
 import { initialPortfolioContent } from './portfolioData';
@@ -183,7 +183,6 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setLastSyncedTimestamp(data.lastUpdated || new Date().toISOString());
       }
     } catch (err: any) {
-      console.warn('[Portfolio Sync] Using cached portfolio state:', err.message);
       setProjectsError(err.message);
       setPublicationPending(false);
     } finally {
@@ -198,24 +197,13 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setIsLoadingProjects(true);
     setProjectsError(null);
     try {
-      const token =
-        sessionStorage.getItem('sai_nithin_admin_token') ||
-        localStorage.getItem('sai_nithin_admin_token');
-      if (token) {
-        const res = await fetch(serverResourceUrl('/api/github/sync'), {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (!res.ok) {
-          throw new Error(`Sync API returned HTTP ${res.status}`);
-        }
+      const session = await adminRequest('/api/admin/verify');
+      if (session.ok) {
+        const res = await adminRequest('/api/github/sync', { method: 'POST' });
+        if (!res.ok) throw new Error(`Sync API returned HTTP ${res.status}`);
       }
       await refreshServerPortfolio();
     } catch (err: any) {
-      console.error('[Manual Sync Error]', err);
       setProjectsError(err.message);
       throw err;
     } finally {

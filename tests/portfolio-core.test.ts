@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { isSafeAssetUrl, isPortfolioContent } from '../server/portfolioValidation.ts';
+import { isSafeAssetUrl, isPortfolioContent, validEditorContent, isResumeChange } from '../server/portfolioValidation.ts';
 import { verifyGitHubSignature, parseReadmeContent } from '../server/githubService.ts';
 import { initialPortfolioContent } from '../src/content/portfolioData.ts';
 
@@ -52,4 +52,14 @@ test('split hosting resolves mutable resources and keeps frontend assets local',
   for (const resource of ['/images/profile-photo.png', 'https://example.invalid/cv.pdf']) assert.equal(serverResourceUrl(resource, origin), resource);
   assert.equal(serverResourceUrl('/api/projects', ''), '/api/projects');
   assert.throws(() => serverResourceUrl('/api/projects', 'https://api.example.invalid/path'));
+});
+
+test('editor data and resume changes validate nested values before persistence', () => {
+  const content = structuredClone(initialPortfolioContent);
+  assert.equal(validEditorContent(content), true);
+  content.projects[0].features = [null as never];
+  assert.equal(validEditorContent(content), false);
+  assert.equal(isResumeChange(null), false);
+  assert.equal(isResumeChange({ id: 'skill', category: 'skill', action: 'add', incomingValue: {} }), false);
+  assert.equal(isSafeAssetUrl('https://user:pass@example.invalid/cover.png'), false);
 });

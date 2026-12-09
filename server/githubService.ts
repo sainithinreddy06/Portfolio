@@ -599,7 +599,7 @@ export async function fetchRepositoryData(
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repoName}`, {
-        headers,
+        headers, redirect: 'error',
         signal: AbortSignal.timeout(6000),
       });
       trackRateLimit(repoRes);
@@ -628,7 +628,7 @@ export async function fetchRepositoryData(
   if (repoPayload) {
     try {
       const langRes = await fetch(`https://api.github.com/repos/${owner}/${repoName}/languages`, {
-        headers,
+        headers, redirect: 'error',
         signal: AbortSignal.timeout(4000),
       });
       trackRateLimit(langRes);
@@ -835,7 +835,7 @@ async function fetchAllUserReposWithPagination(
       try {
         const res = await fetch(
           `https://api.github.com/users/${username}/repos?sort=updated&page=${page}&per_page=${perPage}`,
-          { headers, signal: AbortSignal.timeout(12000) }
+          { headers, redirect: 'error', signal: AbortSignal.timeout(12000) }
         );
         trackRateLimit(res);
 

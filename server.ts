@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { rateLimit } from 'express-rate-limit';
 import compression from 'compression';
 import express, { Request, Response, NextFunction } from 'express';
 import http from 'http';
@@ -84,7 +85,7 @@ import {
   checkLoginRateLimit,
   recordFailedLogin,
   recordSuccessfulLogin,
-  verifyAdminPassword,
+  verifyAdminPassword, requestToken, sessionCookie,
   ALLOWED_ADMIN_USERS,
 } from './server/authService';
 import {
@@ -99,11 +100,11 @@ import {
   getActivePhotoFile,
 
 } from './server/assetManager';
-import { getStorageProviderStatus, uploadAssetToStorage } from './server/cloudStorage';
-import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from './src/content/posterUpload';
+import { getStorageProviderStatus, uploadAssetToStorage, privateAssetBucket, signStorageRead } from './server/cloudStorage';
+import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES, managedAssetType } from './src/content/posterUpload';
 import { isLegalRoute } from './src/content/legalRoutes';
-import { isMediaUrl } from './src/content/projectVideo';
-import { authorizeVideoUpload, finalizeVideoUpload } from './server/projectVideoStorage';
+import { isManagedVideo } from './src/content/projectVideo';
+import { authorizeVideoUpload, finalizeVideoUpload, signVerifiedVideo } from './server/projectVideoStorage';
 
 let storeInitialized = false;
 const storeStart = performance.now();
@@ -112,8 +113,15 @@ const initialStore = initializePortfolioStore().then(() => {
   console.log(`[PortfolioStore] Initial read finished in ${Math.round(performance.now() - storeStart)} ms (${storageStatus()}).`);
 });
 
-import { isPortfolioContent, isSafeAssetUrl } from './server/portfolioValidation';
+import { isSafeAssetUrl, isResumeChange, validEditorContent } from './server/portfolioValidation';
 import { publicProjectPages, sitemapXml, llmsText, projectMetadata } from './server/discovery';
+
+function validAssetRequest(sources: unknown[], reset: unknown, metadata: [unknown, number][]) {
+  return (reset === undefined || typeof reset === 'boolean') &&
+    sources.every(value => value === undefined || typeof value === 'string') &&
+    sources.filter(Boolean).length + Number(reset === true) === 1 &&
+    metadata.every(([value, limit]) => value === undefined || (typeof value === 'string' && value.length <= limit));
+}
 
 function sendFailure(res: Response, error: unknown) {
   const expected = error instanceof StoreError;
@@ -130,35 +138,45 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || process.env.APP_URL || '
   .map((o) => o.trim())
   .filter(Boolean);
 
+function allowedFrontend(origin: string) {
+  const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (local && !IS_PROD) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:' && url.origin === origin &&
+      ALLOWED_ORIGINS.includes(origin) && !ALLOWED_ORIGINS.includes('*');
+  } catch { return false; }
+}
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   const origin = req.headers.origin;
-  if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
+  if (req.path.startsWith('/api/') || req.path === '/resume.pdf' || /^\/admin\/?$/i.test(req.path)) res.set('Cache-Control', 'no-store');
 
+  if (IS_PROD) res.set('Strict-Transport-Security', 'max-age=31536000');
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.set('X-Frame-Options', 'SAMEORIGIN');
+  // Style attributes drive Motion; external HTTPS media includes the owner's hosted resume.
+  // Keep same-origin framing for the built-in PDF preview.
   // Standard OWASP Security Headers
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.vary('Origin');
   if (IS_PROD || process.env.CSP_HEADER_VALUE) {
-    res.setHeader('Content-Security-Policy', process.env.CSP_HEADER_VALUE || "base-uri 'self'; frame-ancestors 'self'; script-src 'self'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', process.env.CSP_HEADER_VALUE || "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-src 'self' https: blob:; form-action 'self'");
   }
   res.setHeader('X-XSS-Protection', '0');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   // Dynamic CORS Handling (supports localhost, custom domains, and Render)
-  const isLocalhost = origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  // Never allow a wildcard origin in production. Reflecting arbitrary origins
-  // while enabling credentials would effectively defeat the origin allowlist.
-  const isAllowedCustom =
-    origin && ALLOWED_ORIGINS.includes(origin) && !ALLOWED_ORIGINS.includes('*');
-
-  if (origin && ((!IS_PROD && isLocalhost) || isAllowedCustom)) {
+  if (origin && allowedFrontend(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader(
       'Access-Control-Allow-Methods',
       'GET, POST, PUT, DELETE, PATCH, OPTIONS'
     );
     res.setHeader(
       'Access-Control-Allow-Headers',
-      'Content-Type, Authorization, X-Requested-With, Accept, Origin, x-admin-token'
+      'Content-Type, Authorization, X-Requested-With, Accept, Origin, x-admin-token, X-Portfolio-Session'
     );
   }
 
@@ -170,9 +188,62 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
-// Authenticate before allocating large JSON buffers. Keep exact bytes only for the signed webhook.
-app.post(['/api/portfolio/photo', '/api/portfolio/resume', '/api/resume/parse'],
-  requireAdminAuth, express.json({ limit: '21mb' }));
+// Cookie writes require a header that cross-origin HTML forms cannot set.
+// Limit before session verification, body allocation, and signed Storage URL requests.
+app.use(rateLimit({
+  windowMs: 60000,
+  limit: 240,
+  skip: req => !/^\/api(?:\/|$)/i.test(req.path),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many API requests. Please retry later.' },
+}));
+
+app.use('/api', (req, res, next) => {
+  const cookiePresent = req.headers.cookie?.split(';').some(item => item.trim().startsWith(sessionCookie + '='));
+  const origin = req.get('origin');
+  const host = req.get('host');
+  const ownOrigin = IS_PROD && !['127.0.0.1', 'localhost', '[::1]'].includes(req.hostname)
+    ? 'https://' + host : req.protocol + '://' + host;
+  if (req.get('X-Portfolio-Session') && origin && origin !== ownOrigin && !allowedFrontend(origin)) {
+    return res.status(403).json({ success: false, error: 'Untrusted session origin.' });
+  }
+  if (cookiePresent && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.get('X-Portfolio-Session') !== '1') {
+    return res.status(403).json({ success: false, error: 'Session request header required.' });
+  }
+  next();
+});
+
+const cookieOptions = {
+  httpOnly: true, secure: IS_PROD, path: '/api',
+  sameSite: (IS_PROD && process.env.ADMIN_CROSS_SITE_COOKIE === 'true' ? 'none' : 'strict') as 'none' | 'strict',
+};
+
+app.post('/api/admin/login', express.json({ limit: '8kb', inflate: false }), (req, res, next) => {
+  if (!req.is('application/json')) return res.status(415).json({ success: false, error: 'JSON required.' });
+  next();
+});
+
+// One configured administrator per instance. Charge only authenticated operations and
+// share the budget across tabs and renewed sessions.
+function adminQuota(max: number, windowMs: number) {
+  let used = 0;
+  let resetAt = 0;
+  return (_req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now();
+    if (now >= resetAt) { used = 0; resetAt = now + windowMs; }
+    if (++used <= max) return next();
+    res.set('Retry-After', String(Math.ceil((resetAt - now) / 1000)));
+    return res.status(429).json({ success: false, error: 'Operation limit reached. Please retry later.' });
+  };
+}
+
+app.post('/api/resume/parse', requireAdminAuth, adminQuota(6, 60000), express.json({ limit: '21mb', inflate: false }));
+app.post('/api/github/sync', requireAdminAuth, adminQuota(6, 60000));
+app.post(['/api/admin/project-poster', '/api/admin/project-video/authorize', '/api/admin/project-video/finalize',
+  '/api/portfolio/photo', '/api/portfolio/resume'], requireAdminAuth, adminQuota(60, 60000));
+app.post('/api/portfolio/photo', express.json({ limit: '14mb', inflate: false }));
+app.post('/api/portfolio/resume', express.json({ limit: '21mb', inflate: false }));
 app.post('/api/admin/project-poster', requireAdminAuth,
   express.raw({ type: [...POSTER_MIME_TYPES], limit: POSTER_UPLOAD_LIMIT, inflate: false }));
 app.post('/api/github/webhook', express.json({
@@ -213,11 +284,7 @@ app.get('/api/ready', (_req, res) => {
  * Validates the currently active admin session token
  */
 app.get('/api/admin/verify', (req: Request, res: Response) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader?.startsWith('Bearer ')
-    ? authHeader.slice(7).trim()
-    : (req.headers['x-admin-token'] as string);
-
+  const token = requestToken(req);
   const result = verifyAdminToken(token);
   if (result.valid) {
     return res.json({
@@ -238,19 +305,20 @@ app.get('/api/admin/verify', (req: Request, res: Response) => {
  * POST /api/admin/login
  * Authenticates admin with persistent rate limiting, timing-safe password verification, and HMAC token generation
  */
-app.post('/api/admin/login', (req: Request, res: Response) => {
+app.post('/api/admin/login', async (req: Request, res: Response) => {
   try {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     const rateCheck = checkLoginRateLimit(ip);
     if (!rateCheck.allowed) {
+      res.set('Retry-After', String(rateCheck.waitSeconds));
       return res.status(429).json({
         success: false,
         error: `Too many failed login attempts. Please wait ${rateCheck.waitSeconds} seconds before trying again.`,
       });
     }
 
-    const { email, password } = req.body;
-    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+    const { email, password } = req.body ?? {};
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || email.length > 254 || !password || Buffer.byteLength(password) > 1024) {
       return res.status(400).json({ success: false, error: 'Email and password are required.' });
     }
 
@@ -266,22 +334,23 @@ app.post('/api/admin/login', (req: Request, res: Response) => {
       });
     }
 
-    const passwordCheck = verifyAdminPassword(password);
-    if (!passwordCheck.valid) {
+    if (!await verifyAdminPassword(password)) {
       recordFailedLogin(ip);
       return res.status(401).json({
         success: false,
-        error: passwordCheck.error || 'Invalid credentials. Please enter authorized credentials.',
+        error: 'Invalid credentials. Please enter authorized credentials.',
       });
     }
 
     recordSuccessfulLogin(ip);
     const { token, expiresAt } = createAdminSession(normEmail);
 
+    const browserSession = req.get('X-Portfolio-Session') === '1';
+    if (browserSession) res.cookie(sessionCookie, token, { ...cookieOptions, expires: new Date(expiresAt) });
     res.json({
       success: true,
       message: 'Authenticated successfully.',
-      token,
+      ...(browserSession ? {} : { token }),
       expiresAt,
       user: normEmail,
     });
@@ -293,15 +362,9 @@ app.post('/api/admin/login', (req: Request, res: Response) => {
 /**
  * POST /api/admin/logout
  */
-app.post('/api/admin/logout', (req: Request, res: Response) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader?.startsWith('Bearer ')
-    ? authHeader.slice(7).trim()
-    : (req.headers['x-admin-token'] as string);
-
-  if (token) {
-    revokeAdminSession(token);
-  }
+app.post('/api/admin/logout', requireAdminAuth, (req: Request, res: Response) => {
+  revokeAdminSession(requestToken(req));
+  res.clearCookie(sessionCookie, cookieOptions);
   res.json({ success: true, message: 'Logged out successfully.' });
 });
 
@@ -311,7 +374,7 @@ app.use(['/api', '/resume.pdf', '/images/profile-photo.:ext'], (_req, _res, next
 /**
  * Storage health check endpoint
  */
-app.get('/api/storage/health', (_req: Request, res: Response) => {
+app.get('/api/storage/health', requireAdminAuth, (_req: Request, res: Response) => {
   try {
     const photoInfo = getActivePhotoFile();
     const resumeInfo = getActiveResumeFile();
@@ -365,6 +428,7 @@ app.get('/api/portfolio/photo/meta', (_req: Request, res: Response) => {
 app.get('/api/portfolio/resume/meta', (_req: Request, res: Response) => {
   try {
     const store = getPortfolioStore();
+    if (store.content.profile.resume.isAvailable === false) return res.json({ success: true, isAvailable: false });
     const info = getActiveResumeFile();
     res.json({
       success: true,
@@ -436,8 +500,8 @@ app.post('/api/admin/project-poster', requireAdminAuth, async (req, res) => {
     }
     const { ext, mime } = validateImageSignature(req.body);
     if (!req.is(mime)) throw new StoreError(400, 'Image content does not match its media type.');
-    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, 'poster', mime);
-    if (!isMediaUrl(url)) throw new StoreError(503, 'Public poster storage is not configured.');
+    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, mime);
+    if (managedAssetType(url) !== 'poster') throw new StoreError(503, 'Private poster storage is not configured.');
     res.json({ url });
   } catch (error) { sendFailure(res, error); }
 });
@@ -452,10 +516,34 @@ app.post('/api/admin/project-video/finalize', requireAdminAuth, async (req, res)
   catch (error) { sendFailure(res, error); }
 });
 
+app.get('/api/portfolio/asset/:key', async (req, res) => {
+  const assetPath = '/api/portfolio/asset/' + req.params.key;
+  const type = managedAssetType(assetPath);
+  if (!type) return res.sendStatus(404);
+  const { profile, projects } = publicSnapshot().content;
+  const published = type === 'poster' ? projects.some(project => project.videoPoster === assetPath)
+    : type === 'resume' ? profile.resume.isAvailable && profile.resume.fileUrl === assetPath
+    : profile.photo.url === assetPath;
+  if (!published && !verifyAdminToken(requestToken(req)).valid) return res.sendStatus(404);
+  try {
+    res.set('Referrer-Policy', 'no-referrer').redirect(await signStorageRead(privateAssetBucket(), req.params.key));
+  } catch (error) { sendFailure(res, error); }
+});
+
+app.get('/api/portfolio/video/:key', async (req, res) => {
+  const mediaPath = '/api/portfolio/video/' + req.params.key;
+  if (!isManagedVideo(mediaPath)) return res.sendStatus(404);
+  const published = publicSnapshot().content.projects.some(project => project.videoUrl === mediaPath);
+  if (!published && !verifyAdminToken(requestToken(req)).valid) return res.sendStatus(404);
+  try {
+    res.set('Referrer-Policy', 'no-referrer').redirect(await signVerifiedVideo(req.params.key));
+  } catch (error) { sendFailure(res, error); }
+});
+
 app.post('/api/portfolio/save', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { content } = req.body;
-    if (!isPortfolioContent(content)) {
+    if (!validEditorContent(content)) {
       res.status(400).json({ success: false, error: 'Valid content object is required.' });
       return;
     }
@@ -495,7 +583,7 @@ app.get(['/api/portfolio/photo', '/images/profile-photo.png', '/images/profile-p
     }
     res.status(404).json({ success: false, error: 'No profile photo found.' });
   } catch (err: any) {
-    console.error('[API /api/portfolio/photo] Error serving photo:', err);
+    console.error('[API /api/portfolio/photo] Error serving photo:');
     sendFailure(res, err);
   }
 });
@@ -524,7 +612,7 @@ app.get('/api/portfolio/photo/history', requireAdminAuth, (_req: Request, res: R
 app.post('/api/portfolio/photo/rollback', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { versionId } = req.body;
-    if (!versionId) {
+    if (typeof versionId !== 'string' || versionId.length > 128) {
       return res.status(400).json({ success: false, error: 'versionId is required.' });
     }
     const result = await rollbackPhotoVersion(versionId);
@@ -554,7 +642,10 @@ app.delete('/api/portfolio/photo/version/:id', requireAdminAuth, async (req: Req
  */
 app.post('/api/portfolio/photo', requireAdminAuth, async (req: Request, res: Response) => {
   try {
-    const { dataUri, imageUrl, altText, fileName, reset } = req.body;
+    const { dataUri, imageUrl, altText, fileName, reset } = req.body ?? {};
+    if (!validAssetRequest([imageUrl, dataUri], reset, [[altText, 1000], [fileName, 255]])) {
+      throw new StoreError(400, 'Invalid photo request.');
+    }
 
     if (reset) {
       const result = await resetPhotoToPlaceholder();
@@ -593,7 +684,7 @@ app.post('/api/portfolio/photo', requireAdminAuth, async (req: Request, res: Res
       error: 'Please provide either dataUri, imageUrl, or reset flag.',
     });
   } catch (err: any) {
-    console.error('[API /api/portfolio/photo] Error persisting photo:', err);
+    console.error('[API /api/portfolio/photo] Error persisting photo:');
     sendFailure(res, err);
   }
 });
@@ -602,6 +693,13 @@ app.post('/api/portfolio/photo', requireAdminAuth, async (req: Request, res: Res
  * GET /resume.pdf
  * Direct route for /resume.pdf serving active PDF with inline disposition
  */
+app.get(['/resume.pdf', '/api/portfolio/resume'], (_req, res, next) => {
+  if (getPortfolioStore().content.profile.resume.isAvailable === false) {
+    return res.set('Cache-Control', 'no-store').sendStatus(404);
+  }
+  next();
+});
+
 app.get('/resume.pdf', (_req: Request, res: Response, next) => {
   try {
     const info = getActiveResumeFile();
@@ -616,7 +714,7 @@ app.get('/resume.pdf', (_req: Request, res: Response, next) => {
       }
     }
   } catch (err) {
-    console.warn('[GET /resume.pdf] Error checking active resume:', err);
+    console.warn('[GET /resume.pdf] Error checking active resume:');
   }
   return next();
 });
@@ -672,7 +770,7 @@ app.get('/api/portfolio/resume/history', requireAdminAuth, (_req: Request, res: 
 app.post('/api/portfolio/resume/rollback', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { versionId } = req.body;
-    if (!versionId) {
+    if (typeof versionId !== 'string' || versionId.length > 128) {
       return res.status(400).json({ success: false, error: 'versionId is required.' });
     }
     const result = await rollbackResumeVersion(versionId);
@@ -702,7 +800,11 @@ app.delete('/api/portfolio/resume/version/:id', requireAdminAuth, async (req: Re
  */
 app.post('/api/portfolio/resume', requireAdminAuth, async (req: Request, res: Response) => {
   try {
-    const { dataUri, fileUrl, fileName, fileSize, comingSoonMessage, isAvailable, reset } = req.body;
+    const { dataUri, fileUrl, fileName, fileSize, comingSoonMessage, isAvailable, reset } = req.body ?? {};
+    if (!validAssetRequest([fileUrl, dataUri], reset, [[fileName, 255], [fileSize, 100], [comingSoonMessage, 1000]]) ||
+        (isAvailable !== undefined && typeof isAvailable !== 'boolean')) {
+      throw new StoreError(400, 'Invalid resume request.');
+    }
     const store = draftPortfolioStore();
     if (reset) {
       const versions = (store.content.profile.resume.versions || []).map((v) => ({
@@ -755,7 +857,7 @@ app.post('/api/portfolio/resume', requireAdminAuth, async (req: Request, res: Re
 
     res.status(400).json({ success: false, error: 'Please provide either dataUri, fileUrl, or reset flag.' });
   } catch (err: any) {
-    console.error('[API /api/portfolio/resume] Error persisting resume:', err);
+    console.error('[API /api/portfolio/resume] Error persisting resume:');
     sendFailure(res, err);
   }
 });
@@ -770,7 +872,6 @@ app.post('/api/github/webhook', async (req: Request, res: Response) => {
   const signature = req.headers['x-hub-signature-256'] as string;
   const secret = process.env.GITHUB_WEBHOOK_SECRET;
 
-  console.log(`[GitHub Webhook] Received event: ${event}`);
 
   // Fail closed: never process webhooks without a configured shared secret.
   if (!secret) {
@@ -802,7 +903,7 @@ app.post('/api/github/webhook', async (req: Request, res: Response) => {
     if (typeof owner !== 'string' || owner.toLowerCase() !== GITHUB_USERNAME.toLowerCase()) {
       return res.json({ ignored: true, reason: 'Owner mismatch' });
     }
-    if (!Number.isSafeInteger(repo.id) || repo.id <= 0 || typeof repo.name !== 'string') {
+    if (!Number.isSafeInteger(repo.id) || repo.id <= 0 || typeof repo.name !== 'string' || !/^[A-Za-z0-9_.-]{1,100}$/.test(repo.name) || ['.', '..'].includes(repo.name)) {
       return res.status(400).json({ error: 'Invalid repository identity.' });
     }
     const withdrawn = ['deleted', 'privatized', 'transferred'].includes(payload.action) ||
@@ -818,8 +919,7 @@ app.post('/api/github/webhook', async (req: Request, res: Response) => {
       return;
     }
 
-    console.log(`[GitHub Webhook] Successfully synchronized project: ${fullProject.name} (liveUrl: ${fullProject.liveUrl || 'none'})`);
-
+  
     res.json({
       success: true,
       action: 'synchronized',
@@ -827,7 +927,7 @@ app.post('/api/github/webhook', async (req: Request, res: Response) => {
       liveUrl: fullProject.liveUrl,
     });
   } catch (err: any) {
-    console.error('[GitHub Webhook] Error processing event:', err);
+    console.error('[GitHub Webhook] Error processing event:');
     sendFailure(res, err);
   }
 });
@@ -851,7 +951,7 @@ app.get('/api/github/projects', (_req: Request, res: Response) => {
 app.post('/api/github/sync', requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const requestedUser = req.body?.username;
-    if (requestedUser && requestedUser.toLowerCase() !== GITHUB_USERNAME.toLowerCase()) {
+    if (requestedUser !== undefined && (typeof requestedUser !== 'string' || requestedUser.toLowerCase() !== GITHUB_USERNAME.toLowerCase())) {
       return res.status(400).json({
         success: false,
         error: `Unauthorized to sync external account. Only the portfolio owner (${GITHUB_USERNAME}) can be synchronized.`,
@@ -876,7 +976,7 @@ app.post('/api/github/sync', requireAdminAuth, async (req: Request, res: Respons
       lastSynced: updatedContent.lastSynced,
     });
   } catch (err: any) {
-    console.error('[GitHub Sync API] Error:', err);
+    console.error('[GitHub Sync API] Error:');
     sendFailure(res, err);
   }
 });
@@ -906,7 +1006,7 @@ app.post('/api/resume/parse', requireAdminAuth, async (req: Request, res: Respon
       diff,
     });
   } catch (err: any) {
-    console.error('[Resume API] Parsing error:', err);
+    console.error('[Resume API] Parsing error:');
     sendFailure(res, err);
   }
 });
@@ -918,8 +1018,8 @@ app.post('/api/resume/parse', requireAdminAuth, async (req: Request, res: Respon
  */
 app.post('/api/resume/apply', requireAdminAuth, async (req: Request, res: Response) => {
   try {
-    const { diff, approvedChangeIds } = req.body;
-    if (!Array.isArray(diff?.changes) || !Array.isArray(approvedChangeIds) || !approvedChangeIds.every((id: unknown) => typeof id === 'string')) {
+    const { diff, approvedChangeIds } = req.body ?? {};
+    if (!Array.isArray(diff?.changes) || diff.changes.length > 1000 || !diff.changes.every(isResumeChange) || !Array.isArray(approvedChangeIds) || approvedChangeIds.length > 1000 || !approvedChangeIds.every((id: unknown) => typeof id === 'string')) {
       res.status(400).json({ success: false, error: 'diff and approvedChangeIds are required.' });
       return;
     }
@@ -931,7 +1031,7 @@ app.post('/api/resume/apply', requireAdminAuth, async (req: Request, res: Respon
       content: updatedContent,
     });
   } catch (err: any) {
-    console.error('[Resume API] Error applying changes:', err);
+    console.error('[Resume API] Error applying changes:');
     sendFailure(res, err);
   }
 });
@@ -974,7 +1074,7 @@ app.get(['/sitemap.xml', '/llms.txt'], async (req, res) => {
 });
 
 async function startServer() {
-  const httpServer = http.createServer(app);
+  const httpServer = http.createServer({ headersTimeout: 15000, requestTimeout: 120000 }, app);
 
   if (!IS_PROD) {
     const { createServer } = await import('vite');

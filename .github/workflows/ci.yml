@@ -6,7 +6,45 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan reachable Git history for credentials
+        run: |
+          curl --fail --silent --show-error --location -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all" .
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify portfolio table privileges on disposable PostgreSQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls; create table public.portfolio_state (id text primary key, state jsonb, updated_at timestamptz); grant all on portfolio_state to anon, authenticated, service_role;"
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_portfolio_state_access.sql
+          psql -v ON_ERROR_STOP=1 -f tests/portfolio-privileges.sql
   check:
     runs-on: ubuntu-latest
     steps:
@@ -35,7 +73,13 @@ jobs:
         run: npm test
 
       - name: Build production bundle
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: portfolio-build-private-canary
+          VITE_PRIVATE_CANARY: portfolio-build-private-canary
+          VITE_API_ORIGIN_EXTRA: portfolio-build-private-canary
         run: npm run build
+      - name: Check client artifacts for private build markers and source maps
+        run: node scripts/check-built-client.mjs
 
       - name: Install isolated browser test tools
         run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund lighthouse@13.6.0 axe-core@4.14.1 puppeteer-core@25.18.1

@@ -182,6 +182,13 @@ try {
   await page.click('button[type=submit]');
   await editor;
   await page.waitForSelector('a[href="/resume.pdf"]');
+  const stored = await page.evaluate(() => [localStorage, sessionStorage].some(storage => storage.getItem('sai_nithin_admin_token') !== null));
+  assert.equal(stored, false);
+  const cookies = await browser.defaultBrowserContext().cookies();
+  const session = cookies.find(cookie => cookie.name === 'portfolio_admin');
+  assert.ok(session?.httpOnly && session.secure && session.sameSite === 'Strict');
+  await page.reload({ waitUntil: 'networkidle2' });
+  await page.waitForSelector('a[href="/resume.pdf"]');
   await checkAccessibility(page, 'Authenticated resume editor');
   console.log('Authenticated resume editor passed');
   assert.deepEqual(errors, []);

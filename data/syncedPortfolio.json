@@ -39,15 +39,6 @@
             "timestamp": 1792086416481,
             "url": "/api/portfolio/photo?v=1792086416481",
             "isActive": true
-          },
-          {
-            "id": "photo-1791999566069-d652bb",
-            "fileName": "portrait.png",
-            "fileSize": "0 KB",
-            "uploadedAt": "Oct 14, 2026",
-            "timestamp": 1791999566070,
-            "url": "/api/portfolio/photo?v=1791999566070",
-            "isActive": false
           }
         ]
       },
@@ -67,24 +58,6 @@
             "timestamp": 1792173541145,
             "fileUrl": "/resume.pdf",
             "isActive": true
-          },
-          {
-            "id": "v-1791999578260-fc9951",
-            "fileName": "Sai_Nithin_Reddy_Resume_v2.pdf",
-            "fileSize": "180 KB",
-            "uploadedAt": "Oct 14, 2026",
-            "timestamp": 1791999578260,
-            "fileUrl": "/resume.pdf",
-            "isActive": false
-          },
-          {
-            "id": "v-1791999554872-f95ac8",
-            "fileName": "Sai_Nithin_Reddy_Resume.pdf",
-            "fileSize": "145 KB",
-            "uploadedAt": "Oct 14, 2026",
-            "timestamp": 1791999554872,
-            "fileUrl": "/resume.pdf",
-            "isActive": false
           }
         ]
       }

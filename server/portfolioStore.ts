@@ -125,12 +125,22 @@ export class StoreError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
+export function validStorageOrigin(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password &&
+      url.pathname === '/' && !url.search && !url.hash;
+  } catch { return false; }
+}
+
 async function database(query: string, options: RequestInit = {}) {
   const { url, key } = getSupabaseConfig();
+  if (!validStorageOrigin(url)) throw new StoreError(503, 'Database configuration is invalid.');
   const response = await fetch(url + '/rest/v1/portfolio_state?' + query, {
     ...options,
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
-    signal: AbortSignal.timeout(10000),
+    redirect: 'error',
+      signal: AbortSignal.timeout(10000),
   });
   if (response.status === 409) throw conflict();
   if (!response.ok) throw new StoreError(503, 'Portfolio storage is unavailable.');

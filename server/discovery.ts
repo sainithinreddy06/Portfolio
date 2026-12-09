@@ -31,20 +31,19 @@ export function sitemapXml(paths: string[]) {
 
 export function projectMetadata(html: string, page: ReturnType<typeof publicProjectPages>[number]) {
   const url = siteOrigin + page.path;
-  const replaceMeta = (source: string, attribute: string, key: string, value: string) =>
-    source.replace(new RegExp('<meta\\s+' + attribute + '="' + key + '"\\s+content="[^"]*"\\s*/?>'), () =>
-      '<meta ' + attribute + '="' + key + '" content="' + escapeMarkup(value) + '" />');
-  let result = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeMarkup(page.title) + '</title>')
+  const result = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeMarkup(page.title) + '</title>')
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => '<link rel="canonical" href="' + escapeMarkup(url) + '" />');
-  for (const [attribute, key, value] of [
-    ['name', 'description', page.description],
-    ['property', 'og:description', page.description],
-    ['property', 'og:title', page.title],
-    ['property', 'og:url', url],
-    ['name', 'twitter:description', page.description],
-    ['name', 'twitter:title', page.title],
-  ]) result = replaceMeta(result, attribute, key, value);
-  return result;
+  const metadata = new Map([
+    ['description', page.description], ['og:description', page.description],
+    ['og:title', page.title], ['og:url', url],
+    ['twitter:description', page.description], ['twitter:title', page.title],
+  ]);
+  return result.replace(/<meta\s+(name|property)="([^"]+)"\s+content="([^"]*)"\s*\/?>/g,
+    (tag, attribute, key, original) => {
+      const value = metadata.get(key);
+      if (value === undefined) return tag;
+      return '<meta ' + attribute + '="' + key + '" content="' + escapeMarkup(value) + '" data-home-content="' + original + '" />';
+    });
 }
 
 export function llmsText(pages: ReturnType<typeof publicProjectPages>) {

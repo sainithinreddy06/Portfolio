@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { StoreError } from './portfolioStore';
 import type { Request, Response, NextFunction } from 'express';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -25,53 +26,48 @@ function ensureDataDir(): void {
   }
 }
 
-/**
- * Returns configured admin password.
- * Fails closed: returns null if ADMIN_PASSWORD environment variable is missing or empty.
- * Never falls back to hardcoded default passwords.
- */
-export function getAdminPassword(): string | null {
-  const pwd = process.env.ADMIN_PASSWORD;
-  if (!pwd || typeof pwd !== 'string' || pwd.trim().length === 0) {
-    return null;
-  }
-  return pwd.trim();
-}
+const passwordHashPattern = /^scrypt-v1:([a-f0-9]{32}):([a-f0-9]{128})$/;
+let activeVerifications = 0;
 
-/**
- * Checks whether admin authentication is configured on the server
- */
 export function isAuthConfigured(): boolean {
-  return ADMIN_EMAIL.length > 0 && getAdminPassword() !== null;
+  if (!ADMIN_EMAIL) return false;
+  const hash = process.env.ADMIN_PASSWORD_HASH;
+  return hash ? passwordHashPattern.test(hash) : !!process.env.ADMIN_PASSWORD?.trim();
 }
 
-/**
- * Verifies provided password against configured ADMIN_PASSWORD using constant-time comparison
- */
-export function verifyAdminPassword(provided: string): { valid: boolean; error?: string } {
-  const expected = getAdminPassword();
-  if (!expected) {
-    return {
-      valid: false,
-      error: 'Admin authentication is currently disabled: server credentials are not configured.',
-    };
+const migrationSalt = crypto.randomBytes(16);
+function derivePassword(value: string, salt: Buffer): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(value, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 },
+      (err, key) => err ? reject(err) : resolve(key));
+  });
+}
+
+export async function verifyAdminPassword(password: string): Promise<boolean> {
+  if (!isAuthConfigured() || !password || Buffer.byteLength(password) > 1024) return false;
+  const hash = process.env.ADMIN_PASSWORD_HASH;
+  if (activeVerifications >= 2) throw new StoreError(429, 'Login is busy. Please retry.');
+  activeVerifications++;
+  try {
+    const parsed = hash && passwordHashPattern.exec(hash);
+    const salt = parsed ? Buffer.from(parsed[1], 'hex') : migrationSalt;
+    const expected = parsed ? Buffer.from(parsed[2], 'hex') : await derivePassword(process.env.ADMIN_PASSWORD!.trim(), salt);
+    const actual = await derivePassword(password, salt);
+    return crypto.timingSafeEqual(actual, expected);
+  } finally {
+    activeVerifications--;
   }
+}
 
-  if (typeof provided !== 'string' || provided.length === 0) {
-    return { valid: false, error: 'Password is required.' };
-  }
+export const sessionCookie = 'portfolio_admin';
 
-  const pBuf = Buffer.from(provided, 'utf8');
-  const eBuf = Buffer.from(expected, 'utf8');
-
-  // Prevent timing leaks by always executing timingSafeEqual
-  if (pBuf.length !== eBuf.length) {
-    crypto.timingSafeEqual(pBuf, pBuf);
-    return { valid: false, error: 'Invalid credentials.' };
-  }
-
-  const match = crypto.timingSafeEqual(pBuf, eBuf);
-  return match ? { valid: true } : { valid: false, error: 'Invalid credentials.' };
+export function requestToken(req: Request): string | undefined {
+  const bearer = req.get('authorization');
+  if (bearer?.startsWith('Bearer ')) return bearer.slice(7).trim();
+  const legacy = req.get('x-admin-token');
+  if (legacy) return legacy;
+  return req.headers.cookie?.split(';').map(part => part.trim())
+    .find(part => part.startsWith(sessionCookie + '='))?.slice(sessionCookie.length + 1);
 }
 
 /**
@@ -311,10 +307,7 @@ export function revokeAdminSession(token: string | undefined): void {
  * Express middleware to enforce admin authentication
  */
 export function requireAdminAuth(req: Request, res: Response, next: NextFunction) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader?.startsWith('Bearer ')
-    ? authHeader.slice(7).trim()
-    : (req.headers['x-admin-token'] as string);
+  const token = requestToken(req);
 
   if (token) {
     const result = verifyAdminToken(token);

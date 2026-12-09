@@ -1,3 +1,4 @@
+import { managedAssetType } from '../src/content/posterUpload';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -57,7 +58,7 @@ export async function saveUploadedResume(
   const versionFileName = `resume-${versionId}.pdf`;
   const versionFilePath = path.join(RESUMES_DIR, versionFileName);
 
-  const remoteUrl = await uploadAssetToStorage(buffer, versionFileName, 'resume', 'application/pdf');
+  const remoteUrl = await uploadAssetToStorage(buffer, versionFileName, 'application/pdf');
   if (!remoteUrl) {
     fs.mkdirSync(RESUMES_DIR, { recursive: true });
     fs.writeFileSync(versionFilePath, buffer, { flag: 'wx' });
@@ -262,7 +263,7 @@ export async function saveUploadedPhoto(
   const versionFileName = `${versionId}.${ext}`;
   const versionFilePath = path.join(PHOTOS_DIR, versionFileName);
 
-  const remoteUrl = await uploadAssetToStorage(buffer, versionFileName, 'photo', mime);
+  const remoteUrl = await uploadAssetToStorage(buffer, versionFileName, mime);
   if (!remoteUrl) {
     fs.mkdirSync(PHOTOS_DIR, { recursive: true });
     fs.writeFileSync(versionFilePath, buffer, { flag: 'wx' });
@@ -421,7 +422,7 @@ export async function deletePhotoVersion(versionId: string) {
 }
 
 function safeId(id: string) { return /^[a-zA-Z0-9_-]+$/.test(id); }
-function isRemote(url?: string) { return !!url && /^https?:\/\//i.test(url); }
+function isRemote(url?: string) { return !!url && (Boolean(managedAssetType(url)) || /^https?:\/\//i.test(url)); }
 function archivedPhoto(id: string) {
   return safeId(id) && ['png','jpg','webp','jpeg'].map(ext => path.join(PHOTOS_DIR, id + '.' + ext)).find(p => fs.existsSync(p));
 }

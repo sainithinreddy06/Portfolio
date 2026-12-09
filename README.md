@@ -76,9 +76,9 @@ On PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
 See [`.env.example`](./.env.example). Configure only integrations you use:
 
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`: admin authentication.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` configure server-side admin authentication. See [SECURITY.md](SECURITY.md) for password migration and split-host cookies.
 - `GITHUB_USERNAME`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`: GitHub API and webhook integration.
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`: optional asset storage.
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_PRIVATE_ASSET_BUCKET`: optional asset storage.
 - `GEMINI_API_KEY`: optional resume parsing.
 - `PORT`, `NODE_ENV`, `APP_URL`, `ALLOWED_ORIGINS`: runtime and origin configuration.
 
@@ -93,7 +93,7 @@ Run the portfolio as **one full-stack Node.js web service**; Express serves both
 - Start command: `npm start`
 - Health check: `/api/health`
 
-The portfolio's durable state is stored in the Supabase `portfolio_state` table and uploaded profile assets use the configured public Storage bucket (or the `photos` and `resumes` buckets when no shared bucket is configured). Configure `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in Render before relying on admin edits and uploads. The service-role key must never be exposed in frontend variables or committed to Git. Local JSON files are only a fallback/cache on Render's ephemeral filesystem.
+The portfolio's durable state is stored in the Supabase `portfolio_state` table and uploaded profile assets use the configured private Storage bucket with publication-checked playback and download URLs. Configure `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in Render before relying on admin edits and uploads. The service-role key must never be exposed in frontend variables or committed to Git. Local JSON files are only a fallback/cache on Render's ephemeral filesystem.
 
 For verification results, remaining acceptance checks and deployment/rollback guidance, see [the readiness review](docs/READINESS.md).
 

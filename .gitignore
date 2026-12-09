@@ -11,8 +11,6 @@ data/admin-sessions.json
 data/rate-limits.json
 data/githubProjectsCache.json
 
-.env
-.env.*
 
 data/uploads/
 data/*.tmp

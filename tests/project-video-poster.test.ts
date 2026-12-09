@@ -19,7 +19,7 @@ test('all supported video sources use a project-specific cover or custom image',
     assert.match(automatic, /Example project/);
     assert.match(automatic, /A real project tagline/);
     assert.match(automatic, /Full stack/);
-    assert.match(automatic, /Watch demo/);
+    assert.match(automatic, /Play demo/);
     assert.doesNotMatch(automatic, /<iframe/);
     const custom = render('https://example.invalid/cover.webp');
     assert.match(custom, /<img[^>]*src="https:\/\/example\.invalid\/cover\.webp"/);
@@ -41,9 +41,11 @@ test('admin preview reports custom poster loading without showing diagnostics pu
   }
 });
 
-test('existing saved Drive poster links render a thumbnail rather than the sharing page', () => {
+test('public Drive previews defer third-party thumbnails and the editor can check them', () => {
   const videoPoster = 'https://drive.google.com/file/d/abcDEF0123_-example/view?usp=sharing';
   const html = renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl: drive, videoPoster } }));
-  assert.match(html, /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w1280"/);
+  assert.doesNotMatch(html, /src="https:\/\/drive\.google\.com\//);
+  const preview = renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl: drive, videoPoster }, showPosterStatus: true }));
+  assert.match(preview, /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w1280"/);
   assert.doesNotMatch(html, /src="https:\/\/drive\.google\.com\/file\/d\//);
 });

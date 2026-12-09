@@ -1,3 +1,4 @@
+import { signStorageRead } from './cloudStorage';
 import { randomUUID } from 'node:crypto';
 import { StoreError } from './portfolioStore';
 import { VIDEO_UPLOAD_LIMIT, uploadVideoMime, type UploadVideoMime } from '../src/content/videoUpload';
@@ -6,15 +7,14 @@ function configuration() {
   const raw = process.env.SUPABASE_URL;
   const role = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const staging = process.env.SUPABASE_VIDEO_STAGING_BUCKET || 'project-video-staging';
-  const published = process.env.SUPABASE_VIDEO_BUCKET || 'project-videos';
-  if (!raw || !role || staging === published || ![staging, published].every(value => /^[a-zA-Z0-9_-]+$/.test(value))) {
+  if (!raw || !role || !/^[a-zA-Z0-9_-]+$/.test(staging)) {
     throw new StoreError(503, 'Video storage is not configured.');
   }
   const url = new URL(raw);
   if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
     throw new StoreError(503, 'Video storage is not configured.');
   }
-  return { base: url.origin + '/storage/v1', role, staging, published };
+  return { base: url.origin + '/storage/v1', role, staging };
 }
 
 type Config = ReturnType<typeof configuration>;
@@ -65,12 +65,9 @@ export async function authorizeVideoUpload(mime: unknown, size: unknown) {
     throw new StoreError(400, 'Choose an MP4 or WebM video no larger than 50 MiB.');
   }
   const config = configuration();
-  const [staging, published] = await Promise.all(
-    [config.staging, config.published].map(async bucket => checkedJson(await storage(config, '/bucket/' + bucket))),
-  );
-  if (!validBucket(staging, false) || !validBucket(published, true) ||
-      size > Number(staging.file_size_limit) || size > Number(published.file_size_limit)) {
-    throw new StoreError(503, 'Video buckets must have the documented privacy, MIME and size settings.');
+  const staging = await checkedJson(await storage(config, '/bucket/' + config.staging));
+  if (!validBucket(staging, false) || size > Number(staging.file_size_limit)) {
+    throw new StoreError(503, 'The video bucket must be private with the documented MIME and size settings.');
   }
   const key = randomUUID() + (mime === 'video/mp4' ? '.mp4' : '.webm');
   const route = '/object/upload/sign/' + config.staging + '/' + key;
@@ -102,15 +99,19 @@ export async function finalizeVideoUpload(key: unknown, size: unknown) {
   if (!validVideoPrefix(Buffer.from(await response.arrayBuffer()), mime)) {
     throw new StoreError(400, 'Uploaded file does not have a supported video signature.');
   }
-  // Never overwrite a published object. The private source is retained until maintenance.
+  // Separate validated files from upload grants. Only this prefix can be signed for playback.
   const copy = await storage(config, '/object/copy', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ bucketId: config.staging, sourceKey: key, destinationBucket: config.published, destinationKey: key }),
+    body: JSON.stringify({ bucketId: config.staging, sourceKey: key, destinationKey: 'verified/' + key }),
   });
   if (!copy.ok) {
     await copy.body?.cancel();
     throw new StoreError(503, 'Video publication to storage failed. Retry with a new upload.');
   }
   await copy.body?.cancel();
-  return { url: config.base + '/object/public/' + config.published + '/' + key, mime };
+  return { url: '/api/portfolio/video/' + key, mime };
+}
+
+export function signVerifiedVideo(key: string) {
+  return signStorageRead(configuration().staging, 'verified/' + key);
 }

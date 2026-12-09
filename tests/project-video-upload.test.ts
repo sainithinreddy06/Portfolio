@@ -50,7 +50,10 @@ test('signed upload stays private until size, MIME and signature are verified', 
     );
     if (url.pathname.endsWith('/object/copy')) {
       copies++;
-      assert.equal(JSON.parse(init.body as string).destinationBucket, 'videos');
+      const copy = JSON.parse(init.body as string);
+      assert.equal(copy.bucketId, 'stage');
+      assert.equal(copy.destinationBucket, undefined);
+      assert.equal(copy.destinationKey, 'verified/' + copy.sourceKey);
       return Response.json({});
     }
     throw new Error('unexpected request');
@@ -63,5 +66,5 @@ test('signed upload stays private until size, MIME and signature are verified', 
   valid = true;
   const result = await finalizeVideoUpload(grant.key, 16);
   assert.equal(copies, 1);
-  assert.equal(result.url, 'https://storage.example.invalid/storage/v1/object/public/videos/' + grant.key);
+  assert.equal(result.url, '/api/portfolio/video/' + grant.key);
 });

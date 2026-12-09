@@ -63,9 +63,9 @@ export const CaseStudyPage: React.FC = () => {
   const studyTitle = caseStudy?.title;
   const overview = caseStudy?.overview;
   useEffect(() => {
-    const previousTitle = document.title;
+    const previousTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.dataset.homeContent || document.title;
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    const home = canonical?.href;
+    const home = canonical && new URL('/', canonical.href).href;
     if (!studyTitle) {
       document.title = 'Case Study Not Found | Sai Nithin Reddy';
       const robots = document.createElement('meta');
@@ -91,7 +91,7 @@ export const CaseStudyPage: React.FC = () => {
     const restore = metadata.flatMap(([selector, value]) => {
       const meta = document.querySelector<HTMLMetaElement>(selector);
       if (!meta) return [];
-      const previous = meta.content;
+      const previous = meta.dataset.homeContent ?? meta.content;
       meta.content = value;
       return [() => { meta.content = previous; }];
     });

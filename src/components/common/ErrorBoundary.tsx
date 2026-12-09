@@ -27,7 +27,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     if (hasError) {
       // You can also log error to an error reporting service here
-      console.error('Error boundary caught:', error);
+      if (import.meta.env.DEV) console.error('Error boundary caught:', error);
       return fallback;
     }
 
