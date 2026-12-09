@@ -198,74 +198,73 @@
   }
 }
 
-/* Portfolio index chapters 02–08. Quiet, matte editorial surfaces.
-   The Intro, global theme and content layouts are intentionally unchanged. */
-#about {
-  --chapter-bg: #151916;
-  --chapter-accent: #b8c9ba;
-  --about-side: #1c251f;
-  --chapter-panel: #202922;
-  --text-muted: #9ba9a0;
-}
-html.light #about {
-  --chapter-bg: #faf9f5;
-  --chapter-accent: #42634f;
-  --about-side: #e9efe7;
-  --chapter-panel: #ffffff;
-  --text-muted: #596373;
-}
-#work { --chapter-bg: #101419; --chapter-accent: #adbdcf; }
-html.light #work { --chapter-bg: #f3f5f6; --chapter-accent: #415b71; }
-#engineering { --chapter-bg: #101917; --chapter-accent: #9fbdb3; }
-html.light #engineering { --chapter-bg: #edf2ef; --chapter-accent: #376559; }
-#architecture { --chapter-bg: #111922; --chapter-accent: #a5bbd1; }
-html.light #architecture { --chapter-bg: #eef2f6; --chapter-accent: #3e607f; }
-#experience { --chapter-bg: #171412; --chapter-accent: #c4ac99; }
-html.light #experience { --chapter-bg: #f5f0eb; --chapter-accent: #80573e; }
-#resume { --chapter-bg: #171715; --chapter-accent: #bcb8a8; }
-html.light #resume { --chapter-bg: #f0eee9; --chapter-accent: #5f5949; }
-#contact { --chapter-bg: #17231e; --chapter-accent: #b1c9b4; }
-html.light #contact { --chapter-bg: #e7eee7; --chapter-accent: #3b6249; }
+/* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
+#about { --chapter-bg: #151916; --chapter-accent: #b8c9ba; --about-side: #1c251f; --chapter-panel: #202922; --text-muted: #9ba9a0; }
+html.light #about { --chapter-bg: #faf9f5; --chapter-accent: #42634f; --about-side: #e9efe7; --chapter-panel: #ffffff; --text-muted: #596373; }
+#work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
+html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
+#engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }
+html.light #engineering { --chapter-bg: #f4f6f3; --chapter-accent: #34554a; }
+#architecture { --chapter-bg: #111923; --chapter-accent: #a5bbd1; }
+html.light #architecture { --chapter-bg: #f1f5f8; --chapter-accent: #36556f; }
+#experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
+html.light #experience { --chapter-bg: #faf7f2; --chapter-accent: #785e46; }
+#resume { --chapter-bg: #191916; --chapter-accent: #c6c2b0; }
+html.light #resume { --chapter-bg: #f8f7f4; --chapter-accent: #57534a; }
+#contact { --chapter-bg: #18271e; --chapter-accent: #b9cfb8; }
+html.light #contact { --chapter-bg: #e8efe7; --chapter-accent: #294936; }
 
+:where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+  --text-muted: #9aa7b6;
+  --accent-primary: #a894ff;
+}
+html.light :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+  --text-muted: #596373;
+  --accent-primary: #5b3fe0;
+}
 :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
   background-color: var(--chapter-bg);
   background-image: none;
 }
 
-/* About: a clean editorial spread, with a single matte sage field behind the sidebar. */
+/* One quiet sage margin on desktop; no pattern behind the biography. */
 #about {
   background-image: linear-gradient(90deg, transparent 0 calc(50% + min(12vw, 8rem)), var(--about-side) calc(50% + min(12vw, 8rem)) 100%);
-}
-#about > div > .flex.items-center {
-  border-bottom-color: color-mix(in srgb, var(--chapter-accent) 24%, transparent);
 }
 @media (max-width: 1023px) {
   #about { background-image: none; }
 }
 
-/* Keep technical texture in the two chapters where it has a purpose. */
-#engineering {
-  background-image: radial-gradient(circle, var(--border-subtle) .75px, transparent 1px);
-  background-size: 28px 28px;
-}
-#engineering > .bg-precision-grid { background-image: none; }
-#architecture {
-  background-image:
-    linear-gradient(var(--border-subtle) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
-  background-size: 96px 96px;
-}
-
-/* Clean gallery surfaces put the actual demos and descriptions first. */
+/* The gallery uses a neutral ground and a small tint specific to each actual project. */
 #work article[data-cursor="project"] {
-  background-color: var(--chapter-panel);
+  background-color: var(--project-surface, var(--chapter-panel));
   background-image: none;
 }
-#resume > div > div:last-child {
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: clamp(1rem, 3vw, 2rem);
+#work article[data-project-id="pravaah"] { --project-surface: #131c25; --chapter-accent: #a9c5ea; }
+html.light #work article[data-project-id="pravaah"] { --project-surface: #f0f4f7; --chapter-accent: #365e8a; }
+#work article[data-project-id="tapas"] { --project-surface: #251e18; --chapter-accent: #e6ad83; }
+html.light #work article[data-project-id="tapas"] { --project-surface: #f8f2ea; --chapter-accent: #8e4826; }
+#work article[data-project-id="surestep"] { --project-surface: #172219; --chapter-accent: #a1d0aa; }
+html.light #work article[data-project-id="surestep"] { --project-surface: #eef3ec; --chapter-accent: #386749; }
+#work article[data-project-id="traffiq"] { --project-surface: #18212a; --chapter-accent: #a9bed6; }
+html.light #work article[data-project-id="traffiq"] { --project-surface: #f0f2f5; --chapter-accent: #435c79; }
+#work article[data-project-id="vidyavistaar"] { --project-surface: #241f16; --chapter-accent: #d6bf8b; }
+html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f8f4eb; --chapter-accent: #765723; }
+
+/* Technical texture belongs only at the workspace edges. */
+#engineering {
+  background-image:
+    linear-gradient(90deg, transparent 0 7%, var(--chapter-bg) 7% 93%, transparent 93% 100%),
+    radial-gradient(circle, var(--border-subtle) .9px, transparent 1.1px);
+  background-size: 100% 100%, 24px 24px;
+}
+#engineering > .bg-precision-grid { background-image: none; }
+/* Keep the blueprint grid sparse; its actual diagram remains the focal point. */
+#architecture {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--chapter-accent) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--chapter-accent) 7%, transparent) 1px, transparent 1px);
+  background-size: 96px 96px;
 }
 
 @media (max-width: 600px) {
@@ -291,7 +290,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 
 /* The section index itself is the visual chapter marker, not extra content. */
 :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) > div > div > div > span.font-mono.tracking-widest {
-  color: var(--accent-primary);
+  color: var(--chapter-accent);
 }
 :is(#work, #engineering, #architecture, #experience, #resume, #contact) h2 {
   letter-spacing: -.045em;
@@ -303,6 +302,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--chapter-stroke);
 }
+#about > div > .flex.items-center > span { color: var(--chapter-accent); }
 #about .about-opening { align-items: start; }
 #about h2 {
   font-size: clamp(2rem, 1.55rem + 2.6vw, 3.75rem);
@@ -330,14 +330,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   border: 1px solid var(--chapter-stroke);
   border-left: 3px solid var(--chapter-accent);
 }
-#about > div > .grid:last-child > div:first-child > p:first-child::first-letter {
-  color: var(--chapter-accent);
-  float: left;
-  font-family: Georgia, serif;
-  font-size: 3.25rem;
-  line-height: .9;
-  margin: .22rem .45rem .1rem 0;
-}
 
 /* 03 / Project exhibition: strong project mastheads and wide media stages. */
 #work h2 { font-size: clamp(2rem, 1.55rem + 2.3vw, 3.5rem); line-height: 1; }
@@ -361,7 +353,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #work article[data-cursor="project"] {
   border-radius: 4px;
   border-color: var(--chapter-stroke);
-  border-top: 3px solid var(--chapter-accent);
+  border-top: 2px solid var(--chapter-accent);
 }
 #work article[data-cursor="project"] > div > div:first-child {
   text-align: left;
@@ -442,13 +434,13 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #architecture > div > div:has(> button) button { min-height: 44px; }
 #architecture > div > div:has(> .bg-precision-grid) {
   background: var(--chapter-panel);
-  border: 1px solid var(--chapter-accent);
-  border-radius: 3px;
+  border: 1px solid var(--chapter-stroke);
+  border-radius: 4px;
   padding: clamp(1rem, 3vw, 2rem);
 }
 #architecture > div > div:has(> .bg-precision-grid) > .relative > div:first-child {
-  border: 1px solid var(--chapter-stroke);
-  padding: 1rem;
+  border-bottom: 1px solid var(--chapter-stroke);
+  padding-bottom: 1rem;
   margin-bottom: 1.5rem;
   background: var(--chapter-panel);
 }
@@ -505,10 +497,11 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #resume h2 { font-family: Georgia, serif; font-weight: 400; font-size: var(--chapter-heading); }
 #resume > div > div:last-child {
   background: var(--chapter-panel);
-  border-radius: 2px;
-  border-top: 5px solid var(--chapter-accent);
-  padding: clamp(1.25rem, 5vw, 3rem);
-  box-shadow: 5px 5px 0 -1px var(--chapter-panel), 5px 5px 0 0 var(--chapter-stroke);
+  border-radius: 4px;
+  border: 1px solid var(--chapter-stroke);
+  border-top: 2px solid var(--chapter-accent);
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  box-shadow: none;
 }
 #resume > div > div:last-child > div { align-items: stretch; }
 #resume > div > div:last-child h3 { font-size: clamp(1.2rem, 2.4vw, 1.75rem); }
@@ -586,16 +579,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-index-summary { display: flex; gap: clamp(.75rem, 3vw, 2rem); flex-wrap: wrap; margin-top: 1.4rem; }
 .work-index-summary > span { display: flex; align-items: baseline; gap: .5rem; font-size: .75rem; color: var(--text-secondary); }
 .work-index-summary strong { color: var(--chapter-accent); font: 500 1.65rem/1 monospace; }
-#work article[data-project-id="pravaah"] { --chapter-accent: #a9c5ea; }
-html.light #work article[data-project-id="pravaah"] { --chapter-accent: #365e8a; }
-#work article[data-project-id="tapas"] { --chapter-accent: #e6ad83; }
-html.light #work article[data-project-id="tapas"] { --chapter-accent: #8e4826; }
-#work article[data-project-id="surestep"] { --chapter-accent: #a1d0aa; }
-html.light #work article[data-project-id="surestep"] { --chapter-accent: #386749; }
-#work article[data-project-id="traffiq"] { --chapter-accent: #a9bed6; }
-html.light #work article[data-project-id="traffiq"] { --chapter-accent: #435c79; }
-#work article[data-project-id="vidyavistaar"] { --chapter-accent: #d6bf8b; }
-html.light #work article[data-project-id="vidyavistaar"] { --chapter-accent: #765723; }
 #work .project-masthead > h3 { color: var(--text-primary); }
 #work article[data-cursor="project"] > div > div:last-child a:hover { text-decoration: underline; }
 .engineering-inventory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 1rem; border-top: 1px solid var(--chapter-stroke); border-bottom: 1px solid var(--chapter-stroke); padding: 1.15rem 0; margin-bottom: 1.5rem; }
