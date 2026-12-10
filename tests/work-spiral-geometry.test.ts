@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, SPIRAL_DUMMY_TARGET, getSpiralPanelCount, SLOT_STEP, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress } from '../src/components/sections/workSpiralGeometry.ts';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, SPIRAL_DUMMY_TARGET, getSpiralPanelCount, SLOT_STEP, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralRollOffset, getSpiralReleasePosition } from '../src/components/sections/workSpiralGeometry.ts';
 test('projects are 135 degrees apart and the full helix stays vertically centered', () => {
   assert.equal(SPIRAL_STEP, 135); assert.equal(SLOTS_PER_PROJECT, 6);
   assert.equal(SLOT_STEP, 22.5); assert.equal(SPIRAL_DUMMY_TARGET, 30);
@@ -91,4 +91,24 @@ test('only the current front-facing project enlarges smoothly to twice normal si
       assert.equal(heights[position], 170);
     }
   }
+});
+
+test('corkscrew rotation keeps the selected poster on the viewing axis', () => {
+  for (let count=1;count<=30;count++) {
+    for (let i=0;i<count;i++) {
+      const pose=getSpiralPose(i*SLOTS_PER_PROJECT,i,count);
+      assert.equal(pose.angle,0);
+      assert.equal(pose.y+getSpiralRollOffset(i,count),0);
+    }
+    for (let position=0;position<count-1;position+=.125) {
+      assert.ok(Math.abs(getSpiralRollOffset(position+.125,count)-getSpiralRollOffset(position,count)+.125*SLOTS_PER_PROJECT)<1e-9);
+    }
+  }
+});
+test('drag release glides in the travel direction and stays in bounds',()=>{
+  assert.equal(getSpiralReleasePosition(1.4,.006,5),2);
+  assert.equal(getSpiralReleasePosition(1.6,-.006,5),1);
+  assert.equal(getSpiralReleasePosition(3.9,1,5),4);
+  assert.equal(getSpiralReleasePosition(.1,-1,5),0);
+  assert.equal(getSpiralReleasePosition(2.2,0,5),2);
 });

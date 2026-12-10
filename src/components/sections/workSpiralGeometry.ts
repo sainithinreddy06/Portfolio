@@ -74,3 +74,14 @@ export function getSpiralFeatureProgress(index: number, position: number) {
   const t = Math.max(0, 1 - Math.abs(index - position) * 3);
   return t * t * (3 - 2 * t);
 }
+
+// One rotation and its axial translation share the same position.
+export function getSpiralRollOffset(position: number, count: number) {
+  return -getSpiralPose(clampSpiral(position, count) * SLOTS_PER_PROJECT, 0, count).y;
+}
+
+// A quick flick carries the helix forward, but never past the available projects.
+export function getSpiralReleasePosition(position: number, velocity: number, count: number) {
+  const glide = Math.max(-.7, Math.min(.7, velocity * 150));
+  return Math.round(clampSpiral(position + glide, count));
+}

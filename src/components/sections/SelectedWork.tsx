@@ -5,7 +5,7 @@ import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress } from './workSpiralGeometry';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, getSpiralRollOffset, getSpiralReleasePosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress } from './workSpiralGeometry';
 import { getPosterImageUrl, isGalleryPosterUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
@@ -98,19 +98,13 @@ export function ProjectCover({ project }: { project: ProjectItem }) {
 
 function readSpiralScroll(element: HTMLDivElement, count: number) {
   if (count < 2) return 0;
-  const rect = element.getBoundingClientRect();
-  const tile = element.querySelector<HTMLElement>('[data-spiral-slot="0"]');
-  const world = element.querySelector<HTMLElement>('.work-spiral-world');
-  if (!tile || !world) return 0;
-  const tileMatrix = new DOMMatrixReadOnly(getComputedStyle(tile).transform);
-  const worldMatrix = new DOMMatrixReadOnly(getComputedStyle(world).transform);
-  const firstY = getSpiralPose(0, 0, count).y;
-  const pitch = tileMatrix.m42 / firstY;
-  const radius = tileMatrix.m43 + 2;
-  const perspective = parseFloat(getComputedStyle(element).perspective);
-  const tilt = Math.atan2(worldMatrix.m23, worldMatrix.m33) * 180 / Math.PI;
-  const viewportCenter = 76 + Math.max(0, window.innerHeight - 76) / 2;
-  return scrollSpiralPosition(viewportCenter - (rect.top + rect.height / 2), count, pitch, radius, perspective, tilt);
+  const sticky = element.parentElement;
+  const track = sticky?.parentElement;
+  if (!sticky || !track) return 0;
+  const travel = track.clientHeight - sticky.offsetHeight;
+  if (travel <= 0) return 0;
+  const top = parseFloat(getComputedStyle(sticky).top) || 76;
+  return clampSpiral((top - track.getBoundingClientRect().top) / travel * (count - 1), count);
 }
 
 function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
@@ -125,7 +119,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const selectionAnchor = useRef<{ natural: number; selected: number } | null>(null);
   const [scrollPosition, setScrollPosition] = useState<number | null>(null);
   const suppressClick = useRef(false);
-  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; axis: 'x' | 'y' | null } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; velocity: number; lastTime: number; axis: 'x' | 'y' | null } | null>(null);
   const count = projects.length;
   const position = clampSpiral(dragPosition ?? scrollPosition ?? selected, count);
   const active = Math.round(position);
@@ -157,7 +151,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
       const rect = stage.current.getBoundingClientRect();
       if (rect.bottom <= 76 || rect.top >= window.innerHeight) selectionAnchor.current = null;
       const natural = readSpiralScroll(stage.current, count);
-      setScrollPosition(settleSpiralPosition(applySpiralSelection(natural, count, selectionAnchor.current), count));
+      setScrollPosition(applySpiralSelection(natural, count, selectionAnchor.current));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -177,7 +171,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const onDown = (event: React.PointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;
     if (count < 2 || !event.isPrimary || event.button !== 0) return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, position, axis: null };
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, position, velocity: 0, lastTime: event.timeStamp, axis: null };
   };
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = gesture.current;
@@ -191,8 +185,12 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
       suppressClick.current = true;
     }
     const distance = drag.axis === 'x' ? dx : dy;
-    drag.position = clampSpiral(drag.origin - distance / Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), count);
-    setDragPosition(drag.position);
+    const next = clampSpiral(drag.origin - distance / Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), count);
+    const elapsed = event.timeStamp - drag.lastTime;
+    if (elapsed > 0) drag.velocity = elapsed > 120 ? 0 : (next - drag.position) / elapsed;
+    drag.position = next;
+    drag.lastTime = event.timeStamp;
+    setDragPosition(next);
   };
   const finish = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
     const drag = gesture.current;
@@ -200,7 +198,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
     gesture.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (cancelled) setDragPosition(null);
-    else if (drag.axis) select(Math.round(drag.position));
+    else if (drag.axis) select(getSpiralReleasePosition(drag.position, event.timeStamp - drag.lastTime > 100 ? 0 : drag.velocity, count));
   };
 
   const cover = (project: ProjectItem, index: number) =>
@@ -211,15 +209,16 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
 
   return (
     <div className="work-spiral" aria-label="Interactive spiral project gallery">
-      {!reducedMotion && <div className="work-spiral-scroll-track">
-        <p className="sr-only">Scroll or drag to rotate the gallery, or tab to a project poster and press Enter to open it.</p>
+      {!reducedMotion && <div className="work-spiral-scroll-track" style={{'--spiral-travel': Math.max(0, count - 1)} as React.CSSProperties}>
+        <p className="sr-only">Scroll or drag to roll the spiral, or tab to a project poster and press Enter to open it.</p>
+        <div className="work-spiral-sticky">
         <div ref={stage} className="work-spiral-stage" style={{ "--spiral-span": Math.max(0, getSpiralPanelCount(count) - 1) } as React.CSSProperties} data-dragging={dragPosition !== null} data-idle={inView && !idlePaused && detailIndex < 0 && dragPosition === null}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(event) => finish(event)}
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
           onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
           onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
           <div className="work-spiral-world">
-            <div className="work-spiral-rotor" style={{ transform: 'rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
+            <div className="work-spiral-rotor" style={{ transform: 'translateY(calc(' + getSpiralRollOffset(position, count) + ' * var(--spiral-pitch))) rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
             {getSpiralSlots(count).map((slot) => {
               const index = slot / SLOTS_PER_PROJECT;
               const project = Number.isInteger(index) ? projects[index] : undefined;
@@ -244,6 +243,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
         </div>
         <div className="work-spiral-motion-control">
           <button type="button" onClick={() => setIdlePaused((paused) => !paused)}>{idlePaused ? 'Resume ambient motion' : 'Pause ambient motion'}</button>
+        </div>
         </div>
       </div>}
       {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}<span className="work-spiral-caption" aria-hidden="true">{project.name}</span></div>)}</div>}
