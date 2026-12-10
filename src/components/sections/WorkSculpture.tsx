@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { corePosition, makeCorePoints } from './workCoreGeometry';
+import { coreFaces, crystalVertices, makeCloud, cloudPosition } from './workCoreGeometry';
 
-const points=makeCorePoints(6400);
-const drift=Array.from({length:360},(_,i)=>({phase:(i*.61803398875)%1,angle:i*2.39996323,radius:.43+(i%19)/38}));
-const dayPalette=['#54686c','#778c8e','#a2a4a0','#b29b79','#e8e2d6'];
-const nightPalette=['#415d69','#779ba6','#a4c5ca','#c5ac8b','#e5e8df'];
+const particles=makeCloud(8400);
+const night=['#438bba','#9698dc','#e16ca6','#dcc5bb','#b3e2e2'];
+const day=['#607f87','#8982a3','#bc8097','#bca990','#a8c1bd'];
+const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 
 export function WorkSculpture({running}:{running:boolean}) {
   const canvas=useRef<HTMLCanvasElement>(null);
@@ -20,59 +21,88 @@ export function WorkSculpture({running}:{running:boolean}) {
       const dpr=Math.min(window.devicePixelRatio||1,1.5);
       const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));
       if(element.width!==w||element.height!==h){element.width=w;element.height=h;}
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.clearRect(0,0,width,height);
-      const light=document.documentElement.classList.contains('light');
-      const palette=light?dayPalette:nightPalette;
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+      const light=document.documentElement.classList.contains('light'),palette=light?day:night;
       const time=clock.current;
       const project=(x:number,y:number,z:number)=>{
         const k=6/(6-z);
-        return [width*.5+x*width*.375*k,height*.5+y*height*.235*k];
+        return [width*.5+x*width*.32*k,height*.5+y*height*.181*k];
       };
-      // A faint exhibition rig anchors the floating form without blocking any poster.
-      ctx.strokeStyle=light?'rgba(68,76,77,.16)':'rgba(194,188,173,.15)';
-      ctx.lineWidth=.8;
-      ctx.beginPath();
-      for(const x of [width*.14,width*.86]){ctx.moveTo(x,height*.045);ctx.lineTo(x,height*.955);}
-      ctx.stroke();
-      for(const y of [height*.045,height*.955]){
-        ctx.beginPath();ctx.ellipse(width*.5,y,width*.36,Math.max(3,height*.014),0,0,Math.PI*2);ctx.stroke();
+      // Soft particle volumes behind the reflective crystalline form.
+      for(let level=0;level<9;level++){
+        const a=level*2.4+time*.24,cy=(level-4)*.53;
+        const [x,y]=project(Math.cos(a)*.73,cy,Math.sin(a)*.30);
+        const radius=Math.max(12,Math.min(width*.25,height*.15));
+        const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
+        halo.addColorStop(0,palette[level%5]+(light?'30':'48'));
+        halo.addColorStop(.42,palette[level%5]+(light?'12':'23'));
+        halo.addColorStop(1,palette[level%5]+'00');
+        ctx.fillStyle=halo;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
       }
-      // Layer small translucent particles by depth and material; no per-point gradients.
-      const batches=Array.from({length:3*5*2},()=>new Path2D());
-      const count=width<310?3200:points.length;
+      const clouds=Array.from({length:4*5*2},()=>new Path2D());
+      const count=width<310?4200:particles.length;
       for(let i=0;i<count;i++){
-        const p=points[i],q=corePosition(p,time);
-        const [x,y]=project(q.x,q.y,q.z);
-        const depth=Math.max(0,Math.min(2,Math.floor((q.z+.65)/1.3*3)));
-        const material=Math.min(4,Math.floor((.5+.5*Math.sin(p.u*2+p.v*.7+time*.45))*4.99));
-        const bright=p.grain>.82&&!p.mist?1:0;
-        const radius=p.size*(width<310?.64:.85)*(p.mist?.65:1)*(1+q.z*.16);
-        const batch=batches[(depth*5+material)*2+bright];
+        const p=particles[i],q=cloudPosition(p,time),[x,y]=project(...q);
+        const depth=clamp(Math.floor((q[2]+1.5)/3*4),0,3);
+        const bright=p.grain>.88?1:0;
+        const radius=p.size*(width<310?.67:.86)*(1+q[2]*.10);
+        const batch=clouds[(depth*5+p.band)*2+bright];
         batch.moveTo(x+radius,y);batch.arc(x,y,radius,0,Math.PI*2);
       }
-      for(let depth=0;depth<3;depth++)for(let material=0;material<5;material++)for(let bright=0;bright<2;bright++){
-        ctx.fillStyle=palette[material];
-        ctx.globalAlpha=(bright?.74:.26)+depth*.10;
-        ctx.fill(batches[(depth*5+material)*2+bright]);
+      const paintCloud=(from:number,to:number)=>{
+        for(let depth=from;depth<to;depth++)for(let band=0;band<5;band++)for(let bright=0;bright<2;bright++){
+          ctx.fillStyle=palette[band];ctx.globalAlpha=(bright?.64:.19)+depth*.065;
+          ctx.fill(clouds[(depth*5+band)*2+bright]);
+        }
+        ctx.globalAlpha=1;
+      };
+      paintCloud(0,3);
+      ctx.lineWidth=.65;
+      for(let branch=0;branch<7;branch++){
+        const phase=branch*2.39996+time*.25;
+        ctx.strokeStyle=palette[branch%5];ctx.globalAlpha=light?.20:.36;ctx.beginPath();
+        for(let i=0;i<=80;i++){
+          const t=i/80,a=t*11.5+phase,spread=.64+.16*Math.sin(t*28+branch);
+          const [x,y]=project(Math.cos(a)*spread,(t-.5)*4.95,Math.sin(a)*spread);
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
       }
-      // Loose filaments and flecks lift from the lower boundary to the top.
-      ctx.fillStyle=palette[2];
-      for(const p of drift){
-        const t=(p.phase+time*.062)%1,theta=p.angle+t*5+time*.2;
-        const spread=p.radius*(.8+.3*Math.sin(t*12+p.angle));
-        const [x,y]=project(Math.cos(theta)*spread,(.5-t)*3.85,Math.sin(theta)*spread*.6);
-        ctx.globalAlpha=.35*Math.min(1,t*8,(1-t)*8);
-        ctx.fillRect(x,y,1,1.7);
+      ctx.globalAlpha=1;
+      const vertices=crystalVertices(time),screen=vertices.map(q=>project(...q));
+      const faces=coreFaces.map(face=>({face,z:face.indices.reduce((sum,id)=>sum+vertices[id][2],0)/4})).sort((a,b)=>a.z-b.z);
+      // Irregular glass plates with depth and iridescent material highlights.
+      for(const {face} of faces){
+        const ids=face.indices,[a,b,c,d]=ids.map(i=>vertices[i]);
+        const ux=c[0]-a[0],uy=c[1]-a[1],uz=c[2]-a[2],vx=d[0]-b[0],vy=d[1]-b[1],vz=d[2]-b[2];
+        let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+        const length=Math.hypot(nx,ny,nz);
+        if(length<1e-9||nz<=0)continue;
+        nx/=length;ny/=length;nz/=length;
+        const diffuse=Math.max(0,-nx*.4-ny*.5+nz*.76),rim=Math.pow(1-clamp(nz,0,1),2);
+        const spec=Math.pow(Math.max(0,-nx*.23-ny*.27+nz*.935),25);
+        const wave=.5+.5*Math.sin(a[1]*2.7+a[0]*4+time*.55+nx*1.4);
+        const cool=light?[110,136,143]:[99,174,209],warm=light?[197,178,173]:[239,137,188];
+        const rgb=cool.map((v,i)=>Math.round(clamp(lerp(v,warm[i],wave)*(.58+.58*diffuse)+rim*(light?27:62)+spec*(light?70:92),0,255)));
+        const alpha=.83+.13*rim;
+        ctx.fillStyle='rgba('+rgb.join(',')+','+alpha+')';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.65;
+        ctx.beginPath();ids.forEach((id,j)=>{const [x,y]=screen[id];if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+        ctx.closePath();ctx.fill();ctx.stroke();
+      }
+      paintCloud(3,4);
+      for(let i=0;i<84;i++){
+        const p=particles[i*17],q=cloudPosition(p,time),[x,y]=project(...q);
+        const a=p.angle+time*.4,s=(1.5+3*p.grain)*(width<310?.65:1);
+        ctx.fillStyle=palette[(p.band+2)%5];ctx.globalAlpha=.36+.28*p.grain;
+        ctx.beginPath();ctx.moveTo(x+Math.cos(a)*s,y+Math.sin(a)*s);
+        ctx.lineTo(x+Math.cos(a+2.15)*s*.7,y+Math.sin(a+2.15)*s*.7);
+        ctx.lineTo(x+Math.cos(a+4.1)*s*.8,y+Math.sin(a+4.1)*s*.8);ctx.closePath();ctx.fill();
       }
       ctx.globalAlpha=1;
     };
     const loop=(time:number)=>{
       if(document.hidden){frame=0;return;}
-      if(!last||time-last>=40){
-        clock.current=(clock.current+(last?Math.min(70,time-last):0)/1000);
-        last=time;draw();
-      }
+      if(!last||time-last>=42){clock.current+=(last?Math.min(80,time-last):0)/1000;last=time;draw();}
       frame=requestAnimationFrame(loop);
     };
     const sync=()=>{

@@ -1219,13 +1219,13 @@ html.light #work .work-spiral-stage { background-image: url('./assets/work-exhib
   50% { transform:rotateX(-2deg) rotateZ(.5deg); }
 }
 .work-spiral-sculpture {
-  position:absolute; top:2%; bottom:2%; left:50%; width:clamp(210px,43vw,540px); height:96%;
+  position:absolute; top:2%; bottom:2%; left:50%; width:clamp(230px,49vw,610px); height:96%;
   transform:translateX(-50%); pointer-events:none;
 }
 .work-spiral-tile { transition: opacity .2s ease; }
 .work-spiral-tile .work-spiral-caption { --caption-base:clamp(11px,1.25vw,16px); --caption-featured:clamp(14px,2vw,21px); }
 @media(max-width:767px) {
-  .work-spiral-sculpture { width:clamp(175px,57vw,350px); }
+  .work-spiral-sculpture { width:clamp(185px,66vw,380px); }
   .work-spiral-world { top:54%; }
 }
 @media(max-height:550px) {
