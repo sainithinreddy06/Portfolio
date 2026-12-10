@@ -204,8 +204,8 @@ html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering, html.light #engineering { --chapter-bg: var(--bg-primary); --chapter-accent: var(--accent-primary); }
-#architecture { --chapter-bg: #141e26; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
-html.light #architecture { --chapter-bg: #f3f0e7; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .055); --draft-major: rgb(74 99 111 / .10); }
+#architecture { --chapter-bg: #151a1f; --chapter-accent: #adc2bf; --architecture-dot: rgb(166 186 192 / .14); }
+html.light #architecture { --chapter-bg: #f4f5f2; --chapter-accent: #355e59; --architecture-dot: rgb(83 101 101 / .16); }
 #experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
 html.light #experience { --chapter-bg: #faf7f2; --chapter-accent: #785e46; }
 #resume { --chapter-bg: #191916; --chapter-accent: #c6c2b0; }
@@ -274,21 +274,16 @@ html.light #work article[data-project-id="traffiq"] { --project-surface: #f0f2f5
 html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f8f4eb; --chapter-accent: #765723; }
 
 /* Engineering uses the original full precision grid in both themes. */
-/* Technical drafting studio — a static schematic sheet behind the poster gallery. */
+/* A quiet software-design canvas; abstract service connections stay at the margins. */
 #architecture {
   background-color: var(--chapter-bg);
-  background-image:
-    url('./assets/architecture-drafting-board.svg'),
-    linear-gradient(var(--draft-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--draft-major) 1px, transparent 1px),
-    linear-gradient(var(--draft-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
-  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: center, center, center, center, center;
-  background-repeat: no-repeat, repeat, repeat, repeat, repeat;
+  background-image: url('./assets/architecture-drafting-board.svg'), radial-gradient(circle, var(--architecture-dot) .8px, transparent 1.1px);
+  background-size: 100% 100%, 24px 24px;
+  background-position: center;
+  background-repeat: no-repeat, repeat;
 }
-@media (max-width: 600px) {
-  #architecture { background-size: auto 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+@media (max-width: 700px) {
+  #architecture { background-image: radial-gradient(circle, var(--architecture-dot) .8px, transparent 1.1px); background-size: 24px 24px; background-repeat: repeat; }
 }
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
@@ -1061,7 +1056,7 @@ html.light .architecture-simulation[data-project="vidyavistaar"] { --flow-accent
 .architecture-workflow-dialog {
   width:min(96vw,66rem);
   background-color:var(--chapter-bg);
-  background-image:linear-gradient(var(--draft-minor) 1px, transparent 1px), linear-gradient(90deg,var(--draft-minor) 1px,transparent 1px);
+  background-image:radial-gradient(circle, var(--architecture-dot) .8px, transparent 1.1px);
   background-size:24px 24px;
   background-position:center;
 }
