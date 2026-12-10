@@ -134,11 +134,11 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono font-medium tracking-wider text-[var(--text-primary)] hover:underline transition-colors cursor-pointer"
                 aria-label={`View source repository for ${project.name} on GitHub`}
               >
                 <Github className="w-3.5 h-3.5 shrink-0" />
-                <span>CODE</span>
+                <span>GITHUB REPO</span>
                 <span aria-hidden="true" className="text-[11px] text-[var(--text-muted)]">&#8599;</span>
               </a>
             )}

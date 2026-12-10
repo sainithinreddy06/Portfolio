@@ -23,6 +23,7 @@ const knownLiveDemoUrls: Record<string, string> = {
 
 export const SelectedWork: React.FC = () => {
   const {
+    content,
     projects,
     isLoadingProjects,
     projectsError,
@@ -131,9 +132,11 @@ export const SelectedWork: React.FC = () => {
       ? 'A public heat-safety frontend prototype combining place discovery, weather context, nearby map information, and sourced public-health references. Scientific risk layers and official relief inventories depend on separately configured, validated provider data.'
       : null);
 
-    const displayProject = displayedDescription
-      ? { ...project, description: displayedDescription }
-      : project;
+    const displayProject = {
+      ...project,
+      description: displayedDescription ?? project.description,
+      githubUrl: project.githubUrl || content.caseStudies[project.caseStudySlug || project.id]?.repoUrl,
+    };
 
     return (
       <ProjectShowcase
