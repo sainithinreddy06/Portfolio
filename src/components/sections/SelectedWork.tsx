@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { usePortfolio } from '../../content';
+import { initialPortfolioContent, usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Github } from '../common/SocialIcons';
@@ -132,10 +132,14 @@ export const SelectedWork: React.FC = () => {
       ? 'A public heat-safety frontend prototype combining place discovery, weather context, nearby map information, and sourced public-health references. Scientific risk layers and official relief inventories depend on separately configured, validated provider data.'
       : null);
 
+    // These five public links are editorial content. Never infer URLs for discovered projects.
+    const curatedRepo = featuredProjectIds.has(projectId) || learningExperimentIds.has(projectId)
+      ? initialPortfolioContent.projects.find(item => item.id === projectId)?.githubUrl
+      : undefined;
     const displayProject = {
       ...project,
       description: displayedDescription ?? project.description,
-      githubUrl: project.githubUrl || content.caseStudies[project.caseStudySlug || project.id]?.repoUrl,
+      githubUrl: curatedRepo || project.githubUrl || content.caseStudies[project.caseStudySlug || project.id]?.repoUrl,
     };
 
     return (
