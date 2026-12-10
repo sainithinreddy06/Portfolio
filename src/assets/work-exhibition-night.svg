@@ -1,22 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1600" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" preserveAspectRatio="none">
 <defs>
- <linearGradient id="wall" x1="0" x2="1"><stop stop-color="#151515"/><stop offset=".22" stop-color="#242321"/><stop offset=".51" stop-color="#20201f"/><stop offset=".8" stop-color="#181817"/><stop offset="1" stop-color="#111111"/></linearGradient>
- <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#232220"/><stop offset="1" stop-color="#121211"/></linearGradient>
- <linearGradient id="plinth" x1="0" x2="1"><stop stop-color="#171716"/><stop offset=".5" stop-color="#38342e"/><stop offset="1" stop-color="#171716"/></linearGradient>
- <radialGradient id="ambient"><stop stop-color="#d9c09a" stop-opacity=".13"/><stop offset=".65" stop-color="#d9c09a" stop-opacity=".04"/><stop offset="1" stop-color="#d9c09a" stop-opacity="0"/></radialGradient>
- <radialGradient id="pool"><stop stop-color="#d9b78c" stop-opacity=".23"/><stop offset="1" stop-color="#d9b78c" stop-opacity="0"/></radialGradient>
- <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9c29b" stop-opacity=".16"/><stop offset=".58" stop-color="#d9c29b" stop-opacity=".035"/><stop offset="1" stop-color="#d9c29b" stop-opacity="0"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#141413"/><stop offset=".5" stop-color="#292824"/><stop offset="1" stop-color="#141413"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#292824"/><stop offset="1" stop-color="#171716"/></linearGradient>
+<radialGradient id="pool"><stop stop-color="#c7aa82" stop-opacity="0.17"/><stop offset="1" stop-color="#c7aa82" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="1440" height="1600" fill="url(#wall)"/>
-<ellipse cx="720" cy="700" rx="650" ry="820" fill="url(#ambient)"/>
-<path d="M0 0H1440V42H0Z" fill="#10100f"/>
-<path d="M104 1350V388C104 253 190 174 305 174V194C205 199 127 280 127 388V1350Z" fill="#121211" opacity=".55"/>
-<path d="M1440 306C1326 308 1263 409 1263 551V1390H1440Z" fill="#10100f"/>
-<path d="M1440 254C1292 257 1214 383 1214 551V1390H1263V551C1263 409 1326 308 1440 306Z" fill="#302e2a" opacity=".55"/>
-<g opacity=".82"><path d="M235 62L60 685H420Z" fill="url(#beam)"/><path d="M720 62L470 930H970Z" fill="url(#beam)"/><path d="M1205 62L1020 760H1390Z" fill="url(#beam)"/></g>
-<g fill="#292723" stroke="#4a443b" stroke-width="1"><rect x="223" y="16" width="24" height="50" rx="4"/><rect x="708" y="16" width="24" height="50" rx="4"/><rect x="1193" y="16" width="24" height="50" rx="4"/></g>
-<g fill="#d5b78a" opacity=".77"><ellipse cx="235" cy="66" rx="10" ry="3"/><ellipse cx="720" cy="66" rx="10" ry="3"/><ellipse cx="1205" cy="66" rx="10" ry="3"/></g>
-<path d="M0 1390H1440V1600H0Z" fill="url(#floor)"/>
-<g stroke="#756b5a" opacity=".13" fill="none"><path d="M0 1390H1440M0 1480H1440M0 1560H1440M720 1390L80 1600M720 1390L420 1600M720 1390V1600M720 1390L1020 1600M720 1390L1360 1600"/></g>
-<ellipse cx="720" cy="1470" rx="615" ry="103" fill="url(#pool)"/>
+<rect width="1440" height="850" fill="url(#wall)"/>
+<path d="M0 0H155L228 620H0Z M1440 0H1285L1212 620H1440Z" fill="#141413" opacity=".50"/>
+<path d="M155 0L228 620M1285 0L1212 620M390 0V620M1050 0V620" stroke="#48443b" stroke-width="1.5" opacity=".45"/>
+<path d="M0 620H1440V850H0Z" fill="url(#floor)"/>
+<path d="M0 850L450 620M1440 850L990 620M0 685H1440" stroke="#514c40" stroke-width="1.2" opacity=".22" fill="none"/>
+<ellipse cx="720" cy="360" rx="570" ry="370" fill="url(#pool)"/>
+<ellipse cx="720" cy="729" rx="455" ry="72" fill="#080807" opacity=".18"/>
+<path d="M420 699V718C420 775 1020 775 1020 718V699Z" fill="#26251f"/>
+<ellipse cx="720" cy="699" rx="300" ry="48" fill="#343129" stroke="#544b3f" stroke-width="1.5"/>
+<ellipse cx="720" cy="699" rx="275" ry="37" fill="none" stroke="#5b5141" opacity=".46"/>
+<path d="M400 21H1040" stroke="#97856b" stroke-width="4" stroke-linecap="round" opacity=".45"/>
 </svg>

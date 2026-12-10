@@ -5,7 +5,8 @@ import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, getSpiralRollOffset, getSpiralReleasePosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress } from './workSpiralGeometry';
+import { WorkSculpture } from './WorkSculpture';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, getSpiralRollOffset, getSpiralReleasePosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralPosterYaw } from './workSpiralGeometry';
 import { getPosterImageUrl, isGalleryPosterUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
@@ -212,30 +213,32 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
       {!reducedMotion && <div className="work-spiral-scroll-track" style={{'--spiral-travel': Math.max(0, count - 1)} as React.CSSProperties}>
         <p className="sr-only">Scroll or drag to roll the spiral, or tab to a project poster and press Enter to open it.</p>
         <div className="work-spiral-sticky">
-        <div ref={stage} className="work-spiral-stage" style={{ "--spiral-span": Math.max(0, getSpiralPanelCount(count) - 1) } as React.CSSProperties} data-dragging={dragPosition !== null} data-idle={inView && !idlePaused && detailIndex < 0 && dragPosition === null}
+        <div ref={stage} className="work-spiral-stage" style={{ "--spiral-span": Math.max(0, (getSpiralPanelCount(count) - 1) * SLOTS_PER_PROJECT) } as React.CSSProperties} data-dragging={dragPosition !== null} data-idle={inView && !idlePaused && detailIndex < 0 && dragPosition === null}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(event) => finish(event)}
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
           onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
           onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
+          <WorkSculpture running={inView && !idlePaused && detailIndex < 0 && dragPosition === null} />
           <div className="work-spiral-world">
             <div className="work-spiral-rotor" style={{ transform: 'translateY(calc(' + getSpiralRollOffset(position, count) + ' * var(--spiral-pitch))) rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
             {getSpiralSlots(count).map((slot) => {
               const index = slot / SLOTS_PER_PROJECT;
-              const project = Number.isInteger(index) ? projects[index] : undefined;
+              const project = projects[index];
               const pose = getSpiralPose(slot, 0, count);
-              const shade = getSpiralFaceShade(pose.angle - position * SPIRAL_STEP);
-              const feature = project ? getSpiralFeatureProgress(index, position) : 0;
+              const angle = pose.angle - position * SPIRAL_STEP;
+              const yaw = getSpiralPosterYaw(angle);
+              const shade = getSpiralFaceShade(angle + yaw);
+              const rear = Math.max(0, Math.min(1, (1 + Math.cos(angle * Math.PI / 180)) * 5));
+              const feature = getSpiralFeatureProgress(index, position);
               return <div key={slot} data-spiral-slot={slot} className="work-spiral-tile" style={{
-                transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius))',
+                transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius)) rotateY(' + yaw + 'deg)',
+                opacity: rear,
                 '--spiral-shade': shade * (1 - feature),
                 '--spiral-feature': feature,
-                '--spiral-label-opacity': getSpiralLabelOpacity(pose.angle - position * SPIRAL_STEP),
+                '--spiral-label-opacity': getSpiralLabelOpacity(angle + yaw),
               } as React.CSSProperties}>
-                {project ? <>
-                  {cover(project, index)}
-                  <span className="work-spiral-caption" aria-hidden="true">{project.name}</span>
-                </> : <div className="work-spiral-face work-spiral-empty" aria-hidden="true" />}
-                <div className="work-spiral-face work-spiral-back" aria-hidden="true" />
+                {cover(project, index)}
+                <span className="work-spiral-caption" aria-hidden="true">{project.name}</span>
               </div>;
             })}
             </div>

@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, SPIRAL_DUMMY_TARGET, getSpiralPanelCount, SLOT_STEP, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralRollOffset, getSpiralReleasePosition } from '../src/components/sections/workSpiralGeometry.ts';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SPIRAL_STEP, SLOTS_PER_PROJECT, getSpiralPanelCount, SLOT_STEP, scrollSpiralPosition, settleSpiralPosition, applySpiralSelection, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralRollOffset, getSpiralReleasePosition, getSpiralPosterYaw } from '../src/components/sections/workSpiralGeometry.ts';
 test('projects are 135 degrees apart and the full helix stays vertically centered', () => {
   assert.equal(SPIRAL_STEP, 135); assert.equal(SLOTS_PER_PROJECT, 6);
-  assert.equal(SLOT_STEP, 22.5); assert.equal(SPIRAL_DUMMY_TARGET, 30);
+  assert.equal(SLOT_STEP, 22.5);
   for (let i = 0; i < 5; i++) {
     assert.deepEqual(getSpiralPose(i*6, i, 5), {angle: 0, y: i*6 - 12});
     assert.equal(getSpiralPose(i*6+6, i, 5).angle, 135);
     assert.equal(getSpiralPose(i*6+1, i, 5).angle, 22.5);
   }
-  assert.equal(getSpiralSlots(5).length, 35);
-  assert.equal(getSpiralPose(-5, 0, 5).y, -17);
-  assert.equal(getSpiralPose(29, 4, 5).y, 17);
+  assert.deepEqual(getSpiralSlots(5), [0,6,12,18,24]);
+  assert.equal(getSpiralPose(0, 0, 5).y, -12);
+  assert.equal(getSpiralPose(24, 4, 5).y, 12);
   assert.equal(getSpiralSlots(5).filter(slot => slot >= 0 && slot <= 24 && slot % SLOTS_PER_PROJECT === 0).length, 5);
 });
 test('native scroll drives a bounded reversible position', () => {
@@ -31,7 +31,7 @@ test('native scroll drives a bounded reversible position', () => {
   assert.deepEqual(getSpiralSlots(0), []);
   for (let i=0; i<30; i++) {
     const slots = getSpiralSlots(30);
-    assert.ok(slots.includes(i*6) && slots.length === 175);
+    assert.ok(slots.includes(i*6) && slots.length === 30);
   }
 });
 test('manual rotation does not require a page jump and preserves the scroll endpoints', () => {
@@ -63,18 +63,19 @@ test('project captions appear below front-facing covers and disappear behind the
   assert.ok(getSpiralLabelOpacity(60) > 0 && getSpiralLabelOpacity(60) < 1);
 });
 
-test('about 30 dummy panels with all projects preserved and balanced decorative ends', () => {
+test('one unique slot per real project, with no dummy panels', () => {
   for (let count = 1; count <= 30; count++) {
     const slots = getSpiralSlots(count);
     assert.equal(slots.length, getSpiralPanelCount(count));
-    if (count <= 7) assert.equal(slots.length, count + 30);
+    assert.equal(slots.length, count);
+    assert.equal(new Set(slots).size, count);
     assert.equal(slots.filter(slot => slot >= 0 && slot <= (count - 1) * 6 && slot % 6 === 0).length, count);
     assert.equal(getSpiralPose(slots[0], 0, count).y, -getSpiralPose(slots[slots.length - 1], 0, count).y);
   }
 });
 
 
-test('only the current front-facing project enlarges smoothly to twice normal size', () => {
+test('only the current front-facing project enlarges smoothly', () => {
   assert.equal(getSpiralFeatureProgress(2, 2), 1);
   assert.equal(getSpiralFeatureProgress(2, 2.5), 0);
   assert.equal(getSpiralFeatureProgress(2, 2 + 1/3) < 1e-12, true);
@@ -111,4 +112,12 @@ test('drag release glides in the travel direction and stays in bounds',()=>{
   assert.equal(getSpiralReleasePosition(3.9,1,5),4);
   assert.equal(getSpiralReleasePosition(.1,-1,5),0);
   assert.equal(getSpiralReleasePosition(2.2,0,5),2);
+});
+
+test('posters turn toward the visitor without changing their spiral spacing', () => {
+  for(let angle=-720;angle<=720;angle++) {
+    const wrapped=((angle+180)%360+360)%360-180;
+    assert.ok(Math.abs(wrapped+getSpiralPosterYaw(angle))<=50.4+1e-9);
+    assert.ok(Math.abs(getSpiralPosterYaw(angle)-getSpiralPosterYaw(angle+360))<1e-9);
+  }
 });

@@ -583,7 +583,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   --chapter-bg: #20201f;
   --chapter-accent: #e1c7a0;
   background-color: var(--chapter-bg);
-  background-image: url('./assets/work-exhibition-night.svg');
+  background-image: none;
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
@@ -591,7 +591,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 html.light #work {
   --chapter-bg: #d7d5cf;
   --chapter-accent: #3d423f;
-  background-image: url('./assets/work-exhibition-day.svg');
+  background-image: none;
 }
 #work .work-spiral-footer button {
   background-color: color-mix(in srgb, var(--chapter-bg) 92%, var(--text-primary));
@@ -612,12 +612,12 @@ html.light #work {
 .work-spiral-footer button, .work-spiral-dialog-bar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--text-primary); }
 .work-spiral-footer button:disabled { opacity: .35; cursor: default; }
 .work-spiral-stage {
-  --spiral-radius: clamp(96px, 27vw, 340px);
-  --spiral-pitch: clamp(13px, 1.8vw, 22px);
-  --spiral-tile-width: clamp(46px, 10vw, 125px);
+  --spiral-radius: clamp(115px, 29vw, 365px);
+  --spiral-pitch: clamp(17px, 2vw, 24px);
+  --spiral-tile-width: clamp(160px, 23vw, 280px);
   --spiral-tile-height: calc(var(--spiral-tile-width) * .68);
   position: relative;
-  height: clamp(320px, 70svh, 720px);
+  height: clamp(380px, 75svh, 740px);
   perspective: max(1250px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.15)); perspective-origin: 50% 50%;
   overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
 }
@@ -638,8 +638,8 @@ html.light #work {
 .work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .work-spiral-project, .work-spiral-empty { transform: translateZ(2px); }
 .work-spiral-tile {
-  --spiral-feature-width: calc(var(--spiral-tile-width) * var(--spiral-feature, 0));
-  --spiral-feature-height: calc(var(--spiral-tile-height) * var(--spiral-feature, 0));
+  --spiral-feature-width: calc(var(--spiral-tile-width) * .45 * var(--spiral-feature, 0));
+  --spiral-feature-height: calc(var(--spiral-tile-height) * .45 * var(--spiral-feature, 0));
   --spiral-lift: calc(16px * var(--spiral-feature, 0));
 }
 .work-spiral-tile :is(.work-spiral-project, .work-spiral-back) {
@@ -745,7 +745,7 @@ html.light #work .work-spiral-footer {
   #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child { gap: 1rem; }
 }
 @media (max-width: 767px) {
-  .work-spiral-stage { --spiral-radius: clamp(86px, 29vw, 205px); --spiral-tile-width: clamp(32px, 10.5vw, 80px); --spiral-pitch: clamp(12px, 2vw, 17px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
+  .work-spiral-stage { --spiral-radius: clamp(98px, 31vw, 230px); --spiral-tile-width: clamp(115px, 35vw, 210px); --spiral-pitch: clamp(12px, 2.8vw, 19px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
 }
 
 .work-spiral-cover-art { display: block; width: 100%; height: 100%; pointer-events: none; }
@@ -1205,3 +1205,27 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 
 @media (max-height: 550px) { .work-spiral-stage { height: max(220px, calc(100svh - 132px)); } }
 @media (prefers-reduced-motion: reduce) { .work-spiral-sticky { position: static; } .work-spiral-scroll-track::after { height: 0; } }
+
+/* Work: one actual poster per project, rolling through a restrained sculpture studio. */
+#work .work-spiral-stage {
+  background: var(--chapter-bg) url('./assets/work-exhibition-night.svg') center / 100% 100% no-repeat;
+  border: 1px solid var(--chapter-stroke);
+  border-radius: 6px;
+}
+html.light #work .work-spiral-stage { background-image: url('./assets/work-exhibition-day.svg'); }
+.work-spiral-world { top: 59%; }
+.work-spiral-sculpture {
+  position:absolute; top:28%; left:50%; width:clamp(155px,27vw,340px); height:auto; aspect-ratio:1;
+  transform:translate(-50%,-50%); pointer-events:none;
+}
+.work-spiral-tile { transition: opacity .2s ease; }
+.work-spiral-tile .work-spiral-caption { --caption-base:clamp(11px,1.25vw,16px); --caption-featured:clamp(14px,2vw,21px); }
+@media(max-width:767px) {
+  .work-spiral-sculpture { width:clamp(140px,43vw,240px); top:25%; }
+  .work-spiral-world { top:60%; }
+}
+@media(max-height:550px) { .work-spiral-sculpture { width:clamp(90px,22vh,180px); } }
+@media(forced-colors:active) {
+  #work .work-spiral-stage, html.light #work .work-spiral-stage { background:Canvas; }
+  .work-spiral-sculpture { display:none; }
+}

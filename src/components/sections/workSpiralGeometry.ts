@@ -1,11 +1,8 @@
 export const SPIRAL_STEP = 135;
 export const SLOTS_PER_PROJECT = 6;
 export const SLOT_STEP = SPIRAL_STEP / SLOTS_PER_PROJECT;
-export const SPIRAL_DUMMY_TARGET = 30;
-
 export function getSpiralPanelCount(count: number) {
-  // Preserve the real projects and their 135-degree spacing as the collection grows.
-  return count <= 0 ? 0 : Math.max(count + SPIRAL_DUMMY_TARGET, (count - 1) * SLOTS_PER_PROJECT + 1);
+  return Math.max(0, count);
 }
 
 export function clampSpiral(position: number, count: number) {
@@ -14,15 +11,12 @@ export function clampSpiral(position: number, count: number) {
 
 // Each panel is tangent to the same cylinder and advances along its vertical axis.
 export function getSpiralPose(slot: number, position: number, count: number) {
-  const center = Math.max(0, count - 1) * SLOTS_PER_PROJECT / 2 + (getSpiralPanelCount(count) % 2 === 0 ? .5 : 0);
+  const center = Math.max(0, count - 1) * SLOTS_PER_PROJECT / 2;
   return { angle: slot * SLOT_STEP - position * SPIRAL_STEP, y: slot - center };
 }
 
 export function getSpiralSlots(count: number) {
-  if (count <= 0) return [];
-  const length = getSpiralPanelCount(count);
-  const start = -Math.floor((length - ((count - 1) * SLOTS_PER_PROJECT + 1)) / 2);
-  return Array.from({ length }, (_, i) => start + i);
+  return Array.from({ length: getSpiralPanelCount(count) }, (_, i) => i * SLOTS_PER_PROJECT);
 }
 
 // Invert the perspective projection of a front-facing poster at the viewport's center.
@@ -84,4 +78,10 @@ export function getSpiralRollOffset(position: number, count: number) {
 export function getSpiralReleasePosition(position: number, velocity: number, count: number) {
   const glide = Math.max(-.7, Math.min(.7, velocity * 150));
   return Math.round(clampSpiral(position + glide, count));
+}
+
+// Turn each actual poster partly toward the visitor without changing its helical path.
+export function getSpiralPosterYaw(angle: number) {
+  const wrapped = ((angle + 180) % 360 + 360) % 360 - 180;
+  return -wrapped * .72;
 }
