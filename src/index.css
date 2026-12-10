@@ -1238,3 +1238,34 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
   #work .work-spiral-stage, html.light #work .work-spiral-stage { background:transparent; }
   .work-spiral-sculpture { display:none; }
 }
+
+/* Active project information follows the same selection as the spiral. */
+.work-feature-details {
+  position: relative;
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: .75rem 1rem;
+}
+.work-feature-copy { flex: 1 1 22rem; min-width: 0; animation: work-feature-reveal .32s ease both; }
+.work-feature-copy h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.1; margin: .35rem 0; font-weight: 650; }
+.work-feature-copy p { max-width: 58ch; color: var(--text-secondary); font-size: .9rem; line-height: 1.5; }
+.work-feature-copy .work-feature-index, .work-feature-copy .work-feature-stack { font-family: monospace; font-size: .75rem; }
+.work-feature-stack { margin-top: .5rem; }
+.work-feature-actions { display: flex; align-items: center; gap: .4rem 1rem; flex-wrap: wrap; }
+.work-feature-actions :is(a, button) { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .875rem; text-decoration: underline; text-underline-offset: .25em; }
+#work .work-spiral-sticky .work-spiral-stage { height: clamp(260px, 55svh, 600px); }
+#work .work-spiral-motion-control { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+@keyframes work-feature-reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  .work-feature-details { gap: .25rem; align-items: flex-start; }
+  #work .work-spiral-sticky .work-spiral-stage { height: clamp(220px, 42svh, 420px); }
+}
+@media (max-height: 600px) {
+  #work .work-spiral-sticky { position: relative; top: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .work-feature-copy { animation: none; } }
