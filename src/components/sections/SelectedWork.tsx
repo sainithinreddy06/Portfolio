@@ -233,6 +233,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
               return <div key={slot} data-spiral-slot={slot} className="work-spiral-tile" style={{
                 transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius)) rotateY(' + yaw + 'deg)',
                 opacity: rear,
+                pointerEvents: rear < .12 ? 'none' : undefined,
                 '--spiral-shade': shade * (1 - feature),
                 '--spiral-feature': feature,
                 '--spiral-label-opacity': getSpiralLabelOpacity(angle + yaw),
