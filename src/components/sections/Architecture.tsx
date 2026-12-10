@@ -102,8 +102,8 @@ export const Architecture: React.FC = () => {
 
   return (
     <section id="architecture" aria-label="System Architecture" className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="mb-10">
+      <div className="architecture-drafting-sheet">
+        <div className="architecture-sheet-heading mb-10">
           <EngineeringModeBadge
             componentName="ArchitectureSection"
             notes="Project Workflow Diagrams · Accessible HTML Flows"

@@ -274,8 +274,12 @@ html.light #work article[data-project-id="traffiq"] { --project-surface: #f0f2f5
 html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f8f4eb; --chapter-accent: #765723; }
 
 /* Engineering uses the original full precision grid in both themes. */
-/* Technical drafting studio — a static schematic sheet behind the poster gallery. */
+/* Technical drafting studio: a framed drawing sheet, not a viewport-wide wallpaper. */
 #architecture {
+  background-color: var(--bg-primary);
+  background-image: none;
+}
+#architecture > .architecture-drafting-sheet {
   background-color: var(--chapter-bg);
   background-image:
     url('./assets/architecture-drafting-board.svg'),
@@ -283,12 +287,38 @@ html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f
     linear-gradient(90deg, var(--draft-major) 1px, transparent 1px),
     linear-gradient(var(--draft-minor) 1px, transparent 1px),
     linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
-  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: center, center, center, center, center;
+  background-size: 100% 100%, 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+  background-position: center;
   background-repeat: no-repeat, repeat, repeat, repeat, repeat;
+  width: calc(100% - clamp(2rem, 6vw, 6rem));
+  max-width: 86rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 1px solid var(--chapter-stroke);
+  border-radius: 12px;
 }
-@media (max-width: 600px) {
-  #architecture { background-size: auto 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+#architecture > .architecture-drafting-sheet > .architecture-sheet-heading {
+  max-width: 67%;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media(max-width:900px) {
+  #architecture > .architecture-drafting-sheet { padding: 2rem 1.75rem; }
+  #architecture > .architecture-drafting-sheet > .architecture-sheet-heading { max-width: 75%; }
+}
+@media(max-width:600px) {
+  #architecture > .architecture-drafting-sheet {
+    width: calc(100% - 1.5rem);
+    padding: 1.5rem 1rem;
+    background-image: linear-gradient(var(--draft-major) 1px, transparent 1px), linear-gradient(90deg, var(--draft-major) 1px, transparent 1px), linear-gradient(var(--draft-minor) 1px, transparent 1px), linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+    background-repeat: repeat;
+    outline: 1px solid var(--chapter-stroke);
+    outline-offset: -6px;
+  }
+  #architecture > .architecture-drafting-sheet > .architecture-sheet-heading { max-width: 100%; }
+}
+@media (forced-colors: active) {
+  #architecture > .architecture-drafting-sheet { background: Canvas; border-color: CanvasText; outline-color: CanvasText; }
 }
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
