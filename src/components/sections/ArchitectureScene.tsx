@@ -99,7 +99,7 @@ export function ArchitectureScene({projectId,nodes,activeIndex,transferring,runn
           <path d={route(i)} stroke="var(--scene-edge)" strokeWidth="12" strokeLinecap="round" fill="none" opacity=".2"/>
           <path d={route(i)} stroke="var(--scene-top)" strokeWidth="8" strokeLinecap="round" fill="none"/>
           <path d={route(i)} stroke="var(--flow-accent)" strokeWidth="1.5" strokeDasharray="6 6" fill="none"/>
-          {i===localActive&&transferring&&running&&[0,1,2].map(j=><g key={j} className="scene-packet"><path d="M-8 0L0 -4L8 0V5L0 9L-8 5Z" fill="var(--scene-side)" stroke="var(--flow-accent)"/><path d="M-8 0L0 -4L8 0L0 4Z" fill="var(--flow-accent)"/><animateMotion path={route(i)} dur="1s" begin={j*.16+'s'} fill="freeze"/></g>)}
+          {i===localActive&&transferring&&running&&[0,1,2].map(j=><g key={j} className="scene-packet"><path d="M-8 0L0 -4L8 0V5L0 9L-8 5Z" fill="var(--scene-side)" stroke="var(--flow-accent)"/><path d="M-8 0L0 -4L8 0L0 4Z" fill="var(--flow-accent)"/><animateMotion path={route(i)} dur="1s" begin="indefinite" fill="freeze" ref={element => { element?.beginElementAt?.(j*.16); }}/></g>)}
         </g>)}
         {localNodes.map((node,i)=>{const [x,y]=positions[i];return <g key={node.id} transform={`translate(${x} ${y})`} data-active={i===localActive} className="scene-station">
           <ellipse cx="0" cy="13" rx="77" ry="32" fill="var(--scene-shadow)" opacity=".27"/>

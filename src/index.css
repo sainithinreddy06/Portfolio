@@ -1062,7 +1062,7 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 .architecture-film-top,.architecture-film-caption { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem; padding:.55rem .75rem; color:var(--text-secondary); font:600 .68rem/1.5 var(--font-mono,monospace); }
 .architecture-film-top { border-bottom:1px solid var(--chapter-stroke); }
 .architecture-film-caption { border-top:1px solid var(--chapter-stroke); background:var(--bg-primary); }
-.architecture-film-caption strong { color:var(--text-primary); font:600 .84rem/1.3 inherit; }
+.architecture-film-caption strong { color:var(--text-primary); font-size:.84rem; font-weight:600; line-height:1.3; }
 .architecture-film-viewport { position:relative; width:100%; aspect-ratio:960 / 420; }
 .architecture-film-svg { display:block; width:100%; height:100%; overflow:hidden; }
 .scene-track { opacity:.43; transition:opacity .35s ease; }
