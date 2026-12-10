@@ -1023,3 +1023,82 @@ html.light .engineering-glass-clear { stop-color: #aab4be; stop-opacity: .14; }
 }
 @media (prefers-reduced-motion: reduce) { .architecture-poster, .architecture-flow-step { transition: none; animation: none; } .architecture-poster:hover { transform: none; } }
 @media (forced-colors: active) { .architecture-flow-board { background: Canvas; border-color: CanvasText; } }
+
+/* Animated architecture simulation — lightweight isometric SVG components. */
+.architecture-playbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding: .7rem 0; }
+.architecture-playbar > div:first-child { display:flex; flex-direction:column; gap:.35rem; min-width:0; }
+.architecture-playbar strong { font-size:1rem; overflow-wrap:anywhere; }
+.architecture-simulation-label { font:600 .7rem/1.5 var(--font-mono,monospace); letter-spacing:.06em; color:var(--text-secondary); }
+.architecture-player-controls { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+.architecture-player-controls button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-width:44px; min-height:44px; border:1px solid var(--border-card); background:var(--surface-elevated); color:var(--text-primary); border-radius:4px; cursor:pointer; font-size:.8rem; }
+.architecture-player-controls button:disabled { opacity:.45; cursor:default; }
+.architecture-player-controls .architecture-play-toggle { padding-inline:.85rem; }
+.architecture-stage-counter { font: .75rem var(--font-mono,monospace); color:var(--text-secondary); margin-inline:.3rem; }
+.architecture-progress { display:flex; gap:4px; margin:.25rem 0 1.15rem; }
+.architecture-progress span { flex:1; height:3px; background:var(--border-card); }
+.architecture-progress span[data-progress="active"] { background:var(--chapter-accent); }
+.architecture-progress span[data-progress="passed"] { background:var(--text-muted); }
+.architecture-simulation { --flow-accent:#9fc7c2; }
+.architecture-simulation[data-project="pravaah"] { --flow-accent:#8fc7cd; }
+.architecture-simulation[data-project="tapas"] { --flow-accent:#dfad70; }
+.architecture-simulation[data-project="surestep"] { --flow-accent:#9ebf9a; }
+.architecture-simulation[data-project="traffiq"] { --flow-accent:#b9c4dd; }
+.architecture-simulation[data-project="vidyavistaar"] { --flow-accent:#d4bc88; }
+html.light .architecture-simulation { --flow-accent:#36556f; }
+html.light .architecture-simulation[data-project="pravaah"] { --flow-accent:#276772; }
+html.light .architecture-simulation[data-project="tapas"] { --flow-accent:#8a521c; }
+html.light .architecture-simulation[data-project="surestep"] { --flow-accent:#41674b; }
+html.light .architecture-simulation[data-project="traffiq"] { --flow-accent:#475e87; }
+html.light .architecture-simulation[data-project="vidyavistaar"] { --flow-accent:#795b25; }
+.architecture-simulation .architecture-flow-step { animation:none; }
+.architecture-simulation .architecture-flow-node { display:flex; flex-direction:column; align-items:center; width:100%; min-height:240px; text-align:center; color:var(--text-primary); cursor:pointer; transition:border-color .3s ease, background .3s ease, transform .3s ease; }
+.architecture-simulation .architecture-flow-meta { width:100%; margin-bottom:.35rem; }
+.architecture-flow-step[data-stage-state="active"] .architecture-flow-node { border-color:var(--flow-accent); background:color-mix(in srgb,var(--bg-primary) 92%,var(--flow-accent)); box-shadow:inset 0 0 0 1px var(--flow-accent); }
+.architecture-flow-step[data-stage-state="passed"] .architecture-flow-node { border-top-color:var(--flow-accent); }
+.architecture-simulation .architecture-flow-node:hover { border-color:var(--flow-accent); }
+.architecture-machine { display:block; position:relative; width:132px; max-width:95%; color:var(--flow-accent); margin:.1rem auto .75rem; transform-origin:50% 75%; transition:transform .35s ease; }
+.architecture-machine svg { display:block; width:100%; height:auto; overflow:visible; }
+.architecture-machine-side { fill:var(--surface-elevated); stroke:currentColor; stroke-width:1.2; }
+.architecture-machine-top { fill:color-mix(in srgb,var(--surface-elevated) 85%,currentColor); stroke:currentColor; stroke-width:1.2; }
+.architecture-machine-body { fill:var(--bg-primary); stroke:currentColor; stroke-width:1.2; }
+.architecture-machine-face { fill:color-mix(in srgb,var(--bg-primary) 78%,currentColor); stroke:currentColor; stroke-width:.9; }
+.architecture-machine-trace { fill:none; stroke:currentColor; stroke-width:.8; opacity:.65; }
+.architecture-machine-icon { position:absolute; display:grid; place-items:center; width:31%; height:40%; top:29%; left:35%; transform:skewY(-7deg); }
+.architecture-machine-icon svg { width:100%; height:100%; }
+.architecture-machine-activity { opacity:0; }
+.architecture-machine[data-machine-active="true"] { transform:translateY(-5px) scale(1.045); }
+.architecture-machine[data-machine-active="true"] .architecture-machine-activity { opacity:1; animation:architecture-machine-pulse .9s linear infinite; }
+.architecture-node-title { display:block; font-size:1rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+.architecture-node-subtitle { font-size:.82rem; line-height:1.45; color:var(--text-secondary); margin-top:.25rem; }
+.architecture-node-phase { margin-top:auto; padding-top:.85rem; font:600 .65rem/1.4 var(--font-mono,monospace); color:var(--text-muted); letter-spacing:.04em; }
+.architecture-flow-step[data-stage-state="active"] .architecture-node-phase { color:var(--flow-accent); }
+.architecture-flow-step[data-stage-state="passed"] .architecture-flow-connector { color:var(--flow-accent); }
+.architecture-flow-step[data-transfer="true"] .architecture-flow-connector { color:var(--flow-accent); }
+.architecture-data-packet { position:absolute; width:10px; height:10px; z-index:2; background:var(--flow-accent); border:1px solid var(--bg-primary); border-radius:2px; }
+.architecture-flow-step[data-direction="right"] .architecture-data-packet { top:50%; left:0; animation:architecture-packet-right 1s linear both; }
+.architecture-flow-step[data-direction="left"] .architecture-data-packet { top:50%; left:100%; animation:architecture-packet-left 1s linear both; }
+.architecture-flow-step[data-direction="down"] .architecture-data-packet { left:50%; top:0; animation:architecture-packet-down 1s linear both; }
+@keyframes architecture-packet-right { from { left:0; transform:translate(-50%,-50%) rotate(45deg); } to { left:100%; transform:translate(-50%,-50%) rotate(45deg); } }
+@keyframes architecture-packet-left { from { left:100%; transform:translate(-50%,-50%) rotate(45deg); } to { left:0; transform:translate(-50%,-50%) rotate(45deg); } }
+@keyframes architecture-packet-down { from { top:0; transform:translate(-50%,-50%) rotate(45deg); } to { top:100%; transform:translate(-50%,-50%) rotate(45deg); } }
+@keyframes architecture-machine-pulse { to { stroke-dashoffset:-34; } }
+.architecture-simulation[data-running="false"] :is(.architecture-machine-activity,.architecture-data-packet) { animation-play-state:paused; }
+.architecture-inspector { border:1px solid var(--chapter-stroke); border-left:3px solid var(--flow-accent); background:var(--bg-primary); padding:clamp(1rem,2vw,1.5rem); margin-top:1.2rem; border-radius:4px; }
+.architecture-inspector-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.architecture-inspector h4 { font-size:clamp(1.25rem,2vw,1.65rem); font-weight:700; margin:.5rem 0; }
+.architecture-inspector > p { color:var(--text-secondary); font-size:.92rem; line-height:1.65; }
+.architecture-inspector-io { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; border-top:1px solid var(--border-subtle); border-bottom:1px solid var(--border-subtle); margin:1rem 0; padding:1rem 0; }
+.architecture-inspector-io dt { font:600 .72rem/1.4 var(--font-mono,monospace); color:var(--flow-accent); text-transform:uppercase; margin-bottom:.4rem; }
+.architecture-inspector-io dd { font-size:.87rem; color:var(--text-primary); line-height:1.5; overflow-wrap:anywhere; }
+.architecture-inspector .architecture-inspector-note { font-size:.76rem; }
+@media(max-width:900px) {
+  .architecture-simulation .architecture-flow-step[data-direction] .architecture-data-packet { left:50%; top:0; animation-name:architecture-packet-down; }
+  .architecture-simulation .architecture-flow-node { min-height:205px; }
+}
+@media(max-width:600px) { .architecture-inspector-io { grid-template-columns:1fr; gap:.75rem; } .architecture-playbar { align-items:flex-start; } }
+@media(prefers-reduced-motion:reduce) {
+  .architecture-machine,.architecture-simulation .architecture-flow-node { transition:none; }
+  .architecture-machine[data-machine-active="true"] { transform:none; }
+  .architecture-machine-activity,.architecture-data-packet { animation:none!important; }
+}
+@media(forced-colors:active) { .architecture-simulation { --flow-accent:CanvasText!important; } .architecture-flow-step[data-stage-state="active"] .architecture-flow-node { outline:2px solid CanvasText; } }

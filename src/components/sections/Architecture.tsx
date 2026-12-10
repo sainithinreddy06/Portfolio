@@ -2,13 +2,113 @@ import React, { useEffect, useRef, useState } from 'react';
 import { usePortfolio } from '../../content';
 import type { ArchitectureDiagramNode } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
-import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, Clock, Cpu, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, Clock, Cpu, X, Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Monitor, Database, MapPin, Server, FileCheck, BookOpen, Layers, Cloud } from 'lucide-react';
+import { describeStage, nextWorkflowTick } from './architectureSimulation';
 import { ProjectCover } from './SelectedWork';
 
 function StatusIcon({ status }: { status: ArchitectureDiagramNode['status'] }) {
   if (status === 'Implemented') return <CheckCircle2 size={14} className="text-[var(--color-success)]" aria-hidden="true" />;
   if (status === 'Prototype') return <Cpu size={14} className="text-[var(--accent-secondary)]" aria-hidden="true" />;
   return <Clock size={14} className="text-[var(--text-muted)]" aria-hidden="true" />;
+}
+
+function StageMachine({ label, active }: { label: string; active: boolean }) {
+  const Icon = /portal|client|application|component layer/i.test(label) ? Monitor
+    : /ledger|database|mongodb|sync/i.test(label) ? Database
+    : /map|gps|geospatial|place/i.test(label) ? MapPin
+    : /policy|audit|advisories/i.test(label) ? FileCheck
+    : /service|backend|fastapi/i.test(label) ? Server
+    : /learning|recharts/i.test(label) ? BookOpen
+    : /outbox|cloud/i.test(label) ? Cloud
+    : /processing/i.test(label) ? Layers : Cpu;
+  return <span className="architecture-machine" data-machine-active={active} aria-hidden="true">
+    <svg viewBox="0 0 160 106" focusable="false">
+      <path d="M12 64L80 31L148 64V75L80 106L12 75Z" className="architecture-machine-side"/>
+      <path d="M12 64L80 31L148 64L80 95Z" className="architecture-machine-top"/>
+      <path d="M27 64L80 39L133 64L80 89Z" className="architecture-machine-trace"/>
+      <path d="M49 29L80 14L111 29V61L80 77L49 61Z" className="architecture-machine-body"/>
+      <path d="M49 29L80 14L111 29L80 45Z" className="architecture-machine-top"/>
+      <path d="M80 45V77M49 61L80 77L111 61" className="architecture-machine-trace"/>
+      <path d="M49 29L80 45V77L49 61Z" className="architecture-machine-face"/>
+      <g className="architecture-machine-activity"><path d="M18 64L80 94L142 64M49 29L80 14L111 29" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="8 9"/></g>
+    </svg>
+    <span className="architecture-machine-icon"><Icon size={30} strokeWidth={1.5}/></span>
+  </span>;
+}
+
+function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: string; projectName: string; nodes: ArchitectureDiagramNode[] }) {
+  const [tick, setTick] = useState(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [visible, setVisible] = useState(() => !document.hidden);
+  const count = nodes.length;
+  const activeIndex = Math.min(Math.floor(tick / 2), Math.max(0, count - 1));
+  const transferring = tick % 2 === 1;
+  const running = playing && visible && count > 1;
+  const active = nodes[activeIndex];
+  const detail = active ? describeStage(projectId, active) : null;
+
+  useEffect(() => {
+    const update = () => setVisible(!document.hidden);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = (event: MediaQueryListEvent) => { if (event.matches) setPlaying(false); };
+    document.addEventListener('visibilitychange', update);
+    motion.addEventListener('change', reduce);
+    return () => { document.removeEventListener('visibilitychange', update); motion.removeEventListener('change', reduce); };
+  }, []);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => setTick(value => nextWorkflowTick(value,count)), transferring ? 1000 : 2600);
+    return () => window.clearTimeout(timer);
+  }, [running, tick, count, transferring]);
+
+  function selectStage(index: number) {
+    setPlaying(false);
+    setTick(Math.max(0,Math.min(count-1,index))*2);
+  }
+
+  if (!active || !detail) return <p className="text-sm text-[var(--text-secondary)]">No architecture stages have been documented for this project yet.</p>;
+  return <div className="architecture-simulation" data-running={running} data-project={projectId}>
+    <div className="architecture-playbar">
+      <div><span className="architecture-simulation-label">WORKFLOW SIMULATION</span><strong>{transferring ? 'Transferring to next stage' : active.label}</strong></div>
+      <div className="architecture-player-controls">
+        <button type="button" aria-label="Restart workflow" onClick={() => setTick(0)}><RotateCcw size={17}/></button>
+        <button type="button" aria-label="Previous stage" disabled={activeIndex===0} onClick={() => selectStage(activeIndex-1)}><ChevronLeft size={18}/></button>
+        <button type="button" className="architecture-play-toggle" disabled={count<2} onClick={() => setPlaying(value => !value)}>{playing ? <Pause size={17}/> : <Play size={17}/>} {playing ? 'Pause' : 'Play'}</button>
+        <button type="button" aria-label="Next stage" disabled={activeIndex===count-1} onClick={() => selectStage(activeIndex+1)}><ChevronRight size={18}/></button>
+        <span className="architecture-stage-counter">{activeIndex+1} / {count}</span>
+      </div>
+    </div>
+    <div className="architecture-progress" aria-hidden="true">{nodes.map((node,i) => <span key={node.id} data-progress={i===activeIndex?'active':i<activeIndex?'passed':'waiting'}/>)}</div>
+    <div className="architecture-flow-board">
+      <div className="architecture-flow-caption"><span>SIMULATED DATA PATH</span><span>Select any component to inspect it</span></div>
+      <ol className="architecture-flow" aria-label={projectName+' architecture stages'}>
+        {nodes.map((node,index) => {
+          const row = Math.floor(index/3);
+          const column = row%2===0 ? index%3+1 : 3-index%3;
+          const direction = index===count-1 ? 'end' : index%3===2 ? 'down' : row%2===0 ? 'right' : 'left';
+          return <li key={node.id} className="architecture-flow-step" data-direction={direction} data-stage-state={index===activeIndex?'active':index<activeIndex?'passed':'waiting'} data-transfer={transferring && index===activeIndex} style={{'--flow-row':row+1,'--flow-column':column} as React.CSSProperties}>
+            <button type="button" className="architecture-flow-node" aria-pressed={index===activeIndex} onClick={() => selectStage(index)}>
+              <span className="architecture-flow-meta"><span className="architecture-flow-number">{String(index+1).padStart(2,'0')}</span><span className="architecture-flow-status"><StatusIcon status={node.status}/>{node.status}</span></span>
+              <StageMachine label={node.label} active={index===activeIndex}/>
+              <strong className="architecture-node-title">{node.label}</strong>
+              {node.sublabel && <span className="architecture-node-subtitle">{node.sublabel}</span>}
+              <span className="architecture-node-phase">{index===activeIndex ? transferring?'TRANSFERRING':running?'PROCESSING':'SELECTED' : index<activeIndex?'VISITED':'STANDBY'}</span>
+            </button>
+            {direction!=='end' && <span className="architecture-flow-connector" aria-hidden="true">
+              {direction==='left'?<ArrowLeft size={22}/>:direction==='down'?<ArrowDown size={22}/>:<ArrowRight size={22}/>}
+              {transferring && index===activeIndex && <span className="architecture-data-packet"/>}
+            </span>}
+          </li>;
+        })}
+      </ol>
+    </div>
+    <section className="architecture-inspector" aria-label="Selected stage details">
+      <div className="architecture-inspector-heading"><span className="architecture-simulation-label">STAGE {String(activeIndex+1).padStart(2,'0')} / INSPECT COMPONENT</span><span className="architecture-flow-status"><StatusIcon status={active.status}/>{active.status}</span></div>
+      <h4>{active.label}</h4><p>{detail.role}</p>
+      <dl className="architecture-inspector-io"><div><dt>Input</dt><dd>{detail.input}</dd></div><div><dt>Responsibility</dt><dd>{active.sublabel || active.label}</dd></div><div><dt>Output</dt><dd>{detail.output}</dd></div></dl>
+      <p className="architecture-inspector-note">{active.status==='Planned'?'This stage is planned, not an implemented service.':active.status==='Prototype'?'This stage represents a prototype capability, not a production guarantee.':'Implemented status is taken from the portfolio documentation, not a new runtime verification.'}</p>
+    </section>
+  </div>;
 }
 
 export const Architecture: React.FC = () => {
@@ -87,34 +187,8 @@ export const Architecture: React.FC = () => {
                   {(['Implemented','Prototype','Planned'] as const).map(status => <span key={status}><StatusIcon status={status} />{status}</span>)}
                 </div>
               </header>
-              <div className="architecture-flow-board">
-                <div className="architecture-flow-caption"><span>DOCUMENTED WORKFLOW</span><span>Follow the numbered arrows</span></div>
-                {currentNodes.length > 0 ? <ol className="architecture-flow" aria-label={currentProject.name + ' architecture stages'}>
-                  {currentNodes.map((node, index) => {
-                    const row = Math.floor(index / 3);
-                    const column = row % 2 === 0 ? index % 3 + 1 : 3 - index % 3;
-                    const direction = index === currentNodes.length - 1 ? 'end' : index % 3 === 2 ? 'down' : row % 2 === 0 ? 'right' : 'left';
-                    return <li key={node.id} className="architecture-flow-step" data-direction={direction} style={{
-                      '--flow-row': row + 1,
-                      '--flow-column': column,
-                      '--stage-delay': Math.min(index,12)*85+'ms',
-                    } as React.CSSProperties}>
-                      <div className="architecture-flow-node">
-                        <div className="architecture-flow-meta">
-                          <span className="architecture-flow-number">{String(index+1).padStart(2,'0')}</span>
-                          <span className="architecture-flow-status" data-status={node.status}><StatusIcon status={node.status} />{node.status}</span>
-                        </div>
-                        <h4>{node.label}</h4>
-                        {node.sublabel && <p>{node.sublabel}</p>}
-                      </div>
-                      {direction !== 'end' && <span className="architecture-flow-connector" aria-hidden="true">
-                        {direction === 'left' ? <ArrowLeft size={22} /> : direction === 'down' ? <ArrowDown size={22} /> : <ArrowRight size={22} />}
-                      </span>}
-                    </li>;
-                  })}
-                </ol> : <p className="text-sm text-[var(--text-secondary)]">No architecture stages have been documented for this project yet.</p>}
-              </div>
-              <p className="architecture-flow-note">High-level documented workflow. Prototype and planned stages do not imply a verified production deployment.</p>
+              <WorkflowSimulation key={currentProject.id} projectId={currentProject.id} projectName={currentProject.name} nodes={currentNodes} />
+              <p className="architecture-flow-note">Illustrative playback of the documented stage order, not live requests or a verified runtime trace. Prototype and planned stages do not imply production deployment.</p>
             </div>
           </dialog>
         )}
