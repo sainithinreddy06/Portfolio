@@ -1,23 +1,22 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePortfolio } from '../../content';
 import type { ArchitectureDiagramNode } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
-import { ArrowDown, CheckCircle2, Clock, Cpu, Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, Clock, Cpu, X } from 'lucide-react';
+import { ProjectCover } from './SelectedWork';
+
+function StatusIcon({ status }: { status: ArchitectureDiagramNode['status'] }) {
+  if (status === 'Implemented') return <CheckCircle2 size={14} className="text-[var(--color-success)]" aria-hidden="true" />;
+  if (status === 'Prototype') return <Cpu size={14} className="text-[var(--accent-secondary)]" aria-hidden="true" />;
+  return <Clock size={14} className="text-[var(--text-muted)]" aria-hidden="true" />;
+}
 
 export const Architecture: React.FC = () => {
   const { content } = usePortfolio();
-  const architectureProjects = content.projects.filter(
-    (p) => p.hasArchitecture && p.architectureFlow
-  );
-  const [activeProjectId, setActiveProjectId] = useState<string>(
-    architectureProjects[0]?.id || 'tapas'
-  );
-
-  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
-  const diagramId = useId();
-
-  const currentProject =
-    architectureProjects.find((p) => p.id === activeProjectId) || architectureProjects[0];
+  const architectureProjects = content.projects.filter(p => p.hasArchitecture && p.architectureFlow);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const currentProject = architectureProjects.find(p => p.id === activeProjectId);
   // The persisted live snapshot may predate the curated TAPAS status correction.
   // Keep the public architecture view honest until the database snapshot is refreshed.
   const currentNodes = currentProject?.id === 'tapas'
@@ -30,31 +29,17 @@ export const Architecture: React.FC = () => {
     ? 'Frontend prototype architecture. Scientific risk layers and verified relief inventories depend on configured, validated data providers.'
     : currentProject?.architectureFlow?.summary || '';
 
-  const expanded = Boolean(currentProject && currentProject.id === expandedProjectId);
-
-  const getStatusIcon = (status: ArchitectureDiagramNode['status']) => {
-    switch (status) {
-      case 'Implemented':
-        return <CheckCircle2 className="w-3 h-3 text-[var(--color-success)]" />;
-      case 'Prototype':
-        return <Cpu className="w-3 h-3 text-[var(--accent-secondary)]" />;
-      case 'Planned':
-      default:
-        return <Clock className="w-3 h-3 text-[var(--text-muted)]" />;
-    }
-  };
+  useEffect(() => {
+    if (currentProject && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [currentProject]);
 
   return (
-    <section
-      id="architecture"
-      aria-label="System Architecture"
-      className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]"
-    >
+    <section id="architecture" aria-label="System Architecture" className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
           <EngineeringModeBadge
             componentName="ArchitectureSection"
-            notes="Interactive Exploded System Diagrams · Accessible SVG & HTML Flows"
+            notes="Project Workflow Diagrams · Accessible HTML Flows"
             className="mb-3"
           />
           <div className="flex items-center gap-2 mb-2">
@@ -67,124 +52,71 @@ export const Architecture: React.FC = () => {
           </h2>
           <div className="border-b border-dashed border-[var(--border-subtle)] my-2 w-full" />
           <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl">
-            Select a project and expand its system model to explore the documented execution stages. Planned stages are identified explicitly.
+            Select a project poster to explore its system workflow, component responsibilities and documented implementation stages.
           </p>
         </div>
 
-        {architectureProjects.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-8 p-1 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] w-fit">
-            {architectureProjects.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={currentProject?.id === p.id}
-                onClick={() => { setActiveProjectId(p.id); setExpandedProjectId(null); }}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${
-                  activeProjectId === p.id
-                    ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-semibold shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {p.name}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="architecture-posters">
+          {architectureProjects.map((project) => (
+            <button type="button" key={project.id} className="architecture-poster" onClick={() => setActiveProjectId(project.id)} aria-haspopup="dialog" aria-label={`View ${project.name} system workflow`}>
+              <span className="architecture-poster-visual">
+                <ProjectCover key={project.id + ':' + (project.galleryPoster || project.videoPoster || '')} project={project} />
+              </span>
+              <span className="architecture-poster-info">
+                <span className="architecture-poster-title">{project.name}</span>
+                <span className="architecture-poster-tagline">{project.tagline || project.summary}</span>
+                <span className="architecture-poster-action"><span>{project.architectureFlow?.nodes.length ?? 0} stages · View workflow</span><ArrowRight size={17} aria-hidden="true" /></span>
+              </span>
+            </button>
+          ))}
+        </div>
+        {architectureProjects.length === 0 && <p className="text-sm text-[var(--text-secondary)]">No project workflows have been documented yet.</p>}
 
         {currentProject && currentProject.architectureFlow && (
-          <div className="relative rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-6 sm:p-8 shadow-xs overflow-hidden">
-            <div
-              className="absolute inset-0 bg-precision-grid pointer-events-none select-none opacity-50"
-              aria-hidden="true"
-            />
-            <div className="relative z-10">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-[var(--border-subtle)] mb-8">
-                <div>
-                  <div className="blueprint-title-block">
-                    <span>SCHEMATIC / {currentProject.name}</span>
-                    <span>{currentNodes.length} STAGES</span>
-                  </div>
-                  <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                    {currentProject.architectureFlow.title}
-                  </h3>
-                  <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    {currentArchitectureSummary}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4 text-[11px] font-mono text-[var(--text-muted)]">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[var(--color-success)]" /> Implemented
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[var(--accent-secondary)]" /> Prototype
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[var(--text-muted)]" /> Planned
-                  </span>
-                </div>
-              </div>
-
-              {currentNodes.length > 0 ? <>
-                <button
-                  type="button"
-                  className="architecture-model-toggle"
-                  aria-expanded={expanded}
-                  aria-controls={diagramId}
-                  onClick={() => setExpandedProjectId(expanded ? null : currentProject.id)}
-                >
-                  <svg className="architecture-stack-model" viewBox="0 0 300 230" aria-hidden="true" focusable="false">
-                    <path d="M150 8V222" className="architecture-stack-axis" />
-                    {Array.from({ length: Math.min(currentNodes.length, 8) }, (_, index) => {
-                      const count = Math.min(currentNodes.length, 8);
-                      const offset = (count - 1) / 2 - index;
-                      return <g key={index} className="architecture-model-layer" style={{ '--stack-y': 110 + offset * 12 + 'px', '--stack-open-y': 110 + offset * 17 + 'px' } as React.CSSProperties}>
-                        <path d="M43 0L150 42L257 0V9L150 51L43 9Z" className="architecture-plate-side" />
-                        <path d="M43 0L150 -42L257 0L150 42Z" className="architecture-plate-top" />
-                        <path d="M84 0L150 -26L216 0L150 26Z" className="architecture-plate-trace" />
-                        <path d="M120 0L150 -12L180 0L150 12Z" className="architecture-plate-trace" />
-                      </g>;
-                    })}
-                    <path d="M150 8V27M150 203V222" className="architecture-stack-axis" />
-                  </svg>
-                  <span className="architecture-model-copy">
-                    <span className="architecture-model-kicker">SYSTEM MODEL / {currentNodes.length} STAGES</span>
-                    <strong>{currentProject.name}</strong>
-                    <span>{currentProject.tagline || currentProject.summary}</span>
-                    <span className="architecture-expand-label">
-                      {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-                      {expanded ? 'Collapse architecture' : 'Expand architecture'}
-                    </span>
-                  </span>
-                </button>
-                <div id={diagramId} hidden={!expanded}>
-                  {expanded && <ol className="architecture-exploded" aria-label={currentProject.name + ' architecture stages'} key={currentProject.id}>
-                    {currentNodes.map((node, index) => (
-                      <li key={node.id} className="architecture-exploded-step" style={{ '--stage-delay': Math.min(index, 12) * 90 + 'ms' } as React.CSSProperties}>
-                        <div className="architecture-exploded-plate" aria-hidden="true">
-                          <svg viewBox="0 0 240 100" focusable="false">
-                            <path d="M15 43L120 83L225 43V54L120 94L15 54Z" className="architecture-plate-side" />
-                            <path d="M15 43L120 3L225 43L120 83Z" className="architecture-plate-top" />
-                            <path d="M48 43L120 16L192 43L120 70Z" className="architecture-plate-trace" />
-                            <path d="M88 43L120 31L152 43L120 55Z" className="architecture-plate-trace" />
-                            <text x="120" y="47" textAnchor="middle" className="architecture-plate-number">{String(index + 1).padStart(2, '0')}</text>
-                          </svg>
-                          {index < currentNodes.length - 1 && <span className="architecture-stage-connector"><ArrowDown size={16} /></span>}
-                        </div>
-                        <div className="architecture-stage-detail">
-                          <div className="architecture-stage-meta">
-                            <span>STAGE {String(index + 1).padStart(2, '0')}</span>
-                            <span>{getStatusIcon(node.status)} {node.status}</span>
-                          </div>
-                          <h4>{node.label}</h4>
-                          {node.sublabel && <p>{node.sublabel}</p>}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>}
-                </div>
-              </> : <p className="text-sm text-[var(--text-secondary)]">No architecture stages have been documented for this project yet.</p>}
+          <dialog ref={dialog} className="architecture-workflow-dialog" aria-labelledby="architecture-workflow-title" onClose={() => setActiveProjectId(null)}>
+            <div className="architecture-dialog-bar">
+              <span>05 / SYSTEM ARCHITECTURE</span>
+              <button type="button" aria-label="Close workflow" onClick={() => dialog.current?.close()}><X size={22} aria-hidden="true" /></button>
             </div>
-          </div>
+            <div className="architecture-dialog-content">
+              <header className="architecture-workflow-header">
+                <span className="architecture-workflow-kicker">{currentProject.name} / {currentNodes.length} DOCUMENTED STAGES</span>
+                <h3 id="architecture-workflow-title">{currentProject.architectureFlow.title}</h3>
+                <p>{currentArchitectureSummary}</p>
+                <div className="architecture-status-legend" aria-label="Stage implementation status">
+                  {(['Implemented','Prototype','Planned'] as const).map(status => <span key={status}><StatusIcon status={status} />{status}</span>)}
+                </div>
+              </header>
+              <div className="architecture-flow-board">
+                <div className="architecture-flow-caption"><span>DOCUMENTED WORKFLOW</span><span>Follow the numbered arrows</span></div>
+                {currentNodes.length > 0 ? <ol className="architecture-flow" aria-label={currentProject.name + ' architecture stages'}>
+                  {currentNodes.map((node, index) => {
+                    const row = Math.floor(index / 3);
+                    const column = row % 2 === 0 ? index % 3 + 1 : 3 - index % 3;
+                    const direction = index === currentNodes.length - 1 ? 'end' : index % 3 === 2 ? 'down' : row % 2 === 0 ? 'right' : 'left';
+                    return <li key={node.id} className="architecture-flow-step" data-direction={direction} style={{
+                      '--flow-row': row + 1,
+                      '--flow-column': column,
+                      '--stage-delay': Math.min(index,12)*85+'ms',
+                    } as React.CSSProperties}>
+                      <div className="architecture-flow-node">
+                        <div className="architecture-flow-meta">
+                          <span className="architecture-flow-number">{String(index+1).padStart(2,'0')}</span>
+                          <span className="architecture-flow-status" data-status={node.status}><StatusIcon status={node.status} />{node.status}</span>
+                        </div>
+                        <h4>{node.label}</h4>
+                        {node.sublabel && <p>{node.sublabel}</p>}
+                      </div>
+                      {direction !== 'end' && <span className="architecture-flow-connector" aria-hidden="true">
+                        {direction === 'left' ? <ArrowLeft size={22} /> : direction === 'down' ? <ArrowDown size={22} /> : <ArrowRight size={22} />}
+                      </span>}
+                    </li>;
+                  })}
+                </ol> : <p className="text-sm text-[var(--text-secondary)]">No architecture stages have been documented for this project yet.</p>}
+              </div>
+              <p className="architecture-flow-note">High-level documented workflow. Prototype and planned stages do not imply a verified production deployment.</p>
+            </div>
+          </dialog>
         )}
       </div>
     </section>

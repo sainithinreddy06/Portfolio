@@ -86,7 +86,7 @@ function ProjectCoverArtwork({ id }: { id: string }) {
   </svg>;
 }
 
-function ProjectCover({ project }: { project: ProjectItem }) {
+export function ProjectCover({ project }: { project: ProjectItem }) {
   const [failed, setFailed] = useState(false);
   const poster = getPosterImageUrl(isGalleryPosterUrl(project.galleryPoster) ? project.galleryPoster : project.videoPoster);
   // Respect the existing player policy: no Drive requests before explicit playback.

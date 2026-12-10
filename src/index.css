@@ -365,46 +365,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 
 
 /* 04 / Engineering: original independent technology cards. */
-/* 05 / Blueprint drawing board: diagram title block, controls and stage connectors. */
-#architecture h2 { font-size: var(--chapter-heading); }
-#architecture > div > div:has(> button) {
-  width: 100%;
-  border-radius: 3px;
-  border-color: var(--chapter-stroke);
-  background: var(--chapter-panel);
-  padding: .45rem;
-}
-#architecture > div > div:has(> button) button { min-height: 44px; }
-#architecture > div > div:has(> .bg-precision-grid) {
-  background: var(--chapter-panel);
-  border: 1px solid var(--chapter-stroke);
-  border-radius: 4px;
-  padding: clamp(1rem, 3vw, 2rem);
-}
-#architecture > div > div:has(> .bg-precision-grid) > .relative > div:first-child {
-  border-bottom: 1px solid var(--chapter-stroke);
-  padding-bottom: 1rem;
-  margin-bottom: 1.5rem;
-  background: var(--chapter-panel);
-}
-#architecture > div > div:has(> .bg-precision-grid) > .relative > div:first-child > div:last-child {
-  flex-wrap: wrap;
-  gap: .65rem;
-}
-#architecture .grid > div:has(> div) {
-  background: var(--chapter-panel);
-  border-radius: 2px;
-  border: 1px solid var(--chapter-stroke);
-  border-top: 3px solid var(--chapter-accent);
-  overflow-wrap: anywhere;
-}
-#architecture .grid > div:has(> svg) { color: var(--chapter-accent); }
-#architecture .grid > div:has(> div) > div:nth-child(2) > div:first-child { font-size: 1rem; line-height: 1.4; }
-@media (max-width: 1199px) {
-  #architecture .grid { display: flex; flex-direction: column; }
-  #architecture .grid > div:has(> svg) > svg { rotate: 90deg; transform: none; }
-}
-
+/* 05 / Architecture workflow gallery styles are defined below. */
 /* 06 / Timeline ledger: actual milestones and dates, without repeated boxes. */
 #experience h2 { font-size: var(--chapter-heading); }
 #experience > div > .relative.border-l {
@@ -524,8 +485,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-index-summary strong { color: var(--chapter-accent); font: 500 1.65rem/1 monospace; }
 #work .project-masthead > h3 { color: var(--text-primary); }
 #work article[data-cursor="project"] > div > div:last-child a:hover { text-decoration: underline; }
-.blueprint-title-block { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; margin-bottom: .5rem; color: var(--chapter-accent); font: 600 .68rem/1.4 monospace; letter-spacing: .07em; }
-#architecture [aria-pressed="true"] { color: var(--text-primary); border-color: var(--chapter-accent); box-shadow: inset 0 -2px var(--chapter-accent); }
 .milestone-kicker { color: var(--chapter-accent); font: 600 .72rem/1.4 monospace; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; }
 .milestone-kicker span { margin-right: .3rem; }
 #experience .experience-milestone > div:last-child > div:nth-child(2) > span { color: var(--chapter-accent); font-weight: 600; white-space: normal; }
@@ -574,7 +533,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #about .about-method-label, #about .about-method li > span,
 #work .project-masthead > span, #work .project-masthead > p,
 #work .project-masthead > div > span, #work article[data-cursor="project"] h4,
-#architecture .blueprint-title-block,
 #experience .milestone-kicker {
   font-size: var(--chapter-label);
   line-height: 1.5;
@@ -593,7 +551,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 }
 #work article[data-cursor="project"] > div > div:last-child a,
 #work [aria-label="Filter projects by category"] button,
-#architecture > div > div:has(> button) button,
 #resume > div > div:last-child :is(a,button),
 #contact > div > .grid > div > div:nth-child(2) :is(a,button) {
   font-size: var(--chapter-caption);
@@ -604,20 +561,6 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #engineering .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #engineering .grid > div { padding: var(--chapter-space); }
 #engineering .grid li { font-size: .9375rem; line-height: 1.5; }
-#architecture .grid > div:has(> div) { padding: 1rem; }
-#architecture .grid > div:has(> div) span,
-#architecture .grid > div:has(> div) > div:nth-child(2) > div:nth-child(2),
-#architecture .grid > div:has(> div) > div:last-child {
-  font-size: var(--chapter-label);
-  line-height: 1.5;
-}
-#architecture > div > div:has(> .bg-precision-grid) > .relative > div:first-child p {
-  font-size: .9375rem;
-  line-height: 1.6;
-  max-width: 65ch;
-}
-#architecture .grid > div:has(> div) > div:first-child,
-#architecture .grid > div:has(> div) > div:last-child { flex-wrap: wrap; }
 #experience .experience-milestone > div:last-child > p { font-size: var(--chapter-body); line-height: 1.65; max-width: 70ch; }
 #experience .experience-milestone > div:last-child > div:nth-child(2) > span,
 #experience .experience-milestone > div:last-child > div:nth-child(3) { font-size: var(--chapter-caption); line-height: 1.5; }
@@ -990,63 +933,93 @@ html.light .engineering-glass-clear { stop-color: #aab4be; stop-opacity: .14; }
   .engineering-cover { background: Canvas; color: CanvasText; }
 }
 
-/* Architecture: compact model that unfolds into the documented stage sequence. */
-#architecture .architecture-model-toggle {
-  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center;
-  width: 100%; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1rem, 2.5vw, 2rem);
-  border: 1px solid var(--chapter-stroke); background: var(--bg-primary);
-  border-radius: 6px; text-align: left; cursor: pointer; color: var(--text-primary);
+
+/* Architecture: poster gallery and in-site workflow viewer. */
+#architecture h2 { font-size: var(--chapter-heading); }
+#architecture > div { max-width: 90rem; }
+.architecture-posters {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.75rem, 2vw, 1.5rem);
 }
-#architecture .architecture-model-toggle:hover { border-color: var(--chapter-accent); }
-.architecture-stack-model { display: block; width: 100%; max-width: 290px; height: auto; margin-inline: auto; }
-.architecture-model-layer { transform: translateY(var(--stack-y)); transition: transform .55s cubic-bezier(.2,.75,.25,1); }
-.architecture-model-toggle[aria-expanded="true"] .architecture-model-layer { transform: translateY(var(--stack-open-y)); }
-.architecture-stack-axis { fill: none; stroke: var(--chapter-accent); stroke-width: 1; stroke-dasharray: 3 6; opacity: .6; }
-.architecture-plate-top { fill: var(--chapter-panel); stroke: var(--chapter-accent); stroke-width: 1.2; stroke-linejoin: round; }
-.architecture-plate-side { fill: var(--surface-elevated); stroke: var(--chapter-accent); stroke-width: 1.2; stroke-linejoin: round; }
-.architecture-plate-trace { fill: none; stroke: var(--chapter-accent); stroke-width: .8; opacity: .55; }
-.architecture-model-copy { display: flex; flex-direction: column; gap: .65rem; min-width: 0; }
-.architecture-model-copy > strong { font-size: clamp(1.35rem, 2.6vw, 2.2rem); line-height: 1.15; overflow-wrap: anywhere; }
-.architecture-model-copy > span:not(.architecture-expand-label) { color: var(--text-secondary); overflow-wrap: anywhere; }
-.architecture-model-kicker { font: 600 .7rem/1.5 var(--font-mono, monospace); letter-spacing: .07em; }
-.architecture-expand-label { display: inline-flex; width: fit-content; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem; margin-top: .25rem; border: 1px solid var(--chapter-stroke); border-radius: 4px; color: var(--chapter-accent); font-size: .8rem; }
-.architecture-exploded { display: flex; flex-direction: column; padding: 1.5rem 0 .25rem; margin: 0; list-style: none; }
-.architecture-exploded-step {
-  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center;
-  gap: clamp(1rem, 3vw, 2.5rem); min-width: 0;
-  animation: architecture-separate .55s cubic-bezier(.2,.75,.25,1) var(--stage-delay, 0ms) both;
+.architecture-poster {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  text-align: left; color: var(--text-primary); cursor: pointer;
+  background: var(--bg-primary); border: 1px solid var(--chapter-stroke); border-radius: 6px;
+  transition: border-color .2s ease, transform .2s ease;
 }
-.architecture-exploded-plate { position: relative; display: flex; flex-direction: column; align-items: center; padding-block: .5rem 1.75rem; }
-.architecture-exploded-plate svg { width: min(100%, 220px); height: auto; display: block; }
-.architecture-plate-number { fill: var(--text-primary); font: 600 11px var(--font-mono, monospace); }
-.architecture-stage-connector { position: absolute; top: calc(100% - 1.65rem); left: 50%; display: grid; place-items: end center; height: 2.35rem; width: 20px; color: var(--chapter-accent); transform: translateX(-50%); }
-.architecture-stage-connector::before { content: ''; position: absolute; top: 0; height: 1.4rem; border-left: 1px dashed var(--chapter-accent); }
-.architecture-stage-detail { border: 1px solid var(--chapter-stroke); border-left: 2px solid var(--chapter-accent); border-radius: 4px; background: var(--bg-primary); padding: clamp(.75rem, 1.5vw, 1.25rem); min-width: 0; margin-block: .35rem; overflow-wrap: anywhere; }
-.architecture-stage-meta { display: flex; justify-content: space-between; gap: .4rem .65rem; flex-wrap: wrap; color: var(--text-secondary); font: .7rem/1.4 var(--font-mono, monospace); }
-.architecture-stage-meta > span:last-child { display: inline-flex; align-items: center; gap: .3rem; }
-.architecture-stage-detail h4 { margin: .5rem 0 .25rem; font-size: clamp(.95rem, 1.5vw, 1.15rem); font-weight: 650; color: var(--text-primary); }
-.architecture-stage-detail p { font-size: .85rem; line-height: 1.5; color: var(--text-secondary); }
-@keyframes architecture-separate {
-  from { opacity: 0; transform: translateY(-32px) scale(.94); }
-  to { opacity: 1; transform: none; }
+.architecture-poster:hover { border-color: var(--chapter-accent); transform: translateY(-3px); }
+.architecture-poster-visual {
+  display: block; width: 100%; aspect-ratio: 25 / 17; overflow: hidden;
+  background: var(--surface-elevated); border-bottom: 1px solid var(--chapter-stroke);
 }
-@media (max-width: 599px) {
-  #architecture .architecture-model-toggle { grid-template-columns: 1fr; text-align: center; gap: .5rem; }
-  .architecture-model-copy { align-items: center; }
-  .architecture-stack-model { max-width: 210px; }
-  .architecture-exploded-step { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: .5rem; align-items: stretch; }
-  .architecture-exploded-plate { justify-content: center; padding: .5rem 0; }
-  .architecture-stage-connector { top: calc(100% - .8rem); height: 1.6rem; }
-  .architecture-stage-connector::before { height: .85rem; }
-  .architecture-stage-detail { padding: .65rem; }
-  .architecture-stage-meta { font-size: .65rem; }
+.architecture-poster-visual > :is(img,svg) { width: 100%; height: 100%; object-fit: contain; display: block; }
+.architecture-poster-info { display: flex; flex-direction: column; flex: 1; width: 100%; gap: .45rem; padding: clamp(.85rem, 1.5vw, 1.25rem); }
+.architecture-poster-title { font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 700; overflow-wrap: anywhere; }
+.architecture-poster-tagline { color: var(--text-secondary); font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }
+.architecture-poster-action { margin-top: auto; padding-top: .75rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--chapter-accent); font: 600 .72rem/1.5 var(--font-mono, monospace); }
+.architecture-workflow-dialog {
+  width: min(98vw, 86rem); max-height: 94dvh; margin: auto; padding: 0;
+  overflow: auto; overscroll-behavior: contain; background: var(--bg-primary);
+  color: var(--text-primary); border: 1px solid var(--border-card); border-radius: 6px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .architecture-exploded-step { animation: none; }
-  .architecture-model-layer { transition: none; }
+.architecture-workflow-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.architecture-dialog-bar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; padding: .4rem clamp(.75rem, 2vw, 1.5rem); border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary); color: var(--chapter-accent); font: 600 .72rem/1.5 var(--font-mono, monospace);
 }
-@media (forced-colors: active) {
-  .architecture-plate-top, .architecture-plate-side { fill: Canvas; stroke: CanvasText; }
-  .architecture-plate-trace, .architecture-stack-axis { stroke: CanvasText; }
-  .architecture-plate-number { fill: CanvasText; }
+.architecture-dialog-bar button { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--text-primary); cursor: pointer; border: 1px solid var(--border-subtle); border-radius: 4px; }
+.architecture-dialog-content { padding: clamp(1rem, 3vw, 2.25rem); }
+.architecture-workflow-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .75rem; margin-bottom: 1.75rem; }
+.architecture-workflow-kicker { color: var(--chapter-accent); font: 600 .76rem/1.5 var(--font-mono, monospace); letter-spacing: .07em; }
+.architecture-workflow-header h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.architecture-workflow-header p { max-width: 75ch; line-height: 1.65; font-size: clamp(.9rem, 1.2vw, 1.05rem); color: var(--text-secondary); }
+.architecture-status-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; color: var(--text-secondary); font-size: .8rem; }
+.architecture-status-legend > span { display: inline-flex; align-items: center; gap: .35rem; }
+.architecture-flow-board {
+  --flow-gap: clamp(2.25rem, 4.2vw, 3.5rem);
+  padding: clamp(.8rem, 2.4vw, 1.75rem); border: 1px solid var(--chapter-stroke); border-radius: 5px;
+  background-color: var(--chapter-bg);
+  background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg,var(--border-subtle) 1px,transparent 1px);
+  background-size: 36px 36px;
 }
+.architecture-flow-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; color: var(--text-secondary); font: .72rem/1.5 var(--font-mono,monospace); margin-bottom: 1.25rem; }
+.architecture-flow { list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--flow-gap); margin: 0; padding: 0; }
+.architecture-flow-step { position: relative; grid-column: var(--flow-column); grid-row: var(--flow-row); min-width: 0; animation: architecture-node-in .48s ease-out var(--stage-delay) both; }
+.architecture-flow-node { height: 100%; min-height: 136px; border: 1px solid var(--chapter-stroke); border-top: 3px solid var(--chapter-accent); border-radius: 4px; padding: clamp(.8rem, 1.6vw, 1.25rem); background: var(--bg-primary); overflow-wrap: anywhere; }
+.architecture-flow-meta { display: flex; align-items: center; justify-content: space-between; gap: .45rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.architecture-flow-number { color: var(--chapter-accent); font: 700 1.05rem/1 var(--font-mono,monospace); }
+.architecture-flow-status { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--text-secondary); }
+.architecture-flow-node h4 { font-size: clamp(1rem,1.5vw,1.2rem); font-weight: 700; line-height: 1.35; margin-bottom: .35rem; }
+.architecture-flow-node p { color: var(--text-secondary); font-size: .875rem; line-height: 1.5; }
+.architecture-flow-connector { position: absolute; color: var(--chapter-accent); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.architecture-flow-step[data-direction="right"] .architecture-flow-connector,
+.architecture-flow-step[data-direction="left"] .architecture-flow-connector {
+  top: 50%; width: var(--flow-gap); height: 22px; transform: translateY(-50%);
+}
+.architecture-flow-step[data-direction="right"] .architecture-flow-connector { left: 100%; }
+.architecture-flow-step[data-direction="left"] .architecture-flow-connector { right: 100%; }
+.architecture-flow-step[data-direction="down"] .architecture-flow-connector { top: 100%; left: 50%; transform: translateX(-50%); width: 22px; height: var(--flow-gap); }
+.architecture-flow-connector::before { content: ''; position: absolute; width: 100%; border-top: 1px solid currentColor; opacity: .65; }
+.architecture-flow-step[data-direction="down"] .architecture-flow-connector::before { height: 100%; width: 0; border-top: 0; border-left: 1px solid currentColor; }
+.architecture-flow-connector svg { position: relative; background: var(--chapter-bg); flex-shrink: 0; }
+.architecture-flow-note { font-size: .8rem; color: var(--text-secondary); line-height: 1.5; margin-top: 1rem; text-align: center; }
+@keyframes architecture-node-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) {
+  .architecture-posters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .architecture-flow { grid-template-columns: minmax(0,1fr); }
+  .architecture-flow-step { grid-row: auto; grid-column: auto; }
+  .architecture-flow-step[data-direction] .architecture-flow-connector {
+    top: 100%; left: 50%; right: auto; transform: translateX(-50%);
+    width: 22px; height: var(--flow-gap);
+  }
+  .architecture-flow-step[data-direction] .architecture-flow-connector::before { height: 100%; width: 0; border-top: 0; border-left: 1px solid currentColor; }
+  .architecture-flow-step[data-direction="right"] .architecture-flow-connector svg { transform: rotate(90deg); }
+  .architecture-flow-step[data-direction="left"] .architecture-flow-connector svg { transform: rotate(-90deg); }
+}
+@media (max-width: 480px) {
+  .architecture-posters { grid-template-columns: minmax(0,1fr); }
+  .architecture-workflow-dialog { width: calc(100% - 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .architecture-poster, .architecture-flow-step { transition: none; animation: none; } .architecture-poster:hover { transform: none; } }
+@media (forced-colors: active) { .architecture-flow-board { background: Canvas; border-color: CanvasText; } }
