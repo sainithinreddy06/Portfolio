@@ -1237,3 +1237,11 @@ html.light #work .work-spiral-stage { background-image: url('./assets/work-exhib
   #work .work-spiral-stage, html.light #work .work-spiral-stage { background:Canvas; }
   .work-spiral-sculpture { display:none; }
 }
+
+/* AI-generated crystalline centerpiece, animated as an exhibition installation. */
+.work-spiral-sculpture { overflow:hidden; }
+.work-spiral-sculpture-art { width:100%; height:100%; object-fit:contain; display:block; transform-origin:center; animation:work-core-float 12s ease-in-out infinite; animation-play-state:paused; filter: saturate(.92) contrast(1.06); }
+.work-spiral-sculpture[data-running="true"] .work-spiral-sculpture-art { animation-play-state:running; }
+html.light .work-spiral-sculpture-art { filter:saturate(.78) contrast(1.02); }
+@keyframes work-core-float { 0%,100% {transform:translateY(0) scale(1.035) rotate(-1deg)} 50% {transform:translateY(-1.3%) scale(1.075) rotate(1deg)} }
+@media(prefers-reduced-motion:reduce) { .work-spiral-sculpture-art { animation:none; } }
