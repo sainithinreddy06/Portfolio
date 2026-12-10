@@ -999,6 +999,8 @@ html.light .engineering-glass-clear { stop-color: #aab4be; stop-opacity: .14; }
 }
 #architecture .architecture-model-toggle:hover { border-color: var(--chapter-accent); }
 .architecture-stack-model { display: block; width: 100%; max-width: 290px; height: auto; margin-inline: auto; }
+.architecture-model-layer { transform: translateY(var(--stack-y)); transition: transform .55s cubic-bezier(.2,.75,.25,1); }
+.architecture-model-toggle[aria-expanded="true"] .architecture-model-layer { transform: translateY(var(--stack-open-y)); }
 .architecture-stack-axis { fill: none; stroke: var(--chapter-accent); stroke-width: 1; stroke-dasharray: 3 6; opacity: .6; }
 .architecture-plate-top { fill: var(--chapter-panel); stroke: var(--chapter-accent); stroke-width: 1.2; stroke-linejoin: round; }
 .architecture-plate-side { fill: var(--surface-elevated); stroke: var(--chapter-accent); stroke-width: 1.2; stroke-linejoin: round; }
@@ -1041,6 +1043,7 @@ html.light .engineering-glass-clear { stop-color: #aab4be; stop-opacity: .14; }
 }
 @media (prefers-reduced-motion: reduce) {
   .architecture-exploded-step { animation: none; }
+  .architecture-model-layer { transition: none; }
 }
 @media (forced-colors: active) {
   .architecture-plate-top, .architecture-plate-side { fill: Canvas; stroke: CanvasText; }

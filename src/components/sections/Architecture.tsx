@@ -132,19 +132,19 @@ export const Architecture: React.FC = () => {
                   aria-controls={diagramId}
                   onClick={() => setExpandedProjectId(expanded ? null : currentProject.id)}
                 >
-                  <svg className="architecture-stack-model" viewBox="0 0 300 184" aria-hidden="true" focusable="false">
-                    <path d="M150 8V176" className="architecture-stack-axis" />
+                  <svg className="architecture-stack-model" viewBox="0 0 300 230" aria-hidden="true" focusable="false">
+                    <path d="M150 8V222" className="architecture-stack-axis" />
                     {Array.from({ length: Math.min(currentNodes.length, 8) }, (_, index) => {
                       const count = Math.min(currentNodes.length, 8);
-                      const y = 105 - (count - 1) * 6 + (count - 1 - index) * 12;
-                      return <g key={index} transform={`translate(0 ${y})`}>
+                      const offset = (count - 1) / 2 - index;
+                      return <g key={index} className="architecture-model-layer" style={{ '--stack-y': 110 + offset * 12 + 'px', '--stack-open-y': 110 + offset * 17 + 'px' } as React.CSSProperties}>
                         <path d="M43 0L150 42L257 0V9L150 51L43 9Z" className="architecture-plate-side" />
                         <path d="M43 0L150 -42L257 0L150 42Z" className="architecture-plate-top" />
                         <path d="M84 0L150 -26L216 0L150 26Z" className="architecture-plate-trace" />
                         <path d="M120 0L150 -12L180 0L150 12Z" className="architecture-plate-trace" />
                       </g>;
                     })}
-                    <path d="M150 8V27M150 157V176" className="architecture-stack-axis" />
+                    <path d="M150 8V27M150 203V222" className="architecture-stack-axis" />
                   </svg>
                   <span className="architecture-model-copy">
                     <span className="architecture-model-kicker">SYSTEM MODEL / {currentNodes.length} STAGES</span>
