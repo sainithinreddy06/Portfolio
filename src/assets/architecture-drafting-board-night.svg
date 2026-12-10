@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" preserveAspectRatio="none">
+  <g fill="none" stroke="#c4c4c4" stroke-width="1.5" opacity=".76">
+    <path d="M26 14H1574V746H26Z M40 28H1560V732H40Z"/>
+    <path d="M26 80H40M26 680H40M1560 80H1574M1560 680H1574M80 14V28M1520 14V28M80 732V746M1520 732V746"/>
+    <path d="M40 160H74L106 192V282 M40 174H66L92 200V260 M40 188H58L78 208V246"/>
+    <path d="M1560 560H1524L1494 530V440M1560 574H1518L1480 536V470M1560 588H1512L1466 542V484"/>
+    <path d="M50 704H270M1330 704H1550M50 699V709M270 699V709M1330 699V709M1550 699V709"/>
+    <path d="M50 696L62 712M258 696L270 712M1330 696L1342 712M1538 696L1550 712"/>
+    <path d="M50 62H250M50 56V68M250 56V68M50 55L62 69M238 55L250 69"/>
+    <path d="M50 46V98M250 46V98" stroke-dasharray="3 5"/>
+    <path d="M26 380H52M1548 380H1574M800 14V40M800 720V746"/>
+    <path d="M64 634H108L140 666H360M1240 666H1460L1492 634H1536" stroke-dasharray="5 7"/>
+    <circle cx="106" cy="282" r="4"/><circle cx="92" cy="260" r="3"/><circle cx="78" cy="246" r="3"/>
+    <circle cx="1494" cy="440" r="4"/><circle cx="1480" cy="470" r="3"/><circle cx="1466" cy="484" r="3"/>
+  </g>
+  <!-- An abstract precision drawing, deliberately not a project architecture diagram. -->
+  <g transform="translate(1320 165)" fill="none" stroke="#c4c4c4" stroke-width="1.7" opacity=".85">
+    <path d="M-154 -24L0 -98L154 -24L0 50Z M-154 -24V-10L0 64L154 -10V-24 M0 50V64"/>
+    <path d="M-124 -24L0 -84L124 -24L0 36Z M-92 -24L0 -68L92 -24L0 20Z"/>
+    <path d="M-84 -52L0 -92L84 -52V-35L0 5L-84 -35Z M-84 -52L0 -12L84 -52M0 -12V5"/>
+    <path d="M-154 -24L-186 -40M154 -24L186 -40M0 64V89M-186 -47L-186 -33M186 -47L186 -33M-7 89H7"/>
+    <path d="M-174 -48L0 -132L174 -48M-181 -48L-167 -48M167 -48H181M0 -139V-125"/>
+    <path d="M-110 18V45M110 18V45M-110 45L0 98L110 45" stroke-dasharray="3 5"/>
+    <circle cx="0" cy="-24" r="12"/><path d="M-20 -24H20M0 -44V-4" stroke-dasharray="3 3"/>
+  </g>
+  <g fill="none" stroke="#c4c4c4" stroke-width="1.35" opacity=".62">
+    <path d="M1100 42H1168L1190 64H1270M1136 58H1161L1184 82H1240M1170 98H1220"/>
+    <circle cx="1100" cy="42" r="3"/><circle cx="1136" cy="58" r="3"/><circle cx="1170" cy="98" r="3"/>
+    <path d="M90 596H180L220 556H340M90 612H187L227 572H370M90 628H194L234 588H400"/>
+    <circle cx="340" cy="556" r="3"/><circle cx="370" cy="572" r="3"/><circle cx="400" cy="588" r="3"/>
+    <path d="M1450 610h70v48h-70Z M1464 624h42v20h-42Z M1485 600V668M1440 634H1530" stroke-dasharray="4 4"/>
+  </g>
+  <g stroke="#c4c4c4" stroke-width="1.3" opacity=".65">
+    <path d="M40 28v8 M40 732v-8"/>
+    <path d="M80 28v4 M80 732v-4"/>
+    <path d="M120 28v4 M120 732v-4"/>
+    <path d="M160 28v8 M160 732v-8"/>
+    <path d="M200 28v4 M200 732v-4"/>
+    <path d="M240 28v4 M240 732v-4"/>
+    <path d="M280 28v8 M280 732v-8"/>
+    <path d="M320 28v4 M320 732v-4"/>
+    <path d="M360 28v4 M360 732v-4"/>
+    <path d="M400 28v8 M400 732v-8"/>
+    <path d="M440 28v4 M440 732v-4"/>
+    <path d="M480 28v4 M480 732v-4"/>
+    <path d="M520 28v8 M520 732v-8"/>
+    <path d="M560 28v4 M560 732v-4"/>
+    <path d="M600 28v4 M600 732v-4"/>
+    <path d="M640 28v8 M640 732v-8"/>
+    <path d="M680 28v4 M680 732v-4"/>
+    <path d="M720 28v4 M720 732v-4"/>
+    <path d="M760 28v8 M760 732v-8"/>
+    <path d="M800 28v4 M800 732v-4"/>
+    <path d="M840 28v4 M840 732v-4"/>
+    <path d="M880 28v8 M880 732v-8"/>
+    <path d="M920 28v4 M920 732v-4"/>
+    <path d="M960 28v4 M960 732v-4"/>
+    <path d="M1000 28v8 M1000 732v-8"/>
+    <path d="M1040 28v4 M1040 732v-4"/>
+    <path d="M1080 28v4 M1080 732v-4"/>
+    <path d="M1120 28v8 M1120 732v-8"/>
+    <path d="M1160 28v4 M1160 732v-4"/>
+    <path d="M1200 28v4 M1200 732v-4"/>
+    <path d="M1240 28v8 M1240 732v-8"/>
+    <path d="M1280 28v4 M1280 732v-4"/>
+    <path d="M1320 28v4 M1320 732v-4"/>
+    <path d="M1360 28v8 M1360 732v-8"/>
+    <path d="M1400 28v4 M1400 732v-4"/>
+    <path d="M1440 28v4 M1440 732v-4"/>
+    <path d="M1480 28v8 M1480 732v-8"/>
+    <path d="M1520 28v4 M1520 732v-4"/>
+    <path d="M1560 28v4 M1560 732v-4"/>
+    <path d="M40 60h8 M1560 60h-8"/>
+    <path d="M40 100h4 M1560 100h-4"/>
+    <path d="M40 140h4 M1560 140h-4"/>
+    <path d="M40 180h8 M1560 180h-8"/>
+    <path d="M40 220h4 M1560 220h-4"/>
+    <path d="M40 260h4 M1560 260h-4"/>
+    <path d="M40 300h8 M1560 300h-8"/>
+    <path d="M40 340h4 M1560 340h-4"/>
+    <path d="M40 380h4 M1560 380h-4"/>
+    <path d="M40 420h8 M1560 420h-8"/>
+    <path d="M40 460h4 M1560 460h-4"/>
+    <path d="M40 500h4 M1560 500h-4"/>
+    <path d="M40 540h8 M1560 540h-8"/>
+    <path d="M40 580h4 M1560 580h-4"/>
+    <path d="M40 620h4 M1560 620h-4"/>
+    <path d="M40 660h8 M1560 660h-8"/>
+    <path d="M40 700h4 M1560 700h-4"/>
+  </g>
+</svg>
