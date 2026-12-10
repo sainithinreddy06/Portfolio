@@ -203,8 +203,7 @@
 html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-panel: transparent; --text-muted: #596373; --about-particle-ink: #9b6900; --about-particle-soft: #d18a00; --about-particle-edge: #b88700; --about-particle-contrast: 2.05; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
-#engineering { --chapter-bg: #111a17; --chapter-accent: #a7c2b4; }
-html.light #engineering { --chapter-bg: #f4f6f3; --chapter-accent: #34554a; }
+#engineering, html.light #engineering { --chapter-bg: var(--bg-primary); --chapter-accent: var(--accent-primary); }
 #architecture { --chapter-bg: #111923; --chapter-accent: #a5bbd1; }
 html.light #architecture { --chapter-bg: #f1f5f8; --chapter-accent: #36556f; }
 #experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
@@ -274,14 +273,7 @@ html.light #work article[data-project-id="traffiq"] { --project-surface: #f0f2f5
 #work article[data-project-id="vidyavistaar"] { --project-surface: #241f16; --chapter-accent: #d6bf8b; }
 html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f8f4eb; --chapter-accent: #765723; }
 
-/* Technical texture belongs only at the workspace edges. */
-#engineering {
-  background-image:
-    linear-gradient(90deg, transparent 0 7%, var(--chapter-bg) 7% 93%, transparent 93% 100%),
-    radial-gradient(circle, var(--border-subtle) .9px, transparent 1.1px);
-  background-size: 100% 100%, 24px 24px;
-}
-#engineering > .bg-precision-grid { background-image: none; }
+/* Engineering uses the original full precision grid in both themes. */
 /* Keep the blueprint grid sparse; its actual diagram remains the focal point. */
 #architecture {
   background-image:
@@ -291,7 +283,7 @@ html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f
 }
 
 @media (max-width: 600px) {
-  #engineering, #architecture { background-image: none; }
+  #architecture { background-image: none; }
 }
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
@@ -372,51 +364,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #work article[data-cursor="project"] > div > div:last-child a { text-underline-offset: .35em; }
 
 
-/* 04 / Tool inventory: numbered instrument panels, compact skill rows. */
-#engineering h2 { font-size: var(--chapter-heading); }
-#engineering .grid {
-  counter-reset: tool-panel;
-  gap: 1px;
-  border: 1px solid var(--chapter-stroke);
-  background: var(--chapter-stroke);
-}
-#engineering .grid > div {
-  counter-increment: tool-panel;
-  position: relative;
-  min-width: 0;
-  border-radius: 0;
-  border: 0;
-  box-shadow: none;
-  background: var(--chapter-panel);
-  padding: clamp(1rem, 2.5vw, 1.65rem);
-}
-#engineering .grid > div::before {
-  content: "0" counter(tool-panel);
-  display: block;
-  margin-bottom: .75rem;
-  font: 600 .72rem/1 var(--font-mono, monospace);
-  color: var(--chapter-accent);
-}
-#engineering .grid h3 { font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
-#engineering .grid li {
-  display: flex;
-  align-items: baseline;
-  gap: .6rem;
-  margin: 0;
-  padding: .6rem 0;
-  border-bottom: 1px solid var(--border-subtle);
-  overflow-wrap: anywhere;
-}
-#engineering .grid li::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border: 1px solid var(--chapter-accent);
-  flex: 0 0 5px;
-}
-#engineering .grid li:last-child { border-bottom: 0; }
-#engineering .grid > div:hover { box-shadow: inset 0 3px var(--chapter-accent); }
-
+/* 04 / Engineering: original independent technology cards. */
 /* 05 / Blueprint drawing board: diagram title block, controls and stage connectors. */
 #architecture h2 { font-size: var(--chapter-heading); }
 #architecture > div > div:has(> button) {
@@ -576,25 +524,16 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 .work-index-summary strong { color: var(--chapter-accent); font: 500 1.65rem/1 monospace; }
 #work .project-masthead > h3 { color: var(--text-primary); }
 #work article[data-cursor="project"] > div > div:last-child a:hover { text-decoration: underline; }
-.engineering-inventory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 1rem; border-top: 1px solid var(--chapter-stroke); border-bottom: 1px solid var(--chapter-stroke); padding: 1.15rem 0; margin-bottom: 1.5rem; }
-.engineering-inventory > div { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
-.engineering-inventory strong { font: 500 clamp(1.65rem, 4vw, 2.7rem)/1 monospace; color: var(--chapter-accent); }
-.engineering-inventory span { color: var(--text-secondary); font-size: .75rem; }
-.engineering-inventory .inventory-note { grid-column: 1 / -1; }
-.engineering-count { margin-left: auto; color: var(--chapter-accent); font: 600 .75rem monospace; }
 .blueprint-title-block { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; margin-bottom: .5rem; color: var(--chapter-accent); font: 600 .68rem/1.4 monospace; letter-spacing: .07em; }
 #architecture [aria-pressed="true"] { color: var(--text-primary); border-color: var(--chapter-accent); box-shadow: inset 0 -2px var(--chapter-accent); }
 .milestone-kicker { color: var(--chapter-accent); font: 600 .72rem/1.4 monospace; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; }
 .milestone-kicker span { margin-right: .3rem; }
 #experience .experience-milestone > div:last-child > div:nth-child(2) > span { color: var(--chapter-accent); font-weight: 600; white-space: normal; }
 @media (min-width: 768px) {
-  .engineering-inventory { grid-template-columns: max-content max-content minmax(0, 1fr); gap: 2rem; }
-  .engineering-inventory .inventory-note { grid-column: auto; justify-self: end; text-align: right; }
 }
 @media (max-width: 479px) {
 
   #resume > div > div:last-child > div > div:first-child { gap: .85rem; }
-  .engineering-inventory > div { flex-direction: column; align-items: flex-start; }
 }
 @media (forced-colors: active) {
   html #work article[data-project-id] { --chapter-accent: CanvasText !important; }
@@ -637,7 +576,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #about .about-method-label, #about .about-method li > span,
 #work .project-masthead > span, #work .project-masthead > p,
 #work .project-masthead > div > span, #work article[data-cursor="project"] h4,
-#engineering .engineering-count, #architecture .blueprint-title-block,
+#architecture .blueprint-title-block,
 #experience .milestone-kicker {
   font-size: var(--chapter-label);
   line-height: 1.5;
@@ -663,7 +602,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   line-height: 1.4;
   min-height: 44px;
 }
-#work .work-index-summary > span, #engineering .engineering-inventory span { font-size: var(--chapter-caption); }
+#work .work-index-summary > span { font-size: var(--chapter-caption); }
 #engineering .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #engineering .grid > div { padding: var(--chapter-space); }
 #engineering .grid li { font-size: .9375rem; line-height: 1.5; }
@@ -914,4 +853,81 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 @media (prefers-reduced-motion: reduce) {
   .work-spiral-world { animation: none; }
   .work-spiral-rotor, .work-spiral-face::after, .work-spiral-tile .work-spiral-caption, .work-spiral-tile .work-spiral-project, .work-spiral-tile .work-spiral-back { transition: none; }
+}
+
+/* Engineering: one non-interactive glass pane, then the original content. */
+#engineering {
+  isolation: isolate;
+  padding-block: clamp(2rem, 3.5vw, 3.5rem);
+}
+#engineering > .engineering-content {
+  max-width: 96rem;
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+#engineering > .engineering-content > div:first-child { margin-bottom: clamp(2rem, 4vw, 3.75rem); }
+#engineering h2 { font-size: clamp(1.75rem, 2.7vw, 2.25rem); }
+#engineering .grid {
+  gap: clamp(1rem, 2vw, 2rem);
+  background: none;
+  border: 0;
+}
+#engineering .grid > div {
+  min-width: 0;
+  border-radius: .875rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  padding: clamp(1rem, 1.75vw, 1.65rem);
+}
+#engineering .grid h3 { font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.4; overflow-wrap: anywhere; }
+#engineering .grid li { font-size: .875rem; line-height: 1.55; overflow-wrap: anywhere; }
+#engineering[data-glass="armed"] > :is(.engineering-content, .bg-precision-grid) { filter: blur(7px); }
+#engineering[data-glass="breaking"] > :is(.engineering-content, .bg-precision-grid) {
+  animation: engineering-reveal 1.4s ease-out both;
+}
+@keyframes engineering-reveal {
+  0%, 20% { filter: blur(7px); }
+  100% { filter: none; }
+}
+.engineering-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+.engineering-glass polygon {
+  fill: rgb(183 190 201 / .12);
+  stroke: rgb(226 232 240 / .72);
+  stroke-width: 1.25;
+  stroke-opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+html.light .engineering-glass polygon {
+  fill: rgb(255 255 255 / .19);
+  stroke: rgb(85 90 96 / .57);
+}
+#engineering[data-glass="breaking"] .engineering-glass polygon {
+  animation: engineering-shatter 1.5s cubic-bezier(.2,.6,.3,1) var(--shard-delay) both;
+}
+@keyframes engineering-shatter {
+  0% { opacity: .85; stroke-opacity: 0; transform: none; }
+  22% { opacity: 1; stroke-opacity: 1; transform: none; }
+  36% { opacity: .94; stroke-opacity: 1; transform: translate(calc(var(--shard-x) * .12), calc(var(--shard-y) * .12)); }
+  100% { opacity: 0; stroke-opacity: 0; transform: translate(var(--shard-x), var(--shard-y)) rotate(var(--shard-turn)); }
+}
+#engineering:focus-within > :is(.engineering-content, .bg-precision-grid) {
+  animation: none; filter: none;
+}
+#engineering:focus-within > .engineering-glass { display: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  #engineering[data-glass] > :is(.engineering-content, .bg-precision-grid) { animation: none; filter: none; }
+  #engineering > .engineering-glass { display: none; }
+}
+@media (forced-colors: active) {
+  #engineering > .bg-precision-grid { background-image: none; }
+  #engineering .grid > div { background: Canvas; border-color: CanvasText; }
 }
