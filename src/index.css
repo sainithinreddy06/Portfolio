@@ -629,7 +629,8 @@ html.light #work {
   0%, 100% { transform: rotateX(-12deg) rotateZ(0deg); }
   50% { transform: rotateX(-7deg) rotateZ(1deg); }
 }
-.work-spiral-scroll-track { position: relative; padding-bottom: calc(var(--spiral-travel, 0) * clamp(100px, 17svh, 170px)); }
+.work-spiral-scroll-track { position: relative; }
+.work-spiral-scroll-track::after { content: ''; display: block; height: calc(var(--spiral-travel, 0) * clamp(100px, 17svh, 170px)); pointer-events: none; }
 .work-spiral-sticky { position: sticky; top: 76px; }
 .work-spiral-rotor { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.12,.68,.22,1); }
 .work-spiral-stage[data-dragging="true"] .work-spiral-rotor { transition: none; }
@@ -1203,4 +1204,4 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 }
 
 @media (max-height: 550px) { .work-spiral-stage { height: max(220px, calc(100svh - 132px)); } }
-@media (prefers-reduced-motion: reduce) { .work-spiral-sticky { position: static; } .work-spiral-scroll-track { padding-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { .work-spiral-sticky { position: static; } .work-spiral-scroll-track::after { height: 0; } }
