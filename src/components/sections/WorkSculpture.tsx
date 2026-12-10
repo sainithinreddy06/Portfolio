@@ -1,110 +1,80 @@
 import { useEffect, useRef } from 'react';
+import { corePosition, makeCorePoints } from './workCoreGeometry';
 
-type Point = [number, number, number];
-const steps=96, sides=5, ribbons=2;
-// An open-ended double ribbon, spanning the vertical axis of the gallery.
-function ribbonPoint(t:number, across:number, strand:number):Point {
-  const phase=t*Math.PI*5+strand*Math.PI;
-  const taper=.70+.30*Math.sin(Math.PI*t);
-  const radius=(.57+.13*Math.sin(t*Math.PI*3))*taper;
-  const twist=phase*.65;
-  const width=.27*taper*across;
-  return [
-    (radius+width*Math.cos(twist))*Math.cos(phase),
-    (t-.5)*3.7+width*Math.sin(twist),
-    (radius+width*Math.cos(twist))*Math.sin(phase),
-  ];
-}
-const mesh:Point[]=Array.from({length:ribbons*(steps+1)*(sides+1)},(_,i)=>{
-  const stride=(steps+1)*(sides+1), strand=Math.floor(i/stride), k=i%stride;
-  return ribbonPoint(Math.floor(k/(sides+1))/steps, k%(sides+1)/sides*2-1,strand);
-});
-const faces=Array.from({length:ribbons*steps*sides},(_,i)=>{
-  const strand=Math.floor(i/(steps*sides)), k=i%(steps*sides);
-  const a=strand*(steps+1)*(sides+1)+Math.floor(k/sides)*(sides+1)+k%sides;
-  return [a,a+1,a+sides+2,a+sides+1];
-});
-const particles=Array.from({length:72},(_,i)=>({offset:(i*.61803398875)%1,strand:i%2,across:Math.sin(i*2.39)*.85}));
+const points=makeCorePoints(6400);
+const drift=Array.from({length:360},(_,i)=>({phase:(i*.61803398875)%1,angle:i*2.39996323,radius:.43+(i%19)/38}));
+const dayPalette=['#54686c','#778c8e','#a2a4a0','#b29b79','#e8e2d6'];
+const nightPalette=['#415d69','#779ba6','#a4c5ca','#c5ac8b','#e5e8df'];
 
 export function WorkSculpture({running}:{running:boolean}) {
   const canvas=useRef<HTMLCanvasElement>(null);
-  const angle=useRef(.4);
-  const flow=useRef(0);
+  const clock=useRef(0);
   useEffect(()=>{
-    const element=canvas.current;
-    const ctx=element?.getContext('2d');
+    const element=canvas.current,ctx=element?.getContext('2d');
     if(!element||!ctx)return;
     let frame=0,last=0;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     const draw=()=>{
       const width=element.clientWidth,height=element.clientHeight;
       if(width<=0||height<=0)return;
-      const dpr=Math.min(window.devicePixelRatio||1,1.75);
+      const dpr=Math.min(window.devicePixelRatio||1,1.5);
       const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));
       if(element.width!==w||element.height!==h){element.width=w;element.height=h;}
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,width,height);
       const light=document.documentElement.classList.contains('light');
-      const ca=Math.cos(angle.current),sa=Math.sin(angle.current);
-      const rotate=([x,y,z]:Point):Point=>[x*ca+z*sa,y,z*ca-x*sa];
-      const project=([x,y,z]:Point)=>{
-        const perspective=5/(5-z);
-        return [width*.5+x*width*.43*perspective,height*.5+y*height*.222*perspective];
+      const palette=light?dayPalette:nightPalette;
+      const time=clock.current;
+      const project=(x:number,y:number,z:number)=>{
+        const k=6/(6-z);
+        return [width*.5+x*width*.375*k,height*.5+y*height*.235*k];
       };
-      const transformed=mesh.map(rotate),projected=transformed.map(project);
-      const ordered=faces.map(ids=>({ids,z:ids.reduce((sum,i)=>sum+transformed[i][2],0)/4})).sort((a,b)=>a.z-b.z);
-      // Depth-sorted translucent facets with a restrained metallic glass gradient.
-      for(const {ids,z} of ordered){
-        const [a,b,c]=ids.map(i=>transformed[i]);
-        const u=b.map((v,i)=>v-a[i]),v=c.map((n,i)=>n-a[i]);
-        const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
-        const length=Math.hypot(nx,ny,nz)||1;
-        const facing=Math.abs(nz/length);
-        const highlight=Math.pow(Math.abs((nx*-.38+ny*-.28+nz*.88)/length),4);
-        const heightMix=Math.max(0,Math.min(1,(a[1]+1.9)/3.8));
-        const base=light?[91+66*heightMix,99+53*heightMix,100+38*heightMix]:[150+42*heightMix,165+12*heightMix,171-24*heightMix];
-        const rgb=base.map(n=>Math.min(255,Math.round(n*(.67+.65*highlight))));
-        const alpha=.28+.28*highlight+.13*(1-facing)+.05*Math.max(0,z);
-        ctx.fillStyle='rgba('+rgb.join(',')+','+alpha+')';
-        ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.45;
-        ctx.beginPath();
-        ids.forEach((i,j)=>{const [x,y]=projected[i];if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
-        ctx.closePath();ctx.fill();ctx.stroke();
+      // A faint exhibition rig anchors the floating form without blocking any poster.
+      ctx.strokeStyle=light?'rgba(68,76,77,.16)':'rgba(194,188,173,.15)';
+      ctx.lineWidth=.8;
+      ctx.beginPath();
+      for(const x of [width*.14,width*.86]){ctx.moveTo(x,height*.045);ctx.lineTo(x,height*.955);}
+      ctx.stroke();
+      for(const y of [height*.045,height*.955]){
+        ctx.beginPath();ctx.ellipse(width*.5,y,width*.36,Math.max(3,height*.014),0,0,Math.PI*2);ctx.stroke();
       }
-      // Continuous thin edges define the glass form, rather than a bright neon outline.
-      for(let strand=0;strand<ribbons;strand++){
-        for(const edge of [0,sides]){
-          const gradient=ctx.createLinearGradient(0,0,0,height);
-          gradient.addColorStop(0,light?'rgba(66,76,78,.52)':'rgba(220,228,227,.72)');
-          gradient.addColorStop(.5,light?'rgba(184,171,144,.74)':'rgba(199,181,150,.72)');
-          gradient.addColorStop(1,light?'rgba(83,91,89,.48)':'rgba(188,204,207,.60)');
-          ctx.strokeStyle=gradient;ctx.lineWidth=1.35;ctx.beginPath();
-          for(let row=0;row<=steps;row++){
-            const i=strand*(steps+1)*(sides+1)+row*(sides+1)+edge;
-            const [x,y]=projected[i];if(row===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-          }
-          ctx.stroke();
-        }
+      // Layer small translucent particles by depth and material; no per-point gradients.
+      const batches=Array.from({length:3*5*2},()=>new Path2D());
+      const count=width<310?3200:points.length;
+      for(let i=0;i<count;i++){
+        const p=points[i],q=corePosition(p,time);
+        const [x,y]=project(q.x,q.y,q.z);
+        const depth=Math.max(0,Math.min(2,Math.floor((q.z+.65)/1.3*3)));
+        const material=Math.min(4,Math.floor((.5+.5*Math.sin(p.u*2+p.v*.7+time*.45))*4.99));
+        const bright=p.grain>.82&&!p.mist?1:0;
+        const radius=p.size*(width<310?.64:.85)*(p.mist?.65:1)*(1+q.z*.16);
+        const batch=batches[(depth*5+material)*2+bright];
+        batch.moveTo(x+radius,y);batch.arc(x,y,radius,0,Math.PI*2);
       }
-      // Data-like flecks travel upward along the ribbons.
-      for(const particle of particles){
-        const t=1-((particle.offset+flow.current)%1);
-        const [x,y]=project(rotate(ribbonPoint(t,particle.across,particle.strand)));
-        const fade=Math.min(1,t*12,(1-t)*12);
-        ctx.fillStyle=light?'rgba(70,85,86,'+(.55*fade)+')':'rgba(229,220,196,'+(.75*fade)+')';
-        ctx.beginPath();ctx.arc(x,y,1.1,0,Math.PI*2);ctx.fill();
+      for(let depth=0;depth<3;depth++)for(let material=0;material<5;material++)for(let bright=0;bright<2;bright++){
+        ctx.fillStyle=palette[material];
+        ctx.globalAlpha=(bright?.74:.26)+depth*.10;
+        ctx.fill(batches[(depth*5+material)*2+bright]);
       }
+      // Loose filaments and flecks lift from the lower boundary to the top.
+      ctx.fillStyle=palette[2];
+      for(const p of drift){
+        const t=(p.phase+time*.062)%1,theta=p.angle+t*5+time*.2;
+        const spread=p.radius*(.8+.3*Math.sin(t*12+p.angle));
+        const [x,y]=project(Math.cos(theta)*spread,(.5-t)*3.85,Math.sin(theta)*spread*.6);
+        ctx.globalAlpha=.35*Math.min(1,t*8,(1-t)*8);
+        ctx.fillRect(x,y,1,1.7);
+      }
+      ctx.globalAlpha=1;
     };
     const loop=(time:number)=>{
       if(document.hidden){frame=0;return;}
       if(!last||time-last>=40){
-        const elapsed=last?Math.min(70,time-last):0;
-        angle.current=(angle.current+elapsed*.00022)%(Math.PI*2);
-        flow.current=(flow.current+elapsed*.000075)%1;
+        clock.current=(clock.current+(last?Math.min(70,time-last):0)/1000);
         last=time;draw();
       }
       frame=requestAnimationFrame(loop);
     };
-    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync=()=>{
       cancelAnimationFrame(frame);frame=0;last=0;draw();
       if(running&&!document.hidden&&!motion.matches)frame=requestAnimationFrame(loop);
