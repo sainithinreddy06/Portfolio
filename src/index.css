@@ -204,8 +204,8 @@ html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering, html.light #engineering { --chapter-bg: var(--bg-primary); --chapter-accent: var(--accent-primary); }
-#architecture { --chapter-bg: #121c25; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .048); --draft-major: rgb(151 176 189 / .083); }
-html.light #architecture { --chapter-bg: #f5f2eb; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .047); --draft-major: rgb(74 99 111 / .085); }
+#architecture { --chapter-bg: #141e26; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
+html.light #architecture { --chapter-bg: #f3f0e7; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .055); --draft-major: rgb(74 99 111 / .10); }
 #experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
 html.light #experience { --chapter-bg: #faf7f2; --chapter-accent: #785e46; }
 #resume { --chapter-bg: #191916; --chapter-accent: #c6c2b0; }
@@ -283,12 +283,12 @@ html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f
     linear-gradient(90deg, var(--draft-major) 1px, transparent 1px),
     linear-gradient(var(--draft-minor) 1px, transparent 1px),
     linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
-  background-size: 100% 100%, 132px 132px, 132px 132px, 26px 26px, 26px 26px;
+  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
   background-position: center, center, center, center, center;
   background-repeat: no-repeat, repeat, repeat, repeat, repeat;
 }
 @media (max-width: 600px) {
-  #architecture { background-size: auto 100%, 104px 104px, 104px 104px, 26px 26px, 26px 26px; }
+  #architecture { background-size: auto 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
 }
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
@@ -1062,7 +1062,7 @@ html.light .architecture-simulation[data-project="vidyavistaar"] { --flow-accent
   width:min(96vw,66rem);
   background-color:var(--chapter-bg);
   background-image:linear-gradient(var(--draft-minor) 1px, transparent 1px), linear-gradient(90deg,var(--draft-minor) 1px,transparent 1px);
-  background-size:26px 26px;
+  background-size:24px 24px;
   background-position:center;
 }
 .architecture-dialog-bar { background:var(--bg-primary); }
