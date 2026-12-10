@@ -7,6 +7,8 @@ import { ExternalLink, Award } from 'lucide-react';
 import { ProjectVideo } from './ProjectVideoPlayer';
 export { ProjectVideo } from './ProjectVideoPlayer';
 
+const projectLinkClass = 'inline-flex min-h-11 items-center gap-1 sm:gap-2 px-1 text-xs font-mono font-medium tracking-wider text-[var(--accent-primary)] hover:underline transition-colors cursor-pointer';
+
 export interface ProjectShowcaseProps {
   project: ProjectItem;
   projectNumber: string;
@@ -106,7 +108,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
           )}
 
           {/* Links */}
-          <div className="flex flex-wrap items-center gap-3 md:justify-end md:max-w-[45%]">
+          <div className="flex flex-wrap items-center gap-x-3 md:justify-end md:max-w-[50%]">
             {liveDemoUrl && (
               <a
                 href={liveDemoUrl}
@@ -120,28 +122,30 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 <span aria-hidden="true" className="text-[11px]">&#8599;</span>
               </a>
             )}
-            <Link
-              to={`/work/${project.caseStudySlug || project.id}`}
-              data-cursor="case-study"
-              className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono font-medium tracking-wider text-[var(--accent-primary)] hover:underline transition-colors cursor-pointer"
-              aria-label={`Detailed case study for ${project.name}`}
-            >
-              <span>CASE STUDY</span>
-              <span aria-hidden="true" className="text-[11px]">&#8599;</span>
-            </Link>
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-mono font-medium tracking-wider text-[var(--text-primary)] hover:underline transition-colors cursor-pointer"
-                aria-label={`View source repository for ${project.name} on GitHub`}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Link
+                to={`/work/${project.caseStudySlug || project.id}`}
+                data-cursor="case-study"
+                className={projectLinkClass}
+                aria-label={`Detailed case study for ${project.name}`}
               >
-                <Github className="w-3.5 h-3.5 shrink-0" />
-                <span>GITHUB REPO</span>
-                <span aria-hidden="true" className="text-[11px] text-[var(--text-muted)]">&#8599;</span>
-              </a>
-            )}
+                <span>CASE STUDY</span>
+                <span aria-hidden="true" className="text-[11px]">&#8599;</span>
+              </Link>
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={projectLinkClass}
+                  aria-label={`View source repository for ${project.name} on GitHub`}
+                >
+                  <Github className="w-3.5 h-3.5 shrink-0" />
+                  <span>GITHUB REPO</span>
+                  <span aria-hidden="true" className="text-[11px]">&#8599;</span>
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
