@@ -204,8 +204,8 @@ html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering, html.light #engineering { --chapter-bg: var(--bg-primary); --chapter-accent: var(--accent-primary); }
-#architecture { --chapter-bg: #111923; --chapter-accent: #a5bbd1; }
-html.light #architecture { --chapter-bg: #f1f5f8; --chapter-accent: #36556f; }
+#architecture { --chapter-bg: #141e26; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
+html.light #architecture { --chapter-bg: #f3f0e7; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .055); --draft-major: rgb(74 99 111 / .10); }
 #experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
 html.light #experience { --chapter-bg: #faf7f2; --chapter-accent: #785e46; }
 #resume { --chapter-bg: #191916; --chapter-accent: #c6c2b0; }
@@ -274,16 +274,21 @@ html.light #work article[data-project-id="traffiq"] { --project-surface: #f0f2f5
 html.light #work article[data-project-id="vidyavistaar"] { --project-surface: #f8f4eb; --chapter-accent: #765723; }
 
 /* Engineering uses the original full precision grid in both themes. */
-/* Keep the blueprint grid sparse; its actual diagram remains the focal point. */
+/* Technical drafting studio — a static schematic sheet behind the poster gallery. */
 #architecture {
+  background-color: var(--chapter-bg);
   background-image:
-    linear-gradient(color-mix(in srgb, var(--chapter-accent) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--chapter-accent) 7%, transparent) 1px, transparent 1px);
-  background-size: 96px 96px;
+    url('./assets/architecture-drafting-board.svg'),
+    linear-gradient(var(--draft-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--draft-major) 1px, transparent 1px),
+    linear-gradient(var(--draft-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
+  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center, center, center, center, center;
+  background-repeat: no-repeat, repeat, repeat, repeat, repeat;
 }
-
 @media (max-width: 600px) {
-  #architecture { background-image: none; }
+  #architecture { background-size: auto 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
 }
 @media (forced-colors: active) {
   :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact),
@@ -1053,7 +1058,19 @@ html.light .architecture-simulation[data-project="vidyavistaar"] { --flow-accent
 
 
 /* A single illustrated, video-like scene instead of cards connected by arrows. */
-.architecture-workflow-dialog { width:min(96vw,66rem); }
+.architecture-workflow-dialog {
+  width:min(96vw,66rem);
+  background-color:var(--chapter-bg);
+  background-image:linear-gradient(var(--draft-minor) 1px, transparent 1px), linear-gradient(90deg,var(--draft-minor) 1px,transparent 1px);
+  background-size:24px 24px;
+  background-position:center;
+}
+.architecture-dialog-bar { background:var(--bg-primary); }
+.architecture-workflow-header { padding:.2rem 0 .45rem; border-bottom:1px solid var(--chapter-stroke); }
+.architecture-film-viewport { background-color:var(--chapter-bg); }
+@media(forced-colors:active) {
+  .architecture-workflow-dialog { background:Canvas; }
+}
 .architecture-film {
   --scene-edge:#82949f; --scene-top:#34444c; --scene-side:#202b33; --scene-shadow:#111b24; --scene-display:#101c24;
   position:relative; overflow:hidden; border:1px solid var(--chapter-stroke); border-radius:6px; background:var(--chapter-bg);
@@ -1106,7 +1123,7 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 
 /* Stage close-up: one active operation and a compact clickable overview. */
 .architecture-process-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); align-items:start; gap:.65rem; }
-.architecture-process { min-width:0; border:1px solid var(--chapter-stroke); border-radius:6px; background:var(--chapter-bg); padding:.75rem; --scene-edge:var(--chapter-accent); --scene-display:var(--bg-primary); }
+.architecture-process { min-width:0; border:1px solid var(--chapter-stroke); border-radius:6px; background:var(--bg-primary); padding:.75rem; --scene-edge:var(--chapter-accent); --scene-display:var(--bg-primary); }
 .architecture-process-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; color:var(--text-secondary); font:600 .66rem/1.4 var(--font-mono,monospace); }
 .architecture-process h4 { font-size:clamp(.95rem,1.6vw,1.25rem); font-weight:700; line-height:1.35; margin:.45rem 0 0; overflow-wrap:anywhere; color:var(--text-primary); }
 .architecture-process-art { display:block; width:100%; max-height:200px; height:auto; margin:.25rem 0; overflow:visible; }
