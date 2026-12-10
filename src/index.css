@@ -1103,3 +1103,51 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
   .scene-packet { display:none; }
 }
 @media(forced-colors:active) { .architecture-film { --scene-edge:CanvasText; --scene-top:Canvas; --scene-side:Canvas; --scene-shadow:Canvas; --scene-display:Canvas; } }
+
+/* Stage close-up: one active operation and a compact clickable overview. */
+.architecture-process-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); align-items:start; gap:.65rem; }
+.architecture-process { min-width:0; border:1px solid var(--chapter-stroke); border-radius:6px; background:var(--chapter-bg); padding:.75rem; --scene-edge:var(--chapter-accent); --scene-display:var(--bg-primary); }
+.architecture-process-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; color:var(--text-secondary); font:600 .66rem/1.4 var(--font-mono,monospace); }
+.architecture-process h4 { font-size:clamp(.95rem,1.6vw,1.25rem); font-weight:700; line-height:1.35; margin:.45rem 0 0; overflow-wrap:anywhere; color:var(--text-primary); }
+.architecture-process-art { display:block; width:100%; max-height:200px; height:auto; margin:.25rem 0; overflow:visible; }
+.architecture-process-io { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.55rem; padding-top:.6rem; border-top:1px solid var(--chapter-stroke); }
+.architecture-process-io > div { display:flex; flex-direction:column; gap:.2rem; min-width:0; }
+.architecture-process-io > div > span { font:600 .6rem/1.4 var(--font-mono,monospace); color:var(--flow-accent); }
+.architecture-process-io strong { font-size:.8rem; line-height:1.4; overflow-wrap:anywhere; }
+.architecture-process-arrow { color:var(--flow-accent); }
+.architecture-process-overview { min-width:0; display:flex; flex-direction:column; gap:.45rem; }
+.architecture-process-overview .architecture-film-hotspot { min-width:30px; min-height:30px; }
+.architecture-process-overview .architecture-film-top,.architecture-process-overview .architecture-film-caption { padding:.35rem .5rem; font-size:.58rem; }
+.architecture-process-overview .architecture-film-caption strong { font-size:.72rem; }
+.architecture-process-actions { display:flex; flex-direction:column; gap:.25rem; }
+.architecture-process-actions button { display:flex; align-items:center; gap:.5rem; min-height:44px; padding:.35rem .5rem; border:1px solid var(--border-subtle); border-radius:4px; font-size:.75rem; text-align:left; color:var(--text-secondary); cursor:pointer; }
+.architecture-process-actions button span { font:.68rem var(--font-mono,monospace); color:var(--flow-accent); }
+.architecture-process-actions button[aria-pressed="true"] { background:var(--surface-elevated); border-color:var(--flow-accent); color:var(--text-primary); }
+.process-panel { fill:var(--surface-elevated); stroke:var(--scene-edge); stroke-width:1.3; stroke-linejoin:round; }
+.process-chip { fill:var(--bg-primary); stroke:var(--scene-edge); stroke-width:1; stroke-linejoin:round; }
+.process-line { fill:none; stroke:var(--text-secondary); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.process-accent,.process-outline { fill:none; stroke:var(--flow-accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.process-mark { fill:var(--flow-accent); stroke:none; }
+.process-dash { stroke-dasharray:5 6; }
+.architecture-process[data-process-running="true"] .process-dash { animation:process-flow .65s linear infinite; }
+.architecture-process[data-process-running="true"] .process-reveal,.architecture-process[data-process-running="true"] .process-row { animation:process-reveal .4s ease-out var(--beat,0s) both; }
+.architecture-process[data-process-running="true"] .process-draw { animation:process-draw .6s ease-out var(--beat,0s) both; }
+.architecture-process[data-process-running="true"] .process-scan { animation:process-scan 1.4s ease-in-out both; }
+.architecture-process[data-process-running="true"] .process-pulse { animation:process-pulse .7s ease-in-out var(--beat,0s) 2 alternate; }
+.architecture-process[data-process-running="true"] .process-travel { animation:process-travel 1.05s linear var(--beat,0s) both; }
+.architecture-process[data-process-running="true"] .process-bar { transform-box:fill-box; transform-origin:bottom; animation:process-bar .55s cubic-bezier(.2,.8,.3,1) var(--beat,0s) both; }
+@keyframes process-flow { to { stroke-dashoffset:-22; } }
+@keyframes process-reveal { from { opacity:.08; } to { opacity:1; } }
+@keyframes process-draw { from { stroke-dasharray:1;stroke-dashoffset:1; } to { stroke-dasharray:1;stroke-dashoffset:0; } }
+@keyframes process-scan { from { transform:translateY(0);opacity:.2; } 15% { opacity:1; } to { transform:translateY(95px);opacity:.2; } }
+@keyframes process-pulse { from { opacity:.4; } to { opacity:1; } }
+@keyframes process-travel { 0% { transform:translateX(0);opacity:0; } 12%,85% { opacity:1; } 100% { transform:translateX(110px);opacity:0; } }
+@keyframes process-bar { from { transform:scaleY(.06); } to { transform:scaleY(1); } }
+@media(max-width:700px) {
+  .architecture-process-layout { grid-template-columns:minmax(0,1fr); }
+  .architecture-process-overview .architecture-film { display:none; }
+  .architecture-process-actions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .architecture-process-actions button { font-size:.68rem; align-items:flex-start; overflow-wrap:anywhere; }
+}
+@media(prefers-reduced-motion:reduce) { .architecture-process-art * { animation:none!important; } }
+@media(forced-colors:active) { .architecture-process { background:Canvas; } }

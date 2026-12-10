@@ -157,7 +157,575 @@ export function describeStage(projectId: string, node: ArchitectureDiagramNode):
   };
 }
 
-// Even ticks process a node; odd ticks transfer to the next node.
+export type ProcessVisual = 'read' | 'scan' | 'match' | 'compute' | 'map' | 'write' | 'route' | 'render' | 'generate' | 'sync' | 'review';
+export type ProcessAction = { title: string; visual: ProcessVisual; input: string; output: string };
+const sequences: Record<string, Record<string, ProcessAction[]>> = {
+  "pravaah": {
+    "Institution Portal": [
+      {
+        "title": "Reading application fields",
+        "visual": "read",
+        "input": "Application form",
+        "output": "Captured fields"
+      },
+      {
+        "title": "Collecting evidence metadata",
+        "visual": "scan",
+        "input": "Evidence records",
+        "output": "Associated metadata"
+      },
+      {
+        "title": "Preparing workflow record",
+        "visual": "write",
+        "input": "Application fields",
+        "output": "Workflow record"
+      }
+    ],
+    "Policy Registry": [
+      {
+        "title": "Reading policy definitions",
+        "visual": "read",
+        "input": "Policy versions",
+        "output": "Available rules"
+      },
+      {
+        "title": "Pinning the policy version",
+        "visual": "match",
+        "input": "Application and policy",
+        "output": "Pinned version"
+      },
+      {
+        "title": "Loading applicable requirements",
+        "visual": "read",
+        "input": "Pinned policy",
+        "output": "Requirement set"
+      }
+    ],
+    "Proof Engine": [
+      {
+        "title": "Reading evidence metadata",
+        "visual": "scan",
+        "input": "Evidence metadata",
+        "output": "Evidence references"
+      },
+      {
+        "title": "Evaluating configured requirements",
+        "visual": "match",
+        "input": "Evidence and rules",
+        "output": "Rule evaluations"
+      },
+      {
+        "title": "Preparing explainable findings",
+        "visual": "review",
+        "input": "Evaluation results",
+        "output": "Compliance findings"
+      }
+    ],
+    "Obligation Ledger": [
+      {
+        "title": "Reading evaluation findings",
+        "visual": "read",
+        "input": "Findings",
+        "output": "Obligation context"
+      },
+      {
+        "title": "Recording obligations",
+        "visual": "write",
+        "input": "Obligation records",
+        "output": "Ledger entries"
+      },
+      {
+        "title": "Assembling readiness state",
+        "visual": "compute",
+        "input": "Outstanding obligations",
+        "output": "Readiness snapshot"
+      }
+    ],
+    "Outbox & Audit": [
+      {
+        "title": "Writing workflow events",
+        "visual": "write",
+        "input": "Workflow changes",
+        "output": "Outbox and audit records"
+      },
+      {
+        "title": "Checking the audit chain",
+        "visual": "match",
+        "input": "Linked audit records",
+        "output": "Integrity check"
+      },
+      {
+        "title": "Processing notification events",
+        "visual": "route",
+        "input": "Outbox events",
+        "output": "In-app alerts"
+      }
+    ]
+  },
+  "tapas": {
+    "User Client": [
+      {
+        "title": "Reading selected place",
+        "visual": "read",
+        "input": "Place selection",
+        "output": "Place request"
+      },
+      {
+        "title": "Preparing location query",
+        "visual": "route",
+        "input": "Place query",
+        "output": "Provider request"
+      },
+      {
+        "title": "Presenting location context",
+        "visual": "render",
+        "input": "Place context",
+        "output": "Client display"
+      }
+    ],
+    "Place Discovery": [
+      {
+        "title": "Resolving place coordinates",
+        "visual": "map",
+        "input": "Place query",
+        "output": "Coordinates"
+      },
+      {
+        "title": "Requesting weather telemetry",
+        "visual": "route",
+        "input": "Coordinates",
+        "output": "Provider response"
+      },
+      {
+        "title": "Validating source and timestamp",
+        "visual": "scan",
+        "input": "Provider response",
+        "output": "Validated snapshot"
+      }
+    ],
+    "Thermal Modeling": [
+      {
+        "title": "Reading available heat inputs",
+        "visual": "read",
+        "input": "Supported heat data",
+        "output": "Visualization inputs"
+      },
+      {
+        "title": "Computing supported contours",
+        "visual": "compute",
+        "input": "Validated values",
+        "output": "Contour geometry"
+      },
+      {
+        "title": "Drawing available heat layers",
+        "visual": "map",
+        "input": "Contour geometry",
+        "output": "Thermal layer"
+      }
+    ],
+    "MapLibre GIS": [
+      {
+        "title": "Reading geospatial layers",
+        "visual": "read",
+        "input": "Map data",
+        "output": "Available layers"
+      },
+      {
+        "title": "Drawing vector map layers",
+        "visual": "map",
+        "input": "Map geometry",
+        "output": "Map display"
+      },
+      {
+        "title": "Displaying mapped services",
+        "visual": "render",
+        "input": "Mapped points",
+        "output": "Location context"
+      }
+    ],
+    "Health Advisories": [
+      {
+        "title": "Reading available heat information",
+        "visual": "read",
+        "input": "Heat information",
+        "output": "Advisory context"
+      },
+      {
+        "title": "Selecting reference guidance",
+        "visual": "match",
+        "input": "Available context",
+        "output": "Reference guidance"
+      },
+      {
+        "title": "Presenting source-aware guidance",
+        "visual": "render",
+        "input": "Reference information",
+        "output": "Advisory display"
+      }
+    ]
+  },
+  "surestep": {
+    "Client Application": [
+      {
+        "title": "Reading interface input",
+        "visual": "read",
+        "input": "User interaction",
+        "output": "Client request"
+      },
+      {
+        "title": "Preparing navigation context",
+        "visual": "route",
+        "input": "Client state",
+        "output": "Navigation request"
+      },
+      {
+        "title": "Displaying prototype interface",
+        "visual": "render",
+        "input": "Navigation context",
+        "output": "Client display"
+      }
+    ],
+    "Location & GPS": [
+      {
+        "title": "Reading conceptual GPS samples",
+        "visual": "map",
+        "input": "Location samples",
+        "output": "Coordinates"
+      },
+      {
+        "title": "Collecting heading and elevation",
+        "visual": "read",
+        "input": "Sensor samples",
+        "output": "Telemetry fields"
+      },
+      {
+        "title": "Organizing sample buffers",
+        "visual": "write",
+        "input": "Telemetry fields",
+        "output": "Telemetry buffer"
+      }
+    ],
+    "FastAPI & Node Service": [
+      {
+        "title": "Receiving conceptual telemetry",
+        "visual": "route",
+        "input": "Telemetry",
+        "output": "Service input"
+      },
+      {
+        "title": "Preparing terrain features",
+        "visual": "compute",
+        "input": "Terrain indicators",
+        "output": "Feature values"
+      },
+      {
+        "title": "Passing features to model",
+        "visual": "route",
+        "input": "Feature values",
+        "output": "Model input"
+      }
+    ],
+    "Random Forest Model": [
+      {
+        "title": "Reading terrain features",
+        "visual": "read",
+        "input": "Prepared features",
+        "output": "Model input"
+      },
+      {
+        "title": "Evaluating proposed tree branches",
+        "visual": "compute",
+        "input": "Feature values",
+        "output": "Conceptual estimate"
+      },
+      {
+        "title": "Representing model result",
+        "visual": "review",
+        "input": "Model estimate",
+        "output": "Illustrative result"
+      }
+    ],
+    "AI Ranger Copilot": [
+      {
+        "title": "Reading navigation context",
+        "visual": "read",
+        "input": "Navigation context",
+        "output": "Contextual request"
+      },
+      {
+        "title": "Preparing informational response",
+        "visual": "generate",
+        "input": "Contextual request",
+        "output": "Proposed guidance"
+      },
+      {
+        "title": "Presenting contextual information",
+        "visual": "render",
+        "input": "Proposed guidance",
+        "output": "Information display"
+      }
+    ],
+    "Offline / Cloud Sync": [
+      {
+        "title": "Organizing planned trail records",
+        "visual": "write",
+        "input": "Trail map data",
+        "output": "Proposed cache"
+      },
+      {
+        "title": "Preparing planned synchronization",
+        "visual": "sync",
+        "input": "Proposed cache",
+        "output": "Sync request"
+      },
+      {
+        "title": "Representing planned map storage",
+        "visual": "write",
+        "input": "Trail layers",
+        "output": "Proposed stored layers"
+      }
+    ]
+  },
+  "traffiq": {
+    "Frontend Client": [
+      {
+        "title": "Reading map interaction",
+        "visual": "map",
+        "input": "Map selection",
+        "output": "Segment request"
+      },
+      {
+        "title": "Preparing segment request",
+        "visual": "route",
+        "input": "Segment selection",
+        "output": "Map request"
+      },
+      {
+        "title": "Rendering prototype map view",
+        "visual": "render",
+        "input": "Map context",
+        "output": "Client display"
+      }
+    ],
+    "FastAPI Backend": [
+      {
+        "title": "Receiving segment telemetry",
+        "visual": "route",
+        "input": "Speed and coordinates",
+        "output": "Service input"
+      },
+      {
+        "title": "Reading segment fields",
+        "visual": "scan",
+        "input": "Telemetry fields",
+        "output": "Parsed samples"
+      },
+      {
+        "title": "Preparing telemetry response",
+        "visual": "route",
+        "input": "Parsed samples",
+        "output": "Prepared telemetry"
+      }
+    ],
+    "Data Processing": [
+      {
+        "title": "Reading segment samples",
+        "visual": "read",
+        "input": "Segment telemetry",
+        "output": "Sample values"
+      },
+      {
+        "title": "Grouping temporal windows",
+        "visual": "write",
+        "input": "Sample values",
+        "output": "Time windows"
+      },
+      {
+        "title": "Computing numerical features",
+        "visual": "compute",
+        "input": "Time windows",
+        "output": "Windowed features"
+      }
+    ],
+    "ML Models": [
+      {
+        "title": "Reading engineered features",
+        "visual": "read",
+        "input": "Road features",
+        "output": "Model input"
+      },
+      {
+        "title": "Evaluating conceptual classifier",
+        "visual": "compute",
+        "input": "Feature values",
+        "output": "Conceptual estimate"
+      },
+      {
+        "title": "Presenting proposed risk estimate",
+        "visual": "review",
+        "input": "Model result",
+        "output": "Illustrative estimate"
+      }
+    ],
+    "MongoDB": [
+      {
+        "title": "Organizing spatial records",
+        "visual": "write",
+        "input": "Telemetry documents",
+        "output": "Document fields"
+      },
+      {
+        "title": "Representing document storage",
+        "visual": "write",
+        "input": "Spatial records",
+        "output": "Proposed stored records"
+      },
+      {
+        "title": "Representing record retrieval",
+        "visual": "read",
+        "input": "Document collection",
+        "output": "Retrieved record"
+      }
+    ],
+    "Geospatial APIs": [
+      {
+        "title": "Preparing planned map request",
+        "visual": "route",
+        "input": "Geospatial query",
+        "output": "Proposed API request"
+      },
+      {
+        "title": "Representing planned tile retrieval",
+        "visual": "map",
+        "input": "Map request",
+        "output": "Proposed tile data"
+      },
+      {
+        "title": "Representing routing layer",
+        "visual": "map",
+        "input": "Proposed geometry",
+        "output": "Proposed map layer"
+      }
+    ]
+  },
+  "vidyavistaar": {
+    "User Client": [
+      {
+        "title": "Reading student query",
+        "visual": "read",
+        "input": "Student question",
+        "output": "Query text"
+      },
+      {
+        "title": "Capturing study context",
+        "visual": "write",
+        "input": "Study context",
+        "output": "UI state"
+      },
+      {
+        "title": "Preparing learning interaction",
+        "visual": "route",
+        "input": "UI state",
+        "output": "Learning request"
+      }
+    ],
+    "Component Layer": [
+      {
+        "title": "Reading UI state",
+        "visual": "read",
+        "input": "Query and UI state",
+        "output": "Component input"
+      },
+      {
+        "title": "Organizing interaction",
+        "visual": "match",
+        "input": "Component state",
+        "output": "Structured input"
+      },
+      {
+        "title": "Presenting reusable interface",
+        "visual": "render",
+        "input": "Component state",
+        "output": "UI presentation"
+      }
+    ],
+    "Services Layer": [
+      {
+        "title": "Reading query and study context",
+        "visual": "read",
+        "input": "Study context",
+        "output": "Prompt inputs"
+      },
+      {
+        "title": "Structuring instructional prompt",
+        "visual": "generate",
+        "input": "Prompt inputs",
+        "output": "Model request"
+      },
+      {
+        "title": "Passing request to AI service",
+        "visual": "route",
+        "input": "Model request",
+        "output": "Proposed service call"
+      }
+    ],
+    "Gemini AI Engine": [
+      {
+        "title": "Reading model request",
+        "visual": "read",
+        "input": "Instructional prompt",
+        "output": "Model context"
+      },
+      {
+        "title": "Representing response generation",
+        "visual": "generate",
+        "input": "Model context",
+        "output": "Educational response"
+      },
+      {
+        "title": "Preparing response for display",
+        "visual": "render",
+        "input": "Educational response",
+        "output": "Response view"
+      }
+    ],
+    "Recharts Visualizer": [
+      {
+        "title": "Reading student performance metrics",
+        "visual": "read",
+        "input": "Performance metrics",
+        "output": "Chart values"
+      },
+      {
+        "title": "Mapping metrics to chart data",
+        "visual": "compute",
+        "input": "Chart values",
+        "output": "Chart series"
+      },
+      {
+        "title": "Rendering learning analytics",
+        "visual": "render",
+        "input": "Chart series",
+        "output": "Learning charts"
+      }
+    ]
+  }
+};
+
+export function describeProcess(projectId: string, node: ArchitectureDiagramNode): ProcessAction[] {
+  return sequences[projectId.toLowerCase()]?.[node.label] ?? [
+    { title: 'Reviewing documented stage', visual: 'review', input: 'Not specified', output: 'Not specified' },
+    { title: node.sublabel || node.label, visual: 'review', input: 'Not specified', output: 'Not specified' },
+    { title: 'Showing documented status', visual: 'review', input: 'Not specified', output: node.status },
+  ];
+}
+
+// Three illustrated operations followed by one transfer; the last stage has no transfer.
+export function workflowMoment(tick: number, count: number) {
+  const index = Math.min(Math.floor(tick / 4), Math.max(0, count - 1));
+  const substep = tick % 4;
+  return { index, actionIndex: Math.min(substep, 2), transferring: substep === 3 && index < count - 1 };
+}
 export function nextWorkflowTick(tick: number, count: number) {
-  return (tick + 1) % Math.max(1, count * 2 - 1);
+  return (tick + 1) % Math.max(1, count * 4 - 1);
 }

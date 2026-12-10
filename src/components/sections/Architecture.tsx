@@ -4,7 +4,8 @@ import type { ArchitectureDiagramNode } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { ArrowRight, CheckCircle2, Clock, Cpu, X, Play, Pause, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ArchitectureScene } from './ArchitectureScene';
-import { describeStage, nextWorkflowTick } from './architectureSimulation';
+import { describeStage, describeProcess, nextWorkflowTick, workflowMoment } from './architectureSimulation';
+import { ArchitectureProcess } from './ArchitectureProcess';
 import { ProjectCover } from './SelectedWork';
 
 function StatusIcon({ status }: { status: ArchitectureDiagramNode['status'] }) {
@@ -18,11 +19,11 @@ function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: stri
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [visible, setVisible] = useState(() => !document.hidden);
   const count = nodes.length;
-  const activeIndex = Math.min(Math.floor(tick / 2), Math.max(0, count - 1));
-  const transferring = tick % 2 === 1;
-  const running = playing && visible && count > 1;
+  const { index: activeIndex, actionIndex, transferring } = workflowMoment(tick, count);
+  const running = playing && visible && count > 0;
   const active = nodes[activeIndex];
   const detail = active ? describeStage(projectId, active) : null;
+  const actions = active ? describeProcess(projectId, active) : [];
 
   useEffect(() => {
     const update = () => setVisible(!document.hidden);
@@ -34,29 +35,37 @@ function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: stri
   }, []);
   useEffect(() => {
     if (!running) return;
-    const timer = window.setTimeout(() => setTick(value => nextWorkflowTick(value,count)), transferring ? 1400 : 3200);
+    const timer = window.setTimeout(() => setTick(value => nextWorkflowTick(value,count)), transferring ? 1400 : 1850);
     return () => window.clearTimeout(timer);
   }, [running, tick, count, transferring]);
 
   function selectStage(index: number) {
     setPlaying(false);
-    setTick(Math.max(0,Math.min(count-1,index))*2);
+    setTick(Math.max(0,Math.min(count-1,index))*4);
   }
 
   if (!active || !detail) return <p className="text-sm text-[var(--text-secondary)]">No architecture stages have been documented for this project yet.</p>;
   return <div className="architecture-simulation" data-running={running} data-project={projectId}>
     <div className="architecture-playbar">
-      <div><span className="architecture-simulation-label">ANIMATED WORKFLOW</span><strong>{transferring ? 'Transferring to next stage' : active.label}</strong></div>
+      <div><span className="architecture-simulation-label">ANIMATED WORKFLOW</span><strong>{transferring ? 'Passing data to the next stage' : actions[actionIndex].title}</strong></div>
       <div className="architecture-player-controls">
         <button type="button" aria-label="Restart workflow" onClick={() => setTick(0)}><RotateCcw size={17}/></button>
         <button type="button" aria-label="Previous stage" disabled={activeIndex===0} onClick={() => selectStage(activeIndex-1)}><ChevronLeft size={18}/></button>
-        <button type="button" className="architecture-play-toggle" disabled={count<2} onClick={() => setPlaying(value => !value)}>{playing ? <Pause size={17}/> : <Play size={17}/>} {playing ? 'Pause' : 'Play'}</button>
+        <button type="button" className="architecture-play-toggle" disabled={count===0} onClick={() => setPlaying(value => !value)}>{playing ? <Pause size={17}/> : <Play size={17}/>} {playing ? 'Pause' : 'Play'}</button>
         <button type="button" aria-label="Next stage" disabled={activeIndex===count-1} onClick={() => selectStage(activeIndex+1)}><ChevronRight size={18}/></button>
         <span className="architecture-stage-counter">{activeIndex+1} / {count}</span>
       </div>
     </div>
     <div className="architecture-progress" aria-hidden="true">{nodes.map((node,i) => <span key={node.id} data-progress={i===activeIndex?'active':i<activeIndex?'passed':'waiting'}/>)}</div>
-    <ArchitectureScene projectId={projectId} nodes={nodes} activeIndex={activeIndex} transferring={transferring} running={running} onSelect={selectStage}/>
+    <div className="architecture-process-layout">
+      <ArchitectureProcess key={active.id+':'+actionIndex+':'+transferring} action={actions[actionIndex]} stage={active} actionIndex={actionIndex} transferring={transferring} running={running} nextLabel={nodes[activeIndex+1]?.label}/>
+      <div className="architecture-process-overview">
+        <ArchitectureScene projectId={projectId} nodes={nodes} activeIndex={activeIndex} transferring={transferring} running={running} onSelect={selectStage}/>
+        <div className="architecture-process-actions" aria-label="Operations in this stage">
+          {actions.map((action,i)=><button type="button" key={i} aria-pressed={i===actionIndex&&!transferring} onClick={()=>{setPlaying(false);setTick(activeIndex*4+i);}}><span>{String(i+1).padStart(2,'0')}</span>{action.title}</button>)}
+        </div>
+      </div>
+    </div>
     <nav className="architecture-chapters" aria-label="Select workflow chapter">
       {nodes.map((node,index) => <button type="button" key={node.id} aria-pressed={index===activeIndex} onClick={() => selectStage(index)}><span>{String(index+1).padStart(2,'0')}</span>{node.label}</button>)}
     </nav>
@@ -146,7 +155,7 @@ export const Architecture: React.FC = () => {
                 </div>
               </header>
               <WorkflowSimulation key={currentProject.id} projectId={currentProject.id} projectName={currentProject.name} nodes={currentNodes} />
-              <p className="architecture-flow-note">Illustrated workflow, not a live backend execution. Stage statuses follow the portfolio documentation.</p>
+              <p className="architecture-flow-note">Illustrative process animation — no live requests, real data or verified execution results. Stage statuses follow the portfolio documentation.</p>
             </div>
           </dialog>
         )}
