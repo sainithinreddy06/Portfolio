@@ -1208,28 +1208,25 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 
 /* Work: one actual poster per project, rolling through a restrained sculpture studio. */
 #work .work-spiral-stage {
-  background: var(--chapter-bg) url('./assets/work-exhibition-night.svg') center / 100% 100% no-repeat;
+  background: var(--bg-primary);
   border: 1px solid var(--chapter-stroke);
   border-radius: 6px;
 }
-html.light #work .work-spiral-stage { background-image: url('./assets/work-exhibition-day.svg'); }
 .work-spiral-world { top: 53%; transform:rotateX(-5deg); }
 @keyframes work-helix-ambient {
   0%,100% { transform:rotateX(-5deg) rotateZ(0deg); }
   50% { transform:rotateX(-2deg) rotateZ(.5deg); }
 }
 .work-spiral-sculpture {
-  position:absolute; top:2%; bottom:2%; left:50%; width:clamp(230px,49vw,610px); height:96%;
-  transform:translateX(-50%); pointer-events:none;
+  position:absolute; inset:0; width:100%; height:100%;
+  color:var(--text-primary); pointer-events:none;
 }
 .work-spiral-tile { transition: opacity .2s ease; }
 .work-spiral-tile .work-spiral-caption { --caption-base:clamp(11px,1.25vw,16px); --caption-featured:clamp(14px,2vw,21px); }
 @media(max-width:767px) {
-  .work-spiral-sculpture { width:clamp(185px,66vw,380px); }
   .work-spiral-world { top:54%; }
 }
 @media(max-height:550px) {
-  .work-spiral-sculpture { width:clamp(110px,45vh,280px); }
   .work-spiral-world { top:50%; transform:none; animation:none; }
   .work-spiral-stage { --spiral-tile-width:clamp(76px,min(30vw,27svh),180px); }
 }
@@ -1237,11 +1234,3 @@ html.light #work .work-spiral-stage { background-image: url('./assets/work-exhib
   #work .work-spiral-stage, html.light #work .work-spiral-stage { background:Canvas; }
   .work-spiral-sculpture { display:none; }
 }
-
-/* AI-generated crystalline centerpiece, animated as an exhibition installation. */
-.work-spiral-sculpture { overflow:hidden; }
-.work-spiral-sculpture-art { width:100%; height:100%; object-fit:contain; display:block; transform-origin:center; animation:work-core-float 12s ease-in-out infinite; animation-play-state:paused; filter: saturate(.92) contrast(1.06); }
-.work-spiral-sculpture[data-running="true"] .work-spiral-sculpture-art { animation-play-state:running; }
-html.light .work-spiral-sculpture-art { filter:saturate(.78) contrast(1.02); }
-@keyframes work-core-float { 0%,100% {transform:translateY(0) scale(1.035) rotate(-1deg)} 50% {transform:translateY(-1.3%) scale(1.075) rotate(1deg)} }
-@media(prefers-reduced-motion:reduce) { .work-spiral-sculpture-art { animation:none; } }
