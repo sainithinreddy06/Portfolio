@@ -1102,3 +1102,76 @@ html.light .architecture-simulation[data-project="vidyavistaar"] { --flow-accent
   .architecture-machine-activity,.architecture-data-packet { animation:none!important; }
 }
 @media(forced-colors:active) { .architecture-simulation { --flow-accent:CanvasText!important; } .architecture-flow-step[data-stage-state="active"] .architecture-flow-node { outline:2px solid CanvasText; } }
+
+/* Compact workflow viewer: diagram and inspector share one desktop row. */
+.architecture-posters { grid-template-columns: repeat(5,minmax(0,1fr)); gap:clamp(.65rem,1.25vw,1rem); }
+.architecture-poster-info { padding:.75rem; gap:.3rem; }
+.architecture-poster-title { font-size:1rem; }
+.architecture-poster-tagline { font-size:.75rem; line-height:1.35; }
+.architecture-poster-action { padding-top:.5rem; font-size:.65rem; }
+.architecture-workflow-dialog { width:min(96vw,72rem); }
+.architecture-dialog-bar { padding-block:.15rem; }
+.architecture-dialog-content { padding:clamp(.75rem,1.6vw,1.15rem); }
+.architecture-workflow-header { gap:.3rem; margin-bottom:.6rem; }
+.architecture-workflow-header h3 { font-size:clamp(1.2rem,2.2vw,1.8rem); }
+.architecture-workflow-header p { font-size:.8rem; line-height:1.45; }
+.architecture-workflow-kicker,.architecture-status-legend { font-size:.7rem; }
+.architecture-playbar { gap:.45rem; padding:.25rem 0; }
+.architecture-playbar strong { font-size:.85rem; }
+.architecture-progress { margin:.2rem 0 .65rem; }
+.architecture-simulation-layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); align-items:start; gap:.75rem; }
+.architecture-simulation .architecture-flow-board { --flow-gap:clamp(1.35rem,2.25vw,2rem); min-width:0; padding:.65rem; }
+.architecture-flow-caption { margin-bottom:.65rem; font-size:.65rem; }
+.architecture-simulation .architecture-flow-node { min-height:124px; padding:.4rem; gap:.12rem; }
+.architecture-simulation .architecture-flow-meta { gap:.25rem; margin-bottom:.1rem; }
+.architecture-flow-number { font-size:.8rem; }
+.architecture-flow-status { font-size:.62rem; gap:.2rem; }
+.architecture-flow-status svg { width:12px; height:12px; }
+.architecture-machine { width:65px; margin:0 auto .2rem; }
+.architecture-node-title { font-size:.78rem; line-height:1.25; }
+.architecture-node-phase { font-size:.56rem; padding-top:.15rem; }
+.architecture-inspector { margin-top:0; min-width:0; padding:.8rem; }
+.architecture-inspector h4 { font-size:1.15rem; margin:.3rem 0; }
+.architecture-inspector > p { font-size:.82rem; line-height:1.45; }
+.architecture-inspector-io { grid-template-columns:1fr; gap:.5rem; margin:.65rem 0; padding:.65rem 0; }
+.architecture-inspector-io dt { font-size:.65rem; margin-bottom:.15rem; }
+.architecture-inspector-io dd { font-size:.78rem; line-height:1.4; }
+.architecture-inspector .architecture-inspector-note { font-size:.68rem; }
+.architecture-flow-note { font-size:.7rem; margin-top:.55rem; }
+.architecture-flow-step[data-direction="left"] .architecture-flow-connector svg { transform:rotate(180deg); }
+.architecture-flow-step[data-direction="down"] .architecture-flow-connector svg { transform:rotate(90deg); }
+@media(max-width:1000px) { .architecture-posters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:850px) { .architecture-simulation-layout { grid-template-columns:1fr; } .architecture-inspector-io { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:900px) {
+  .architecture-simulation .architecture-flow { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .architecture-simulation .architecture-flow-step { grid-row:var(--flow-row); grid-column:var(--flow-column); }
+  .architecture-simulation .architecture-flow-step[data-direction="right"] .architecture-flow-connector,
+  .architecture-simulation .architecture-flow-step[data-direction="left"] .architecture-flow-connector { top:50%; width:var(--flow-gap); height:16px; transform:translateY(-50%); }
+  .architecture-simulation .architecture-flow-step[data-direction="right"] .architecture-flow-connector { left:100%; right:auto; }
+  .architecture-simulation .architecture-flow-step[data-direction="left"] .architecture-flow-connector { left:auto; right:100%; }
+  .architecture-simulation .architecture-flow-step:is([data-direction="right"],[data-direction="left"]) .architecture-flow-connector::before { width:100%; height:0; border-left:0; border-top:1px solid currentColor; }
+  .architecture-simulation .architecture-flow-step[data-direction="right"] .architecture-flow-connector svg { transform:none; }
+  .architecture-simulation .architecture-flow-step[data-direction="left"] .architecture-flow-connector svg { transform:rotate(180deg); }
+  .architecture-simulation .architecture-flow-step[data-direction="right"] .architecture-data-packet { left:0;top:50%;animation-name:architecture-packet-right; }
+  .architecture-simulation .architecture-flow-step[data-direction="left"] .architecture-data-packet { left:100%;top:50%;animation-name:architecture-packet-left; }
+}
+@media(max-width:560px) {
+  .architecture-posters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .architecture-simulation .architecture-flow { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .architecture-simulation .architecture-flow-step { grid-row:var(--mobile-row); grid-column:var(--mobile-column); }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="right"] .architecture-flow-connector,
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="left"] .architecture-flow-connector { top:50%; width:var(--flow-gap); height:16px; transform:translateY(-50%); }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="right"] .architecture-flow-connector { left:100%;right:auto; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="left"] .architecture-flow-connector { left:auto;right:100%; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="down"] .architecture-flow-connector { top:100%;left:50%;right:auto;width:16px;height:var(--flow-gap);transform:translateX(-50%); }
+  .architecture-simulation .architecture-flow-step:is([data-mobile-direction="right"],[data-mobile-direction="left"]) .architecture-flow-connector::before { width:100%;height:0;border-left:0;border-top:1px solid currentColor; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="down"] .architecture-flow-connector::before { width:0;height:100%;border-top:0;border-left:1px solid currentColor; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="right"] .architecture-flow-connector svg { transform:none; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="left"] .architecture-flow-connector svg { transform:rotate(180deg); }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="down"] .architecture-flow-connector svg { transform:rotate(90deg); }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="right"] .architecture-data-packet { left:0;top:50%;animation-name:architecture-packet-right; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="left"] .architecture-data-packet { left:100%;top:50%;animation-name:architecture-packet-left; }
+  .architecture-simulation .architecture-flow-step[data-mobile-direction="down"] .architecture-data-packet { left:50%;top:0;animation-name:architecture-packet-down; }
+  .architecture-inspector-io { grid-template-columns:1fr; }
+}
+@media(prefers-reduced-motion:reduce) { .architecture-simulation .architecture-flow-step .architecture-data-packet { animation:none!important; } }

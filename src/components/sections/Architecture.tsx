@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { usePortfolio } from '../../content';
 import type { ArchitectureDiagramNode } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
-import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, Clock, Cpu, X, Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Monitor, Database, MapPin, Server, FileCheck, BookOpen, Layers, Cloud } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Cpu, X, Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Monitor, Database, MapPin, Server, FileCheck, BookOpen, Layers, Cloud } from 'lucide-react';
 import { describeStage, nextWorkflowTick } from './architectureSimulation';
 import { ProjectCover } from './SelectedWork';
 
@@ -79,6 +79,7 @@ function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: stri
       </div>
     </div>
     <div className="architecture-progress" aria-hidden="true">{nodes.map((node,i) => <span key={node.id} data-progress={i===activeIndex?'active':i<activeIndex?'passed':'waiting'}/>)}</div>
+    <div className="architecture-simulation-layout">
     <div className="architecture-flow-board">
       <div className="architecture-flow-caption"><span>SIMULATED DATA PATH</span><span>Select any component to inspect it</span></div>
       <ol className="architecture-flow" aria-label={projectName+' architecture stages'}>
@@ -86,16 +87,18 @@ function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: stri
           const row = Math.floor(index/3);
           const column = row%2===0 ? index%3+1 : 3-index%3;
           const direction = index===count-1 ? 'end' : index%3===2 ? 'down' : row%2===0 ? 'right' : 'left';
-          return <li key={node.id} className="architecture-flow-step" data-direction={direction} data-stage-state={index===activeIndex?'active':index<activeIndex?'passed':'waiting'} data-transfer={transferring && index===activeIndex} style={{'--flow-row':row+1,'--flow-column':column} as React.CSSProperties}>
+          const mobileRow = Math.floor(index/2);
+          const mobileColumn = mobileRow%2===0 ? index%2+1 : 2-index%2;
+          const mobileDirection = index===count-1 ? 'end' : index%2===1 ? 'down' : mobileRow%2===0 ? 'right' : 'left';
+          return <li key={node.id} className="architecture-flow-step" data-direction={direction} data-mobile-direction={mobileDirection} data-stage-state={index===activeIndex?'active':index<activeIndex?'passed':'waiting'} data-transfer={transferring && index===activeIndex} style={{'--flow-row':row+1,'--flow-column':column,'--mobile-row':mobileRow+1,'--mobile-column':mobileColumn} as React.CSSProperties}>
             <button type="button" className="architecture-flow-node" aria-pressed={index===activeIndex} onClick={() => selectStage(index)}>
               <span className="architecture-flow-meta"><span className="architecture-flow-number">{String(index+1).padStart(2,'0')}</span><span className="architecture-flow-status"><StatusIcon status={node.status}/>{node.status}</span></span>
               <StageMachine label={node.label} active={index===activeIndex}/>
               <strong className="architecture-node-title">{node.label}</strong>
-              {node.sublabel && <span className="architecture-node-subtitle">{node.sublabel}</span>}
-              <span className="architecture-node-phase">{index===activeIndex ? transferring?'TRANSFERRING':running?'PROCESSING':'SELECTED' : index<activeIndex?'VISITED':'STANDBY'}</span>
+              {index===activeIndex && <span className="architecture-node-phase">{transferring?'TRANSFERRING':running?'PROCESSING':'SELECTED'}</span>}
             </button>
             {direction!=='end' && <span className="architecture-flow-connector" aria-hidden="true">
-              {direction==='left'?<ArrowLeft size={22}/>:direction==='down'?<ArrowDown size={22}/>:<ArrowRight size={22}/>}
+              <ArrowRight size={16}/>
               {transferring && index===activeIndex && <span className="architecture-data-packet"/>}
             </span>}
           </li>;
@@ -108,6 +111,7 @@ function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: stri
       <dl className="architecture-inspector-io"><div><dt>Input</dt><dd>{detail.input}</dd></div><div><dt>Responsibility</dt><dd>{active.sublabel || active.label}</dd></div><div><dt>Output</dt><dd>{detail.output}</dd></div></dl>
       <p className="architecture-inspector-note">{active.status==='Planned'?'This stage is planned, not an implemented service.':active.status==='Prototype'?'This stage represents a prototype capability, not a production guarantee.':'Implemented status is taken from the portfolio documentation, not a new runtime verification.'}</p>
     </section>
+    </div>
   </div>;
 }
 
