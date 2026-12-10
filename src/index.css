@@ -1154,8 +1154,6 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 @media(forced-colors:active) { .architecture-process { background:Canvas; } }
 
 /* Technical drafting studio: a framed drawing sheet, not a viewport-wide wallpaper. */
-#architecture { --draft-art: url('./assets/architecture-drafting-board-night.svg'); }
-html.light #architecture { --draft-art: url('./assets/architecture-drafting-board.svg'); }
 #architecture {
   background-color: var(--bg-primary);
   background-image: none;
@@ -1163,7 +1161,7 @@ html.light #architecture { --draft-art: url('./assets/architecture-drafting-boar
 #architecture > div.architecture-drafting-sheet {
   background-color: var(--chapter-bg);
   background-image:
-    var(--draft-art),
+    url('./assets/architecture-drafting-board.svg'),
     linear-gradient(var(--draft-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--draft-major) 1px, transparent 1px),
     linear-gradient(var(--draft-minor) 1px, transparent 1px),
