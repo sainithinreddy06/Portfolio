@@ -244,12 +244,11 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
             })}
             </div>
           </div>
-        </div>
-        <div className="work-feature-details" aria-label="Featured project">
+        <div className="work-feature-details" aria-label="Featured project" onPointerDown={(event) => event.stopPropagation()}>
           <div key={projects[active].id} className="work-feature-copy">
             <p className="work-feature-index">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')} · {isExperiment(projects[active]) ? 'Prototype' : projects[active].status}</p>
             <h3>{projects[active].name}</h3>
-            <p>{learningExperimentDescriptions[projects[active].id.toLowerCase()] || projects[active].tagline || projects[active].summary}</p>
+            <p>{projects[active].tagline || projects[active].summary}</p>
             <p className="work-feature-stack">{projects[active].stack.slice(0, 5).join(' · ')}</p>
           </div>
           <div className="work-feature-actions">
@@ -257,6 +256,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
             {projects[active].caseStudySlug && <a href={'/work/' + encodeURIComponent(projects[active].caseStudySlug!)}>Case Study <ArrowRight size={16} /></a>}
             {projects[active].githubUrl && <a href={projects[active].githubUrl} target="_blank" rel="noopener noreferrer"><Github className="w-4 h-4" /> GitHub</a>}
           </div>
+        </div>
         </div>
         <div className="work-spiral-motion-control">
           <button type="button" onClick={() => setIdlePaused((paused) => !paused)}>{idlePaused ? 'Resume ambient motion' : 'Pause ambient motion'}</button>
