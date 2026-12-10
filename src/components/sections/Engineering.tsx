@@ -4,177 +4,7 @@ import { usePortfolio } from '../../content';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Terminal, Cpu, Database, Wrench, ChevronDown, RotateCcw } from 'lucide-react';
 
-// Contiguous triangles form one pane before separating from its centre.
-const glassShards = [
-  {
-    "points": "485,280 470,105 660,160",
-    "x": 17,
-    "y": -44,
-    "turn": 6,
-    "delay": 0
-  },
-  {
-    "points": "470,105 500,0 1000,0",
-    "x": 55,
-    "y": -110,
-    "turn": -8,
-    "delay": 35
-  },
-  {
-    "points": "470,105 1000,0 660,160",
-    "x": 72,
-    "y": -86,
-    "turn": 10,
-    "delay": 70
-  },
-  {
-    "points": "485,280 660,160 820,285",
-    "x": 54,
-    "y": -17,
-    "turn": -12,
-    "delay": 0
-  },
-  {
-    "points": "660,160 1000,0 1000,300",
-    "x": 129,
-    "y": -57,
-    "turn": 14,
-    "delay": 35
-  },
-  {
-    "points": "660,160 1000,300 820,285",
-    "x": 109,
-    "y": -14,
-    "turn": -16,
-    "delay": 70
-  },
-  {
-    "points": "485,280 820,285 695,435",
-    "x": 58,
-    "y": 24,
-    "turn": 18,
-    "delay": 0
-  },
-  {
-    "points": "820,285 1000,300 1000,600",
-    "x": 146,
-    "y": 52,
-    "turn": -6,
-    "delay": 35
-  },
-  {
-    "points": "820,285 1000,600 695,435",
-    "x": 113,
-    "y": 72,
-    "turn": 8,
-    "delay": 70
-  },
-  {
-    "points": "485,280 695,435 490,500",
-    "x": 23,
-    "y": 56,
-    "turn": -10,
-    "delay": 0
-  },
-  {
-    "points": "695,435 1000,600 500,600",
-    "x": 79,
-    "y": 119,
-    "turn": 12,
-    "delay": 35
-  },
-  {
-    "points": "695,435 500,600 490,500",
-    "x": 25,
-    "y": 104,
-    "turn": -14,
-    "delay": 70
-  },
-  {
-    "points": "485,280 490,500 320,430",
-    "x": -17,
-    "y": 55,
-    "turn": 16,
-    "delay": 0
-  },
-  {
-    "points": "490,500 500,600 0,600",
-    "x": -50,
-    "y": 129,
-    "turn": -18,
-    "delay": 35
-  },
-  {
-    "points": "490,500 0,600 320,430",
-    "x": -69,
-    "y": 104,
-    "turn": 6,
-    "delay": 70
-  },
-  {
-    "points": "485,280 320,430 165,290",
-    "x": -52,
-    "y": 24,
-    "turn": -8,
-    "delay": 0
-  },
-  {
-    "points": "320,430 0,600 0,300",
-    "x": -121,
-    "y": 74,
-    "turn": 10,
-    "delay": 35
-  },
-  {
-    "points": "320,430 0,300 165,290",
-    "x": -103,
-    "y": 27,
-    "turn": -12,
-    "delay": 70
-  },
-  {
-    "points": "485,280 165,290 310,150",
-    "x": -53,
-    "y": -18,
-    "turn": 14,
-    "delay": 0
-  },
-  {
-    "points": "165,290 0,300 0,0",
-    "x": -138,
-    "y": -38,
-    "turn": -16,
-    "delay": 35
-  },
-  {
-    "points": "165,290 0,0 310,150",
-    "x": -105,
-    "y": -60,
-    "turn": 18,
-    "delay": 70
-  },
-  {
-    "points": "485,280 310,150 470,105",
-    "x": -20,
-    "y": -46,
-    "turn": -6,
-    "delay": 0
-  },
-  {
-    "points": "310,150 0,0 500,0",
-    "x": -69,
-    "y": -103,
-    "turn": 8,
-    "delay": 35
-  },
-  {
-    "points": "310,150 500,0 470,105",
-    "x": -19,
-    "y": -88,
-    "turn": -10,
-    "delay": 70
-  }
-];
+import { createGlassShards, GLASS_BREAK_MS } from './engineeringGlass';
 
 type CoverKind = 'ai' | 'cloud' | 'data' | 'core';
 
@@ -243,21 +73,45 @@ function TechnologyArtwork({ kind }: { kind: CoverKind }) {
 
 function EngineeringCard({ category }: { category: SkillCategory }) {
   const [revealed, setRevealed] = useState(false);
+  const [shards, setShards] = useState<ReturnType<typeof createGlassShards> | null>(null);
+  const body = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const glassId = useId();
+
+  useEffect(() => {
+    if (!shards) return;
+    const timer = setTimeout(() => setShards(null), GLASS_BREAK_MS);
+    return () => clearTimeout(timer);
+  }, [shards]);
+
+  const toggleCover = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (revealed) {
+      setShards(null);
+      setRevealed(false);
+      return;
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) {
+      const rect = body.current?.getBoundingClientRect();
+      const x = event.detail && rect?.width ? (event.clientX-rect.left)/rect.width*1000 : 500;
+      const y = event.detail && rect?.height ? (event.clientY-rect.top)/rect.height*600 : 300;
+      setShards(createGlassShards(x,y));
+    }
+    setRevealed(true);
+  };
   const kind = coverKind(category.title);
   const CategoryIcon = coverIcons[kind];
 
   return (
-    <div className="engineering-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5 shadow-xs" data-kind={kind} data-revealed={revealed}>
+    <div className="engineering-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5 shadow-xs" data-kind={kind} data-revealed={revealed} data-breaking={Boolean(shards)}>
       <h3 className="mb-4 pb-3 border-b border-[var(--border-subtle)]">
-        <button type="button" className="engineering-card-trigger" aria-expanded={revealed} aria-controls={listId} onClick={() => setRevealed(value => !value)}>
+        <button type="button" className="engineering-card-trigger" aria-expanded={revealed} aria-controls={listId} onClick={toggleCover}>
           <span className="engineering-category-icon"><CategoryIcon size={18} aria-hidden="true" /></span>
           <span>{category.title}</span>
           {revealed ? <RotateCcw className="engineering-trigger-icon" size={16} aria-hidden="true" /> : <ChevronDown className="engineering-trigger-icon" size={16} aria-hidden="true" />}
           <span className="sr-only">{revealed ? ' — cover again' : ' — break glass to reveal technologies'}</span>
         </button>
       </h3>
-      <div className="engineering-card-body">
+      <div ref={body} className="engineering-card-body">
         <ul id={listId} aria-hidden={!revealed} className="engineering-skill-list space-y-2.5">
           {category.skills.map((skill, index) => <li key={skill.name} style={{ '--skill-delay': Math.min(index, 8)*45+'ms' } as React.CSSProperties} className="text-xs text-[var(--text-primary)] font-mono">{skill.name}</li>)}
         </ul>
@@ -265,20 +119,26 @@ function EngineeringCard({ category }: { category: SkillCategory }) {
           <TechnologyArtwork kind={kind} />
           <span className="engineering-cover-label">Click to break glass</span>
         </div>
-        <svg className="engineering-glass" aria-hidden="true" focusable="false" viewBox="0 0 1000 600" preserveAspectRatio="none">
-          <g className="engineering-impact" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke">
-            <circle cx="485" cy="280" r="20" />
-            <circle cx="485" cy="280" r="45" strokeDasharray="12 8" />
-          </g>
-          {glassShards.map((shard, index) => (
-            <polygon key={index} points={shard.points} style={{
-              '--shard-x': shard.x * .88 + 'px',
-              '--shard-y': shard.y * .88 + 'px',
-              '--shard-turn': shard.turn * 2.3 + 'deg',
+        {shards && <svg className="engineering-glass" aria-hidden="true" focusable="false" viewBox="0 0 1000 600" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={glassId+'-a'} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" className="engineering-glass-highlight" /><stop offset=".37" className="engineering-glass-clear" /><stop offset=".76" className="engineering-glass-clear" /><stop offset="1" className="engineering-glass-highlight" />
+            </linearGradient>
+            <linearGradient id={glassId+'-b'} x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" className="engineering-glass-clear" /><stop offset=".48" className="engineering-glass-highlight" /><stop offset="1" className="engineering-glass-clear" />
+            </linearGradient>
+          </defs>
+          {shards.map((shard, index) => (
+            <polygon key={index} points={shard.points} fill={'url(#'+glassId+(shard.tone === 0 ? '-b' : '-a')+')'} style={{
+              '--shard-x': shard.x + 'px',
+              '--shard-y': shard.y + 'px',
+              '--shard-turn': shard.turn + 'deg',
               '--shard-delay': shard.delay + 'ms',
+              '--shard-duration': shard.duration + 'ms',
+              '--shard-tumble': shard.tumble,
             } as React.CSSProperties} vectorEffect="non-scaling-stroke" />
           ))}
-        </svg>
+        </svg>}
       </div>
     </div>
   );

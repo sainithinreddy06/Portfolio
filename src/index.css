@@ -942,34 +942,34 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
   z-index: 2; pointer-events: none; user-select: none; overflow: visible;
 }
 .engineering-glass polygon {
-  fill: rgb(183 190 201 / .14);
-  stroke: rgb(226 232 240 / .85);
-  stroke-width: 1.25; stroke-opacity: 0;
+  stroke: rgb(225 234 243 / .94);
+  stroke-width: 1.05; stroke-opacity: 0;
   transform-box: fill-box; transform-origin: center;
 }
-html.light .engineering-glass polygon {
-  fill: rgb(255 255 255 / .18);
-  stroke: rgb(85 90 96 / .57);
-}
-.engineering-impact { opacity: 0; color: var(--engineering-ink); transform-box: fill-box; transform-origin: center; stroke-width: 3; }
+.engineering-glass-highlight { stop-color: #edf5ff; stop-opacity: .52; }
+.engineering-glass-clear { stop-color: #a1a9b5; stop-opacity: .10; }
+html.light .engineering-glass polygon { stroke: rgb(65 72 82 / .78); }
+html.light .engineering-glass-highlight { stop-color: #fff; stop-opacity: .82; }
+html.light .engineering-glass-clear { stop-color: #aab4be; stop-opacity: .14; }
+#engineering .engineering-card[data-breaking="true"] { overflow: visible; z-index: 12; }
+.engineering-card[data-breaking="true"] .engineering-cover { transition-delay: .18s; }
+.engineering-card[data-breaking="true"] .engineering-skill-list { transition-delay: .17s; }
 .engineering-card[data-revealed="true"] .engineering-cover { opacity: 0; }
-.engineering-card[data-revealed="true"] .engineering-impact { animation: engineering-impact .5s ease-out both; }
-.engineering-card[data-revealed="true"] .engineering-glass polygon {
-  animation: engineering-shatter 1.15s cubic-bezier(.16,.75,.25,1) var(--shard-delay) both;
+.engineering-card[data-breaking="true"] .engineering-glass polygon {
+  animation: engineering-shatter var(--shard-duration) linear var(--shard-delay) both;
 }
 .engineering-card[data-revealed="true"] .engineering-skill-list li {
-  animation: engineering-skill-in .45s ease-out calc(.28s + var(--skill-delay, 0ms)) both;
-}
-@keyframes engineering-impact {
-  0% { opacity: .85; transform: scale(.35); }
-  100% { opacity: 0; transform: scale(6); }
+  animation: engineering-skill-in .45s ease-out calc(.33s + var(--skill-delay, 0ms)) both;
 }
 @keyframes engineering-shatter {
-  0% { opacity: .85; stroke-opacity: 0; transform: none; }
+  0% { opacity: .92; stroke-opacity: 0; transform: none; }
+  7% { opacity: 1; stroke-opacity: .95; transform: none; }
   14% { opacity: 1; stroke-opacity: 1; transform: none; }
-  33% { opacity: .96; stroke-opacity: 1; transform: translate(calc(var(--shard-x) * .26), calc(var(--shard-y) * .26)) rotate(calc(var(--shard-turn) * .28)) scale(1.04); }
-  68% { opacity: .55; stroke-opacity: .85; transform: translate(calc(var(--shard-x) * .75), calc(var(--shard-y) * .75 + 12px)) rotate(calc(var(--shard-turn) * .75)) scale(.88); }
-  100% { opacity: 0; stroke-opacity: 0; transform: translate(var(--shard-x), calc(var(--shard-y) + 24px)) rotate(var(--shard-turn)) scale(.6); }
+  25% { opacity: .98; stroke-opacity: 1; transform: translate(calc(var(--shard-x) * .24), calc(var(--shard-y) * .24)) rotate(calc(var(--shard-turn) * .14)) scaleX(.96); }
+  48% { opacity: .85; stroke-opacity: .9; transform: translate(calc(var(--shard-x) * .60), calc(var(--shard-y) * .60 + 38px)) rotate(calc(var(--shard-turn) * .45)) scaleX(var(--shard-tumble)); }
+  72% { opacity: .66; stroke-opacity: .82; transform: translate(calc(var(--shard-x) * .85), calc(var(--shard-y) * .85 + 195px)) rotate(calc(var(--shard-turn) * .76)) scaleX(.8) scaleY(.9); }
+  90% { opacity: .24; stroke-opacity: .55; transform: translate(calc(var(--shard-x) * .97), calc(var(--shard-y) * .97 + 380px)) rotate(calc(var(--shard-turn) * .95)) scaleX(.4); }
+  100% { opacity: 0; stroke-opacity: 0; transform: translate(var(--shard-x), calc(var(--shard-y) + 510px)) rotate(var(--shard-turn)) scale(.45); }
 }
 @keyframes engineering-skill-in {
   from { opacity: 0; transform: translateY(9px); }
@@ -980,6 +980,7 @@ html.light .engineering-glass polygon {
   #engineering .engineering-cover-art *, #engineering .engineering-skill-list li { animation: none !important; }
   .engineering-glass, .engineering-motion-toggle { display: none; }
   #engineering .engineering-cover-art { transform: none; }
+  #engineering .engineering-card[data-breaking="true"] { overflow: hidden; z-index: auto; }
   .engineering-card[data-revealed="false"] .engineering-skill-list { visibility: hidden; filter: none; }
 }
 @media (forced-colors: active) {
