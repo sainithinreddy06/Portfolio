@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { usePortfolio } from '../../content';
 import type { ArchitectureDiagramNode } from '../../content/types';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
-import { ArrowRight, CheckCircle2, Clock, Cpu } from 'lucide-react';
+import { ArrowDown, CheckCircle2, Clock, Cpu, Maximize2, Minimize2 } from 'lucide-react';
 
 export const Architecture: React.FC = () => {
   const { content } = usePortfolio();
@@ -12,6 +12,9 @@ export const Architecture: React.FC = () => {
   const [activeProjectId, setActiveProjectId] = useState<string>(
     architectureProjects[0]?.id || 'tapas'
   );
+
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
+  const diagramId = useId();
 
   const currentProject =
     architectureProjects.find((p) => p.id === activeProjectId) || architectureProjects[0];
@@ -26,6 +29,8 @@ export const Architecture: React.FC = () => {
   const currentArchitectureSummary = currentProject?.id === 'tapas'
     ? 'Frontend prototype architecture. Scientific risk layers and verified relief inventories depend on configured, validated data providers.'
     : currentProject?.architectureFlow?.summary || '';
+
+  const expanded = Boolean(currentProject && currentProject.id === expandedProjectId);
 
   const getStatusIcon = (status: ArchitectureDiagramNode['status']) => {
     switch (status) {
@@ -49,7 +54,7 @@ export const Architecture: React.FC = () => {
         <div className="mb-10">
           <EngineeringModeBadge
             componentName="ArchitectureSection"
-            notes="End-to-End Pipeline Diagrams · Accessible SVG & HTML Flows"
+            notes="Interactive Exploded System Diagrams · Accessible SVG & HTML Flows"
             className="mb-3"
           />
           <div className="flex items-center gap-2 mb-2">
@@ -62,7 +67,7 @@ export const Architecture: React.FC = () => {
           </h2>
           <div className="border-b border-dashed border-[var(--border-subtle)] my-2 w-full" />
           <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl">
-            High-level intended system pipelines and execution paths. Non-implemented stages are explicitly designated as Planned.
+            Select a project and expand its system model to explore the documented execution stages. Planned stages are identified explicitly.
           </p>
         </div>
 
@@ -73,7 +78,7 @@ export const Architecture: React.FC = () => {
                 key={p.id}
                 type="button"
                 aria-pressed={currentProject?.id === p.id}
-                onClick={() => setActiveProjectId(p.id)}
+                onClick={() => { setActiveProjectId(p.id); setExpandedProjectId(null); }}
                 className={`px-3.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${
                   activeProjectId === p.id
                     ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-semibold shadow-xs'
@@ -119,47 +124,65 @@ export const Architecture: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pb-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-stretch gap-2">
-                  {currentNodes.map((node, idx, arr) => (
-                    <React.Fragment key={node.id}>
-                      <div className="min-w-0 lg:flex-1 flex flex-col justify-between p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--text-primary)]/50 transition-colors">
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="text-[10px] font-mono text-[var(--text-muted)]">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {getStatusIcon(node.status)}
-                            <span className="text-[10px] font-mono text-[var(--text-secondary)]">
-                              {node.status}
-                            </span>
+              {currentNodes.length > 0 ? <>
+                <button
+                  type="button"
+                  className="architecture-model-toggle"
+                  aria-expanded={expanded}
+                  aria-controls={diagramId}
+                  onClick={() => setExpandedProjectId(expanded ? null : currentProject.id)}
+                >
+                  <svg className="architecture-stack-model" viewBox="0 0 300 184" aria-hidden="true" focusable="false">
+                    <path d="M150 8V176" className="architecture-stack-axis" />
+                    {Array.from({ length: Math.min(currentNodes.length, 8) }, (_, index) => {
+                      const count = Math.min(currentNodes.length, 8);
+                      const y = 105 - (count - 1) * 6 + (count - 1 - index) * 12;
+                      return <g key={index} transform={`translate(0 ${y})`}>
+                        <path d="M43 0L150 42L257 0V9L150 51L43 9Z" className="architecture-plate-side" />
+                        <path d="M43 0L150 -42L257 0L150 42Z" className="architecture-plate-top" />
+                        <path d="M84 0L150 -26L216 0L150 26Z" className="architecture-plate-trace" />
+                        <path d="M120 0L150 -12L180 0L150 12Z" className="architecture-plate-trace" />
+                      </g>;
+                    })}
+                    <path d="M150 8V27M150 157V176" className="architecture-stack-axis" />
+                  </svg>
+                  <span className="architecture-model-copy">
+                    <span className="architecture-model-kicker">SYSTEM MODEL / {currentNodes.length} STAGES</span>
+                    <strong>{currentProject.name}</strong>
+                    <span>{currentProject.tagline || currentProject.summary}</span>
+                    <span className="architecture-expand-label">
+                      {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+                      {expanded ? 'Collapse architecture' : 'Expand architecture'}
+                    </span>
+                  </span>
+                </button>
+                <div id={diagramId} hidden={!expanded}>
+                  {expanded && <ol className="architecture-exploded" aria-label={currentProject.name + ' architecture stages'} key={currentProject.id}>
+                    {currentNodes.map((node, index) => (
+                      <li key={node.id} className="architecture-exploded-step" style={{ '--stage-delay': Math.min(index, 12) * 90 + 'ms' } as React.CSSProperties}>
+                        <div className="architecture-exploded-plate" aria-hidden="true">
+                          <svg viewBox="0 0 240 100" focusable="false">
+                            <path d="M15 43L120 83L225 43V54L120 94L15 54Z" className="architecture-plate-side" />
+                            <path d="M15 43L120 3L225 43L120 83Z" className="architecture-plate-top" />
+                            <path d="M48 43L120 16L192 43L120 70Z" className="architecture-plate-trace" />
+                            <path d="M88 43L120 31L152 43L120 55Z" className="architecture-plate-trace" />
+                            <text x="120" y="47" textAnchor="middle" className="architecture-plate-number">{String(index + 1).padStart(2, '0')}</text>
+                          </svg>
+                          {index < currentNodes.length - 1 && <span className="architecture-stage-connector"><ArrowDown size={16} /></span>}
+                        </div>
+                        <div className="architecture-stage-detail">
+                          <div className="architecture-stage-meta">
+                            <span>STAGE {String(index + 1).padStart(2, '0')}</span>
+                            <span>{getStatusIcon(node.status)} {node.status}</span>
                           </div>
+                          <h4>{node.label}</h4>
+                          {node.sublabel && <p>{node.sublabel}</p>}
                         </div>
-                        <div className="my-2">
-                          <div className="text-xs font-bold text-[var(--text-primary)]">
-                            {node.label}
-                          </div>
-                          {node.sublabel && (
-                            <div className="text-[11px] font-mono text-[var(--text-secondary)] mt-1">
-                              {node.sublabel}
-                            </div>
-                          )}
-                        </div>
-                        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
-                          <span>STAGE</span>
-                          <span className="text-[var(--accent-secondary)]">{node.status.toUpperCase()}</span>
-                        </div>
-                      </div>
-
-                      {idx < arr.length - 1 && (
-                        <div className="flex items-center justify-center py-0.5 lg:px-1 text-[var(--text-muted)]">
-                          <ArrowRight className="w-4 h-4 rotate-90 lg:rotate-0" />
-                        </div>
-                      )}
-                    </React.Fragment>
-                  ))}
+                      </li>
+                    ))}
+                  </ol>}
                 </div>
-              </div>
+              </> : <p className="text-sm text-[var(--text-secondary)]">No architecture stages have been documented for this project yet.</p>}
             </div>
           </div>
         )}
