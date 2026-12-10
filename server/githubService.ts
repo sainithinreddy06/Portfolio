@@ -585,7 +585,8 @@ export async function discoverLiveDeployment(
 export async function fetchRepositoryData(
   owner: string,
   repoName: string,
-  expectedId: number
+  expectedId: number,
+  onPublic?: (id: number, url: string) => void
 ): Promise<ExtractedGitHubProject | null> {
   const headers = getGitHubHeaders();
   let repoPayload: Partial<GitHubRepoPayload> | null = null;
@@ -603,6 +604,7 @@ export async function fetchRepositoryData(
         signal: AbortSignal.timeout(6000),
       });
       trackRateLimit(repoRes);
+      if (repoRes.status === 401) delete headers.Authorization;
       if (repoRes.ok) {
         repoPayload = await repoRes.json();
         break;
@@ -623,6 +625,10 @@ export async function fetchRepositoryData(
   if (!repoPayload || repoPayload.id !== expectedId ||
       repoPayload.owner?.login?.toLowerCase() !== owner.toLowerCase() ||
       !isEligibleRepository(repoPayload)) return null;
+
+  if (repoPayload.name?.toLowerCase() === repoName.toLowerCase()) {
+    onPublic?.(expectedId, `https://github.com/${owner}/${repoName}`);
+  }
 
   // 2. Fetch languages
   if (repoPayload) {
@@ -838,6 +844,8 @@ async function fetchAllUserReposWithPagination(
           { headers, redirect: 'error', signal: AbortSignal.timeout(12000) }
         );
         trackRateLimit(res);
+        // The repository list is public. Retry anonymously if a configured token expired.
+        if (res.status === 401) delete headers.Authorization;
 
         if (res.ok) {
           const payload = (await res.json()) as GitHubRepoPayload[];
@@ -889,7 +897,10 @@ async function fetchAllUserReposWithPagination(
 /**
  * Synchronizes all eligible repositories belonging to the GitHub user.
  */
-export async function discoverPublicProjects(username: string): Promise<ExtractedGitHubProject[]> {
+export async function discoverPublicProjects(
+  username: string,
+  onPublic?: (id: number, url: string) => void
+): Promise<ExtractedGitHubProject[]> {
   lastSyncErrors = [];
   const allRepos = await fetchAllUserReposWithPagination(username, getGitHubHeaders());
   const eligibleRepos = allRepos.filter(repo =>
@@ -906,7 +917,7 @@ export async function discoverPublicProjects(username: string): Promise<Extracte
       if (index >= eligibleRepos.length) return;
       const repo = eligibleRepos[index];
       try {
-        projectsByIndex[index] = await fetchRepositoryData(username, repo.name, repo.id);
+        projectsByIndex[index] = await fetchRepositoryData(username, repo.name, repo.id, onPublic);
       } catch (error: any) {
         const message = `Failed to enrich ${repo.name}: ${error?.message || 'unknown error'}`;
         console.warn(`[GitHub Sync] ${message}`);
