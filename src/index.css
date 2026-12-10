@@ -204,7 +204,7 @@ html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
 #engineering, html.light #engineering { --chapter-bg: var(--bg-primary); --chapter-accent: var(--accent-primary); }
-#architecture { --chapter-bg: #141e26; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
+#architecture { --chapter-bg: #000000; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
 html.light #architecture { --chapter-bg: #f3f0e7; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .055); --draft-major: rgb(74 99 111 / .10); }
 #experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
 html.light #experience { --chapter-bg: #faf7f2; --chapter-accent: #785e46; }
