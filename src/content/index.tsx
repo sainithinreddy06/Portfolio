@@ -219,10 +219,15 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // same visit. Poll only the read-only snapshot while verification is active.
   useEffect(() => {
     if (!publicationPending) return;
-    const timer = window.setInterval(() => {
+    const refresh = () => {
       if (!document.hidden && window.location.pathname !== '/admin') void refreshServerPortfolio();
-    }, 15000);
-    return () => window.clearInterval(timer);
+    };
+    const early = window.setTimeout(refresh, 2000);
+    const timer = window.setInterval(refresh, 15000);
+    return () => {
+      window.clearTimeout(early);
+      window.clearInterval(timer);
+    };
   }, [publicationPending, refreshServerPortfolio]);
 
   // Synchronize theme attribute on HTML root

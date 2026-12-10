@@ -10,6 +10,9 @@ import { getPortfolioStore, syncGitHubProjects } from './portfolioStore';
 // as well, in case both webhook delivery and the next scheduled scan fail.
 const verificationLifetime = 60 * 60 * 1000;
 const verified = new Map<number, { project: ExtractedGitHubProject; checkedAt: number }>();
+// Link checks finish before README, deployment and storage work. They authorize
+// only the existing editorial URLs, never imported projects or metadata.
+const checkedLinks = new Map<number, { url: string; checkedAt: number }>();
 let lastScan: string | null = null;
 let pendingScan: Promise<ExtractedGitHubProject[]> | undefined;
 let revision = 0;
@@ -30,9 +33,12 @@ export function publicationDiagnostics() {
 async function scan(owner: string): Promise<ExtractedGitHubProject[]> {
   const started = Date.now();
   const scanRevision = ++revision;
-  const projects = await discoverPublicProjects(owner);
   // Later events win, including a revocation received during enrichment.
   const untouched = (id: number) => (latestEvent.get(id) ?? 0) <= scanRevision;
+  checkedLinks.clear();
+  const projects = await discoverPublicProjects(owner, (id, url) => {
+    if (untouched(id)) checkedLinks.set(id, { url: url.toLowerCase(), checkedAt: started });
+  });
   const current = projects.filter(project => untouched(project.repoId));
   for (const id of verified.keys()) {
     if (untouched(id)) verified.delete(id);
@@ -52,6 +58,7 @@ export function refreshPublication(owner: string) {
 export async function applyRepositoryEvent(owner: string, id: number, name: string, withdrawn: boolean) {
   const eventRevision = ++revision;
   latestEvent.set(id, eventRevision);
+  checkedLinks.delete(id);
   if (withdrawn) {
     verified.delete(id);
     return null;
@@ -132,9 +139,14 @@ export function publicSnapshot() {
   }
   const syncedRepositories = Object.fromEntries(Object.entries(store.syncedRepositories)
     .filter(([id]) => isVerified(Number(id), now) && !hiddenIds.has(Number(id))));
-  const publicProjects = projects.map(project =>
-    allowedLink(project.githubUrl) ? project : { ...project, githubUrl: undefined }
-  );
+  const publicProjects = projects.map(project => {
+    if (project.githubUrl && allowedLink(project.githubUrl)) return project;
+    const url = initialPortfolioContent.projects.find(item => item.id === project.id)?.githubUrl;
+    const checked = url && [...checkedLinks].some(([id, entry]) =>
+      !hiddenIds.has(id) && now - entry.checkedAt < verificationLifetime && entry.url === url.toLowerCase()
+    );
+    return { ...project, githubUrl: url && (checked || allowedLink(url)) ? url : undefined };
+  });
   return {
     lastUpdated: store.lastUpdated,
     publicationPending: pendingScan !== undefined,
