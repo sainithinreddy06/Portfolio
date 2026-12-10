@@ -580,7 +580,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 #work {
   overflow: clip;
   padding-block: clamp(1.75rem, 2.6vw, 2.75rem) clamp(2.25rem, 3.2vw, 3.25rem);
-  --chapter-bg: #20201f;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #e1c7a0;
   background-color: var(--chapter-bg);
   background-image: none;
@@ -589,7 +589,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   background-repeat: no-repeat;
 }
 html.light #work {
-  --chapter-bg: #d7d5cf;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #3d423f;
   background-image: none;
 }
@@ -1208,9 +1208,13 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 
 /* Work: one actual poster per project, rolling through a restrained sculpture studio. */
 #work .work-spiral-stage {
-  background: var(--bg-primary);
-  border: 1px solid var(--chapter-stroke);
-  border-radius: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+#work .work-spiral-scroll-track {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
 }
 .work-spiral-world { top: 53%; transform:rotateX(-5deg); }
 @keyframes work-helix-ambient {
@@ -1231,6 +1235,6 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
   .work-spiral-stage { --spiral-tile-width:clamp(76px,min(30vw,27svh),180px); }
 }
 @media(forced-colors:active) {
-  #work .work-spiral-stage, html.light #work .work-spiral-stage { background:Canvas; }
+  #work .work-spiral-stage, html.light #work .work-spiral-stage { background:transparent; }
   .work-spiral-sculpture { display:none; }
 }
