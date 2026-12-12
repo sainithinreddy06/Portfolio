@@ -387,50 +387,46 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   white-space: normal;
 }
 
-/* 07 / Resume: airy wireframe paper flight behind the document folio. */
+/* 07 / Resume: layered connected-node wave. */
 #resume {
   position: relative;
   isolation: isolate;
   overflow: clip;
   --chapter-bg: #10141a;
-  --chapter-accent: #d1c6a5;
-  --resume-flight-ink: #aabac9;
-  --resume-flight-gold: #e2bf71;
+  --chapter-accent: #b8c7d1;
+  --resume-network-ink: #b5c6d4;
 }
 html.light #resume {
   --chapter-bg: #f7f6f2;
-  --chapter-accent: #685734;
-  --resume-flight-ink: #53606a;
-  --resume-flight-gold: #b28b39;
+  --chapter-accent: #45535d;
+  --resume-network-ink: #39454d;
 }
-#resume > .resume-flight {
+#resume > .resume-network {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: .55;
 }
 #resume > div { position: relative; z-index: 1; }
 #resume > div > div:first-child {
   text-shadow: 0 1px 5px var(--chapter-bg), 0 0 12px var(--chapter-bg);
 }
-.resume-flight-main { opacity: .9; }
-.resume-flight-small {
-  animation: resume-plane-drift 13s ease-in-out infinite paused;
+.resume-network-near {
+  opacity: .46;
+  animation: resume-network-drift 16s ease-in-out infinite paused;
 }
-.resume-flight-particles { animation: resume-particle-drift 15s ease-in-out infinite paused; }
-#resume[data-flight-motion="true"] :is(.resume-flight-small, .resume-flight-particles) { animation-play-state: running; }
-@keyframes resume-plane-drift {
-  0%, 100% { transform: translate(-14px, 13px); opacity: .35; }
-  50% { transform: translate(22px, -22px); opacity: .85; }
+.resume-network-distant {
+  opacity: .13;
+  animation: resume-network-drift 23s ease-in-out -8s infinite paused reverse;
 }
-@keyframes resume-particle-drift {
-  0%, 100% { transform: translate(-10px, 8px); opacity: .5; }
-  50% { transform: translate(16px, -12px); opacity: .95; }
+#resume[data-network-motion="true"] :is(.resume-network-near, .resume-network-distant) { animation-play-state: running; }
+@keyframes resume-network-drift {
+  0%, 100% { transform: translate(-5px, 5px); }
+  50% { transform: translate(8px, -9px); }
 }
-.resume-flight-toggle {
+.resume-network-toggle {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -440,14 +436,14 @@ html.light #resume {
   text-underline-offset: .25em;
 }
 @media (max-width: 600px) {
-  #resume > .resume-flight { opacity: .38; }
+  #resume > .resume-network { opacity: .75; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .resume-flight-small, .resume-flight-particles { animation: none; }
-  .resume-flight-toggle { display: none; }
+  .resume-network-near, .resume-network-distant { animation: none; }
+  .resume-network-toggle { display: none; }
 }
 @media (forced-colors: active) {
-  #resume > .resume-flight, .resume-flight-toggle { display: none; }
+  #resume > .resume-network, .resume-network-toggle { display: none; }
   #resume > div > div:last-child { background: Canvas; border-color: CanvasText; }
 }
 
