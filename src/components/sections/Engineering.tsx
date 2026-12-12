@@ -166,16 +166,16 @@ function BinaryRain({ running }: { running: boolean }) {
       ctx.clearRect(0, 0, width, height);
       if (forced.matches) return;
       const light = document.documentElement.classList.contains('light');
-      const colors = light ? ['#006779', '#15528b', '#3c498e', '#137c77'] : ['#81e7eb', '#2fcbd3', '#237f99', '#519fbd'];
-      const columns = Math.max(10, Math.min(36, Math.floor(width / 45)));
+      const colors = light ? ['#004653', '#183f76', '#303574', '#075b55'] : ['#81e7eb', '#2fcbd3', '#237f99', '#519fbd'];
+      const columns = Math.max(15, Math.min(56, Math.floor(width / 30)));
       for (let i = 0; i < columns; i++) {
         const seed = i * 37;
-        const size = 11 + hash(seed + 1) * (width < 600 ? 18 : 32);
-        const spacing = size * (1.42 + hash(seed + 2) * .45);
+        const size = 11 + hash(seed + 1) * (width < 600 ? 15 : 26);
+        const spacing = size * (1.28 + hash(seed + 2) * .42);
         const x = (i + .18 + hash(seed + 3) * .64) * width / columns;
         const speed = 13 + hash(seed + 4) * 42;
         const cycle = spacing * (14 + Math.floor(hash(seed + 5) * 11));
-        const trail = 6 + Math.floor(hash(seed + 6) * 9);
+        const trail = 9 + Math.floor(hash(seed + 6) * 9);
         const color = colors[i % colors.length];
         const travel = time * speed + hash(seed + 7) * cycle;
         const phase = travel % cycle;
@@ -190,7 +190,7 @@ function BinaryRain({ running }: { running: boolean }) {
             if (y < -size || y > height + size || hash(seed + j * 19) < .12) continue;
             const fade = .26 + .74 * j / Math.max(1, trail - 1);
             const depth = .45 + hash(seed + 8) * .55;
-            ctx.globalAlpha = fade * depth * (light ? .42 : .68);
+            ctx.globalAlpha = fade * depth * (light ? .64 : .68);
             const digit = hash(seed + j * 13 + group * 47) < .5 ? '0' : '1';
             ctx.fillText(digit, x, y);
             if (j === trail - 1) {
@@ -201,11 +201,11 @@ function BinaryRain({ running }: { running: boolean }) {
         }
       }
       // Sparse scan fragments echo the broken horizontal traces in the reference.
-      for (let i = 0; i < 55; i++) {
+      for (let i = 0; i < 85; i++) {
         const x = hash(i * 11 + 900) * width;
         const y = (hash(i * 13 + 990) * height + time * (3 + i % 5)) % height;
         ctx.fillStyle = colors[i % colors.length];
-        ctx.globalAlpha = light ? .045 : .12;
+        ctx.globalAlpha = light ? .075 : .12;
         ctx.fillRect(x, y, 3 + hash(i * 17 + 800) * 28, i % 7 === 0 ? 2 : 1);
       }
       ctx.globalAlpha = 1;
