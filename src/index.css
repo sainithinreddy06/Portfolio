@@ -1176,51 +1176,97 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 @media(prefers-reduced-motion:reduce) { .architecture-process-art * { animation:none!important; } }
 @media(forced-colors:active) { .architecture-process { background:Canvas; } }
 
-/* Technical drafting studio: a framed drawing sheet, not a viewport-wide wallpaper. */
+/* Full-bleed circuit board, adapted from the Architecture visual reference. */
 #architecture {
-  background-color: var(--bg-primary);
-  background-image: none;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #080d11;
+  --circuit-line: #9fb8c4;
+  --circuit-signal: #6fe4ee;
+  --circuit-chip: #18262e;
+  --chapter-bg: #080d11;
+  --chapter-accent: #b8d7df;
 }
+html.light #architecture {
+  background: #f7f6f2;
+  --chapter-bg: #f7f6f2;
+  --chapter-accent: #365f70;
+  --circuit-line: #718590;
+  --circuit-signal: #167b89;
+  --circuit-chip: #d8e2e4;
+}
+#architecture > .architecture-circuit-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.architecture-circuit-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 0;
+  color: var(--circuit-line);
+}
+.architecture-circuit-secondary { display: none; }
+.architecture-circuit-lines { stroke: var(--circuit-line); opacity: .38; }
+.architecture-chip { fill: var(--circuit-chip); }
+.architecture-circuit-pulse {
+  stroke: var(--circuit-signal);
+  stroke-width: 2.2;
+  stroke-dasharray: 10 90;
+  animation: architecture-circuit-signal 6s linear infinite paused;
+}
+#architecture[data-circuit-motion="true"] .architecture-circuit-pulse { animation-play-state: running; }
+@keyframes architecture-circuit-signal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 #architecture > div.architecture-drafting-sheet {
-  background-color: var(--chapter-bg);
-  background-image:
-    url('./assets/architecture-drafting-board.svg'),
-    linear-gradient(var(--draft-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--draft-major) 1px, transparent 1px),
-    linear-gradient(var(--draft-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
-  background-size: 100% 100%, 128px 128px, 128px 128px, 32px 32px, 32px 32px;
-  background-position: center;
-  background-repeat: no-repeat, repeat, repeat, repeat, repeat;
+  position: relative;
+  z-index: 1;
+  background: transparent;
   width: calc(100% - clamp(2rem, 6vw, 6rem));
   max-width: 86rem;
   margin-inline: auto;
   padding: clamp(2rem, 5vw, 4rem);
-  border: 1px solid var(--chapter-stroke);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 0;
 }
 #architecture > div.architecture-drafting-sheet > .architecture-sheet-heading {
   max-width: 67%;
   margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  text-shadow: 0 1px 4px var(--chapter-bg), 0 0 10px var(--chapter-bg), 0 0 16px var(--chapter-bg);
 }
-@media(max-width:900px) {
+.architecture-motion-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: .75rem;
+  color: var(--chapter-accent);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+@media (max-width: 900px) {
   #architecture > div.architecture-drafting-sheet { padding: 2rem 1.75rem; }
   #architecture > div.architecture-drafting-sheet > .architecture-sheet-heading { max-width: 75%; }
+  .architecture-circuit-secondary { display: block; transform: scaleX(-1); }
 }
-@media(max-width:600px) {
-  #architecture > div.architecture-drafting-sheet {
-    width: calc(100% - 1.5rem);
-    padding: 1.5rem 1rem;
-    background-image: linear-gradient(var(--draft-major) 1px, transparent 1px), linear-gradient(90deg, var(--draft-major) 1px, transparent 1px), linear-gradient(var(--draft-minor) 1px, transparent 1px), linear-gradient(90deg, var(--draft-minor) 1px, transparent 1px);
-    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
-    background-repeat: repeat;
-    outline: 1px solid var(--chapter-stroke);
-    outline-offset: -6px;
-  }
+@media (max-width: 600px) {
+  #architecture > div.architecture-drafting-sheet { width: calc(100% - 1.5rem); padding: 1.5rem 1rem; }
   #architecture > div.architecture-drafting-sheet > .architecture-sheet-heading { max-width: 100%; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .architecture-circuit-pulse { animation: none; }
+  .architecture-motion-toggle { display: none; }
+}
 @media (forced-colors: active) {
-  #architecture > div.architecture-drafting-sheet { background: Canvas; border-color: CanvasText; outline-color: CanvasText; }
+  #architecture > .architecture-circuit-background, .architecture-motion-toggle { display: none; }
+  #architecture > div.architecture-drafting-sheet { background: Canvas; }
 }
 
 @media (max-height: 550px) { .work-spiral-stage { height: max(220px, calc(100svh - 132px)); } }
