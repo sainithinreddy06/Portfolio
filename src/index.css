@@ -1277,7 +1277,7 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
   background-image: none;
 }
 html.light #work {
-  --chapter-bg: #f5f3ee;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #514198;
   --text-primary: #20212c;
   --text-secondary: #41434e;
@@ -1288,6 +1288,8 @@ html.light #work {
 }
 #work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
 #work .work-spiral-sculpture { z-index: 0; }
+/* Preserve the exact Night smoke image, remapped to darker ink for Day mode. */
+html.light #work .work-spiral-sculpture { filter: invert(1) hue-rotate(180deg) saturate(.95) brightness(.82); }
 #work .work-spiral-world { z-index: 1; }
 #work .work-spiral-tile .work-spiral-project,
 #work .work-spiral-static .work-spiral-project {
@@ -1319,7 +1321,7 @@ html.light #work .work-spiral-static .work-spiral-project {
   box-shadow: 0 12px 30px rgb(46 39 71 / .16);
 }
 html.light #work .work-spiral-project[data-active="true"] { border-color: #6752aa; }
-html.light #work .work-feature-copy p { text-shadow: 0 1px 5px #f5f3ee; }
+html.light #work .work-feature-copy p { text-shadow: 0 1px 5px var(--bg-primary); }
 html.light #work .work-feature-actions button { border-color: #7868b2; }
 html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary: #41434e; background: #faf9f4; }
 @media (forced-colors: active) {
