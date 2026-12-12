@@ -408,6 +408,7 @@ html.light #resume {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  transform: scaleY(-1);
 }
 #resume > div { position: relative; z-index: 1; }
 #resume > div > div:first-child {
