@@ -4,97 +4,6 @@ import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Github, Linkedin } from '../common/SocialIcons';
 import { Mail, Copy, Check, Code2, ExternalLink } from 'lucide-react';
 
-// Dense facets at the clasp transition into open, fragmented wireframes at the wrists.
-const handSurfaces = [
-  { d: 'M55 106 L121 132 L226 175 L345 216 L410 229 L456 205 L497 194 L544 200 L589 229 L625 269 L605 313 L554 337 L495 327 L446 302 L381 340 L322 366 L258 330 L186 288 L103 221 Z', tone: .58 },
-  { d: 'M1145 105 L1077 130 L974 174 L864 208 L787 233 L745 219 L692 191 L643 190 L590 210 L536 251 L511 281 L535 300 L566 290 L603 260 L634 252 L676 282 L714 323 L765 341 L810 364 L874 331 L956 290 L1052 220 Z', tone: .68 },
-  { d: 'M463 285 L487 272 L514 284 L553 323 L559 344 L545 362 L522 360 L477 323 L462 306 Z', tone: .42 },
-  { d: 'M502 301 L524 287 L548 296 L590 338 L595 357 L579 377 L556 375 L512 337 L500 319 Z', tone: .37 },
-  { d: 'M546 310 L568 294 L592 303 L633 343 L637 365 L620 384 L598 379 L555 343 L543 327 Z', tone: .30 },
-  { d: 'M591 305 L613 292 L638 301 L675 335 L683 353 L668 373 L646 370 L603 338 L588 321 Z', tone: .36 },
-  { d: 'M429 234 L465 209 L502 202 L541 210 L578 237 L620 258 L670 287 L707 315 L712 333 L696 348 L674 343 L629 312 L586 289 L544 267 L510 254 L481 266 L450 258 Z', tone: .83 },
-  { d: 'M756 239 L719 211 L680 193 L641 194 L603 210 L568 237 L531 269 L517 286 L529 304 L550 306 L580 284 L614 257 L640 251 L675 269 L706 291 L735 287 L758 266 Z', tone: .64 },
-];
-const meshHash = (n: number) => {
-  const v = Math.sin(n * 127.1 + 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
-function makeContactFacets() {
-  const columns = 43, rows = 19;
-  const points = Array.from({ length: columns * rows }, (_, i) => {
-    const u = (i % columns) / (columns - 1);
-    // Fine triangles near the handshake, larger ones toward the ends.
-    const offset = u * 2 - 1;
-    return {
-      x: 600 + Math.sign(offset) * Math.pow(Math.abs(offset), 1.55) * 610 + (meshHash(i * 3 + 1) - .5) * 14,
-      y: 70 + Math.floor(i / columns) * 20 + (meshHash(i * 3 + 2) - .5) * 16,
-    };
-  });
-  const triangles: { points: string; x: number; y: number; shade: number; fill: boolean }[] = [];
-  const add = (ids: number[], seed: number) => {
-    const vertices = ids.map(i => points[i]);
-    const x = vertices.reduce((sum,p) => sum+p.x,0)/3;
-    const y = vertices.reduce((sum,p) => sum+p.y,0)/3;
-    const core = Math.max(0, 1 - Math.abs(x - 600) / 470);
-    triangles.push({
-      points: vertices.map(p => p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '),
-      x, y, shade: meshHash(seed + 3000),
-      fill: core > .63 || meshHash(seed + 6000) < core * core * .8,
-    });
-  };
-  for(let row=0;row<rows-1;row++) for(let col=0;col<columns-1;col++) {
-    const i=row*columns+col;
-    if((row+col)%2===0) {
-      add([i,i+1,i+columns],i*2);
-      add([i+1,i+columns,i+columns+1],i*2+1);
-    } else {
-      add([i,i+1,i+columns+1],i*2);
-      add([i,i+columns,i+columns+1],i*2+1);
-    }
-  }
-  return { points, triangles };
-}
-const contactFacets = makeContactFacets();
-const facetBounds = [
-  [35,650,85,385], [490,1165,85,385], [440,580,250,380], [480,615,270,395],
-  [525,655,280,405], [570,705,275,395], [410,730,180,370], [495,780,170,325],
-];
-const surfaceFacets = facetBounds.map(([left,right,top,bottom]) => contactFacets.triangles.filter(t => t.x >= left && t.x <= right && t.y >= top && t.y <= bottom));
-
-function ContactHandshake() {
-  const id = React.useId();
-  return <svg className="contact-handshake" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-    <defs>
-      {handSurfaces.map(({d},i)=><clipPath key={i} id={id+'-facet-'+i}><path d={d}/></clipPath>)}
-      <clipPath id={id+'-hands'}>{handSurfaces.map(({d},i)=><path key={i} d={d}/>)}</clipPath>
-    </defs>
-    {handSurfaces.map(({d,tone},i)=><g key={i}>
-      <path d={d} fill="var(--contact-facet-shadow)" fillOpacity={i<2?.035:.7} stroke="none"/>
-      <g clipPath={`url(#${id}-facet-${i})`} stroke="var(--contact-mesh-ink)" strokeWidth=".65" strokeLinejoin="round">
-        {surfaceFacets[i].map((t,j)=>{
-          const core = Math.max(0,1-Math.abs(t.x-600)/470);
-          const light = Math.max(0,Math.min(1,tone+(t.shade-.5)*.66-(t.y-260)*.0018));
-          return <polygon key={j} points={t.points} fill={t.fill ? `color-mix(in srgb, var(--contact-facet-light) ${Math.round(light*100)}%, var(--contact-facet-shadow))` : 'none'} fillOpacity={t.fill?(.35+core*.6):0} strokeOpacity={.24+core*.48}/>;
-        })}
-      </g>
-    </g>)}
-    <g clipPath={`url(#${id}-hands)`} fill="var(--contact-mesh-ink)">
-      {contactFacets.points.filter((p,i)=>i%3===0&&Math.abs(p.x-600)>155).map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={1+meshHash(i+900)*1.7} opacity=".8"/>)}
-    </g>
-    <g fill="var(--contact-mesh-signal)" stroke="var(--contact-mesh-ink)" strokeWidth=".65">
-      {Array.from({length: 90},(_,i)=>{
-        const side=i%2===0?-1:1;
-        const x=600+side*(355+meshHash(i*5+1)*225);
-        const y=95+meshHash(i*5+2)*235;
-        return <g key={i} className="contact-mesh-node" style={{animationDelay: -(i%13)*.55+'s'}}>
-          {i%4===0&&<path d={`M${x} ${y}l${side*18} -12`} fill="none" opacity=".5"/>}
-          <circle cx={x} cy={y} r={.8+meshHash(i*5+3)*2.1} stroke="none"/>
-        </g>;
-      })}
-    </g>
-  </svg>;
-}
-
 export const ContactSection: React.FC = () => {
   const { content } = usePortfolio();
   const { profile } = content;
@@ -139,7 +48,6 @@ export const ContactSection: React.FC = () => {
       aria-label="Contact Sai Nithin Reddy"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] border-b border-[var(--border-subtle)]"
     >
-      <ContactHandshake />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
           <EngineeringModeBadge
@@ -159,6 +67,9 @@ export const ContactSection: React.FC = () => {
           <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
             I&apos;m open to meaningful engineering projects, collaborations and opportunities to build useful systems.
           </p>
+          <div className="contact-handshake" aria-hidden="true">
+            <img src="/contact-reference.webp" alt="" width={520} height={346} loading="lazy" decoding="async" />
+          </div>
           <button type="button" className="contact-motion-toggle" onClick={() => setMotionPaused(value => !value)}>{motionPaused ? 'Resume background motion' : 'Pause background motion'}</button>
         </div>
 
