@@ -26,11 +26,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
       escape: i % 5 < 3,
       size: 0.65 + (i % 7) * 0.16,
     }));
-    const palette = ['#b58aff', '#48dfff', '#ff4aa9', '#ffc3ef', '#647aff'];
+    const palette = ['#b8c2cc', '#b8c2cc', '#e5e7eb', '#727d89', '#b8c2cc', '#59788c', '#b8c2cc', '#727d89', '#e5e7eb', '#c9aa78'];
     let time = 0;
 
     // Bake irregular translucent vapor textures once; only composite them during animation.
-    const fogColors = [[117, 43, 255], [229, 38, 181], [47, 163, 255], [144, 69, 239], [34, 215, 224]];
+    const fogColors = [[114, 125, 137], [80, 91, 103], [89, 120, 140], [130, 139, 149], [147, 132, 107]];
     const hash = (x: number, y: number, seed: number) => {
       const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
       return v - Math.floor(v);
@@ -72,7 +72,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     });
     const fogTextures = makeFogTextures(fogColors);
 
-    const nightColors = ['#39e4ff', '#9262ff', '#f747e7', '#38b8ff'];
+    const nightColors = ['#b8c2cc', '#727d89', '#c9aa78', '#59788c', '#b8c2cc'];
 
     const draw = (dt = 0) => {
       time += dt;
@@ -94,7 +94,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
           const x = cx + Math.sin(phase) * Math.min(width * .27, radius * 2.15);
           const y = cy + (u - .5) * length;
           const size = Math.min(width * .48, radius * (2 + (i % 5) * .22));
-          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .42;
+          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .30;
           context.drawImage(fogTextures[i % fogTextures.length], x - size / 2, y - size * .65, size, size * 1.3);
         }
         context.globalCompositeOperation = 'source-over';
@@ -144,11 +144,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
               context.globalAlpha = .10;
               context.stroke();
               context.lineWidth = 1.6;
-              context.globalAlpha = .85;
+              context.globalAlpha = .65;
             }
             context.stroke();
             if (fiber === 0 || side === 1) {
-              context.strokeStyle = '#e0faff';
+              context.strokeStyle = '#e5e7eb';
               context.lineWidth = .55;
               context.globalAlpha = .65;
               context.stroke();
@@ -176,7 +176,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
         const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
         const fade = Math.min(1, u * 10, (1 - u) * 10);
         context.fillStyle = palette[i % palette.length];
-        context.globalAlpha = fade * .76 * (p.escape ? .76 : 1);
+        context.globalAlpha = fade * .68 * (p.escape ? .76 : 1);
         const size = p.size * .85;
         const px = x + dx * offset, py = y + dy * offset;
         if (i % 9 === 0) {

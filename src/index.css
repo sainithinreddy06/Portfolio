@@ -1541,7 +1541,7 @@ html.light #work {
 #work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
 #work .work-spiral-sculpture { z-index: 0; }
 /* Preserve the exact Night smoke image, remapped to darker ink for Day mode. */
-html.light #work .work-spiral-sculpture { filter: invert(1) hue-rotate(180deg) saturate(.95) brightness(.82); }
+html.light #work .work-spiral-sculpture { filter: invert(1) hue-rotate(180deg) saturate(.65) brightness(.82); }
 #work .work-spiral-world { z-index: 1; }
 #work .work-spiral-tile .work-spiral-project,
 #work .work-spiral-static .work-spiral-project {
