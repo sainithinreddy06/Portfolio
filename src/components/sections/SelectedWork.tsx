@@ -108,7 +108,7 @@ function readSpiralScroll(element: HTMLDivElement, count: number) {
   return clampSpiral((top - track.getBoundingClientRect().top) / travel * (count - 1), count);
 }
 
-function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
+function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[]; onAmbientChange: (running: boolean) => void }) {
   const reducedMotion = useReducedMotion();
   const [selected, setSelected] = useState(0);
   const [dragPosition, setDragPosition] = useState<number | null>(null);
@@ -125,6 +125,8 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
   const position = clampSpiral(dragPosition ?? scrollPosition ?? selected, count);
   const active = Math.round(position);
   const detailIndex = projects.findIndex((project) => project.id === detailId);
+  const ambientRunning = !idlePaused && detailIndex < 0 && dragPosition === null;
+  useEffect(() => { onAmbientChange(ambientRunning); }, [ambientRunning, onAmbientChange]);
   const select = (index: number) => {
     const next = clampSpiral(index, count);
     setSelected(next);
@@ -218,7 +220,6 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
           onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
           onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
-          <WorkSculpture running={inView && !idlePaused && detailIndex < 0 && dragPosition === null} />
           <div className="work-spiral-world">
             <div className="work-spiral-rotor" style={{ transform: 'translateY(calc(' + getSpiralRollOffset(position, count) + ' * var(--spiral-pitch))) rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
             {getSpiralSlots(count).map((slot) => {
@@ -275,6 +276,7 @@ function SpiralGallery({ projects }: { projects: ProjectItem[] }) {
 export const SelectedWork: React.FC = () => {
   const { projects, isLoadingProjects, projectsError, lastSyncedTimestamp, syncWithGitHubNow } = usePortfolio();
   const [isSyncing, setIsSyncing] = useState(false);
+  const [ambientRunning, setAmbientRunning] = useState(true);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const visibleProjects = useMemo(() => projects.filter((project) => project.visible !== false), [projects]);
   const orderedProjects = useMemo(() => {
@@ -298,13 +300,18 @@ export const SelectedWork: React.FC = () => {
 
   return (
     <section id="work" aria-label="Work" className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="work-background-layer" aria-hidden="true">
+        <div className="work-background-viewport">
+          <WorkSculpture running={ambientRunning} />
+        </div>
+      </div>
+      <div className="work-content max-w-6xl mx-auto px-4 sm:px-6">
         <div className="work-spiral-heading">
           <h2 className="font-mono font-semibold tracking-widest uppercase">03 / WORK</h2>
         </div>
         {syncFeedback && <p role="status" className="mb-3 text-sm text-[var(--text-secondary)]">{syncFeedback}</p>}
         {projectsError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 text-sm text-[var(--color-warning)]"><span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> Offline or network notice: displaying cached repository snapshot.</span><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Retry</button></div>}
-        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : <div className="py-16 text-center"><p>No eligible repositories found.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Sync GitHub repositories</button></div>}
+        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} onAmbientChange={setAmbientRunning} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : <div className="py-16 text-center"><p>No eligible repositories found.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Sync GitHub repositories</button></div>}
         <div className="work-spiral-footer">
           <span className="text-[var(--text-muted)]">GitHub {lastSyncedTimestamp ? '· ' + new Date(lastSyncedTimestamp).toLocaleDateString() : ''}</span>
           <button type="button" aria-label="Refresh GitHub repositories" title="Refresh GitHub repositories" disabled={isSyncing} onClick={handleManualSync}><RefreshCw className={isSyncing ? 'animate-spin' : ''} size={16} /></button>
