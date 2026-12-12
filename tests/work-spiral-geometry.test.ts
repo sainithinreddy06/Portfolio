@@ -70,7 +70,7 @@ test('one unique slot per real project, with no dummy panels', () => {
     assert.equal(slots.length, count);
     assert.equal(new Set(slots).size, count);
     assert.equal(slots.filter(slot => slot >= 0 && slot <= (count - 1) * 6 && slot % 6 === 0).length, count);
-    assert.equal(getSpiralPose(slots[0], 0, count).y, -getSpiralPose(slots[slots.length - 1], 0, count).y);
+    assert.equal(getSpiralPose(slots[0], 0, count).y + getSpiralPose(slots[slots.length - 1], 0, count).y, 0);
   }
 });
 
