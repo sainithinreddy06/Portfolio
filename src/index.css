@@ -509,6 +509,15 @@ html.light #contact {
   transform: translate(-50%, -56%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
+/* Use the sampled pin field when ready; the existing artwork is the load/error fallback. */
+#contact > .contact-handshake[data-particles-ready="true"]::before { display: none; }
+#contact .contact-particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .62; }
 html.light #contact > .contact-handshake::before { filter: none; }
 #contact > div { position: relative; z-index: 1; }
