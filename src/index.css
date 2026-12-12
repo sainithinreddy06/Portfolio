@@ -468,32 +468,28 @@ html.light #resume {
 }
 #resume :is(a, button):focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 3px; }
 
-/* 08 / Contact: full-section digital handshake, behind the existing directory. */
+/* 08 / Contact: faceted handshake with dissolving wireframe arms. */
 #contact {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --chapter-bg: #07131e;
-  --chapter-accent: #96d6df;
-  --contact-mesh-ink: #60b9cd;
-  --contact-mesh-signal: #b0f6ff;
-  --contact-skin-rim: #8de2ee;
-  --contact-skin-mid: #34889e;
-  --contact-skin-deep: #124154;
-  --contact-skin-shadow: #071a2a;
+  --chapter-bg: #10171e;
+  --chapter-accent: #b1d8df;
+  --contact-mesh-ink: #9ac4ce;
+  --contact-mesh-signal: #bcebf0;
+  --contact-facet-light: #c3dce0;
+  --contact-facet-shadow: #263d49;
 }
 html.light #contact {
-  --chapter-bg: #f3f6f5;
-  --chapter-accent: #245c66;
-  --contact-mesh-ink: #427c89;
-  --contact-mesh-signal: #167c8b;
-  --contact-skin-rim: #d2e7e9;
-  --contact-skin-mid: #91bcc4;
-  --contact-skin-deep: #587f8e;
-  --contact-skin-shadow: #304b60;
-  --text-primary: #1a282e;
-  --text-secondary: #3b515a;
-  --text-muted: #4c626a;
+  --chapter-bg: #f7f7f5;
+  --chapter-accent: #344b52;
+  --contact-mesh-ink: #485157;
+  --contact-mesh-signal: #49666c;
+  --contact-facet-light: #e5e6e5;
+  --contact-facet-shadow: #30363b;
+  --text-primary: #182125;
+  --text-secondary: #34434a;
+  --text-muted: #4c5b61;
 }
 #contact > .contact-handshake {
   position: absolute;
@@ -502,23 +498,17 @@ html.light #contact {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  color: var(--contact-mesh-ink);
-  opacity: .82;
+  opacity: .76;
 }
-html.light #contact > .contact-handshake { opacity: .64; }
+html.light #contact > .contact-handshake { opacity: .75; }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child,
 #contact > div > .grid > div > div:first-child {
   text-shadow: 0 1px 4px var(--chapter-bg), 0 0 9px var(--chapter-bg), 0 0 16px var(--chapter-bg);
 }
-.contact-mesh-signal {
-  stroke-dasharray: 3 110;
-  animation: contact-signal-flow 9s linear infinite paused;
-}
 .contact-mesh-node { animation: contact-node-pulse 6s ease-in-out infinite paused; }
-#contact[data-handshake-motion="true"] :is(.contact-mesh-signal, .contact-mesh-node) { animation-play-state: running; }
-@keyframes contact-signal-flow { to { stroke-dashoffset: -113; } }
-@keyframes contact-node-pulse { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+#contact[data-handshake-motion="true"] .contact-mesh-node { animation-play-state: running; }
+@keyframes contact-node-pulse { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
 .contact-motion-toggle {
   display: inline-flex;
   min-height: 44px;
@@ -529,16 +519,14 @@ html.light #contact > .contact-handshake { opacity: .64; }
   text-underline-offset: .25em;
 }
 @media (max-width: 899px) {
-   #contact > .contact-handshake { opacity: .58; }
-  html.light #contact > .contact-handshake { opacity: .49; }
+  #contact > .contact-handshake, html.light #contact > .contact-handshake { opacity: .65; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .contact-mesh-signal, .contact-mesh-node { animation: none; }
+  .contact-mesh-node { animation: none; }
   .contact-motion-toggle { display: none; }
 }
 @media (forced-colors: active) {
   #contact > .contact-handshake, .contact-motion-toggle { display: none; }
-  #contact > div > .grid > div { background: Canvas; }
 }
 
 /* 08 / Closing directory: a bold headline and direct, flat communication rows. */
@@ -562,7 +550,7 @@ html.light #contact > .contact-handshake { opacity: .64; }
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: color-mix(in srgb, var(--chapter-bg) 91%, transparent);
+  background: color-mix(in srgb, var(--chapter-bg) 88%, transparent);
   box-shadow: none;
   border: 0;
   border-bottom: 1px solid var(--chapter-stroke);
