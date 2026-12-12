@@ -4,134 +4,6 @@ import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Github, Linkedin } from '../common/SocialIcons';
 import { Mail, Copy, Check, Code2, ExternalLink } from 'lucide-react';
 
-// Sample the supplied artwork itself so the original handshake stays recognizable.
-function ContactParticles({ running }: { running: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const active = useRef(running);
-  const playback = useRef<() => void>(() => {});
-  useEffect(() => { active.current = running; playback.current(); }, [running]);
-
-  useEffect(() => {
-    const element = canvas.current;
-    const layer = element?.parentElement;
-    const ctx = element?.getContext('2d');
-    if (!element || !layer || !ctx) return;
-    const source = new Image();
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const forced = window.matchMedia('(forced-colors: active)');
-    const particles: { x: number; y: number; ink: number; phase: number }[] = [];
-    let width = 1, height = 1, frame = 0, last = 0, time = 0;
-    let light = document.documentElement.classList.contains('light');
-    let disposed = false;
-    const hash = (n: number) => {
-      const value = Math.sin(n * 127.1 + 78.233) * 43758.5453;
-      return value - Math.floor(value);
-    };
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      if (forced.matches || particles.length === 0) return;
-      const artWidth = light
-        ? Math.min(width * 1.17, height * 2.3, 1950)
-        : Math.min(width * 1.16, height * 2.4, 1920);
-      const scale = artWidth / 520;
-      const left = (width - artWidth) / 2;
-      const top = height / 2 - 346 * scale * .56 + Math.sin(time * .48) * 2;
-      ctx.fillStyle = light ? '#253039' : '#57d5e4';
-      for (const p of particles) {
-        // Keep motion smaller than the spacing between pins so the fingers never deform.
-        const x = left + (p.x + Math.sin(time * .9 + p.phase) * .32) * scale;
-        const y = top + (p.y + Math.cos(time * .75 + p.phase) * .45) * scale;
-        const size = light
-          ? Math.max(.8, Math.min(3.4, scale * (.61 + p.ink * .48)))
-          : Math.max(.75, Math.min(3.4, scale * (.58 + p.ink * .48)));
-        ctx.globalAlpha = Math.min(1, (light ? .58 + p.ink * .8 : .48 + p.ink * .8) * (.94 + .06 * Math.sin(time * 1.2 + p.phase)));
-        ctx.fillRect(x - size / 2, y - size / 2, size, size);
-      }
-      ctx.globalAlpha = 1;
-    };
-    const resize = () => {
-      width = Math.max(1, element.clientWidth);
-      height = Math.max(1, element.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(4_000_000 / (width * height)));
-      element.width = Math.max(1, Math.round(width * dpr));
-      element.height = Math.max(1, Math.round(height * dpr));
-      ctx.setTransform(element.width / width, 0, 0, element.height / height, 0, 0);
-      draw();
-    };
-    const tick = (now: number) => {
-      if (!last || now - last >= 30) {
-        time += last ? Math.min((now - last) / 1000, .06) : 0;
-        last = now;
-        draw();
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    const sync = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      last = 0;
-      if (particles.length && active.current && !document.hidden && !reduced.matches && !forced.matches) {
-        frame = requestAnimationFrame(tick);
-      } else draw();
-    };
-    source.onload = () => {
-      if (disposed) return;
-      const sample = document.createElement('canvas');
-      sample.width = 520;
-      sample.height = 346;
-      const pixels = sample.getContext('2d');
-      if (!pixels) return;
-      try {
-        pixels.drawImage(source, 0, 0, 520, 346);
-        const data = pixels.getImageData(0, 0, 520, 346).data;
-        for (let y = 90; y < 298; y++) {
-          for (let x = 0; x < 520; x++) {
-            // Match the existing crop, excluding the template heading and arrow.
-            if (x >= 520 * .34 && x <= 520 * .66 && y < 346 * .40) continue;
-            const i = y * 520 + x;
-            const offset = i * 4;
-            const ink = 1 - (data[offset] * .2126 + data[offset + 1] * .7152 + data[offset + 2] * .0722) / 255;
-            if (ink < .08 || data[offset + 3] === 0 || hash(i) > .58 + ink * .4) continue;
-            particles.push({ x: x + (hash(i + 1) - .5) * .55, y: y + (hash(i + 2) - .5) * .55, ink, phase: hash(i + 3) * Math.PI * 2 });
-          }
-        }
-        if (particles.length < 100) return;
-        resize();
-        layer.dataset.particlesReady = 'true';
-        sync();
-      } catch {
-        // Retain the existing image background if pixel sampling is unavailable.
-      }
-    };
-    source.src = '/contact-reference.webp';
-    const observer = new ResizeObserver(resize);
-    observer.observe(element);
-    const theme = new MutationObserver(() => { light = document.documentElement.classList.contains('light'); draw(); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-    document.addEventListener('visibilitychange', sync);
-    reduced.addEventListener('change', sync);
-    forced.addEventListener('change', sync);
-    playback.current = sync;
-    resize();
-    return () => {
-      disposed = true;
-      source.onload = null;
-      playback.current = () => {};
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      theme.disconnect();
-      document.removeEventListener('visibilitychange', sync);
-      reduced.removeEventListener('change', sync);
-      forced.removeEventListener('change', sync);
-      delete layer.dataset.particlesReady;
-    };
-  }, []);
-
-  return <span className="contact-handshake" aria-hidden="true">
-    <canvas className="contact-particle-canvas" ref={canvas} />
-  </span>;
-}
-
 export const ContactSection: React.FC = () => {
   const { content } = usePortfolio();
   const { profile } = content;
@@ -176,7 +48,7 @@ export const ContactSection: React.FC = () => {
       aria-label="Contact Sai Nithin Reddy"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] border-b border-[var(--border-subtle)]"
     >
-      <ContactParticles running={inView && !motionPaused} />
+      <span className="contact-handshake" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
           <EngineeringModeBadge
