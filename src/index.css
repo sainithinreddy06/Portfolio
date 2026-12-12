@@ -468,13 +468,21 @@ html.light #resume {
 }
 #resume :is(a, button):focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 3px; }
 
-/* 08 / Contact: use the supplied handshake artwork rather than redraw it. */
+/* 08 / Contact: smooth illustrated handshake, without particle or mesh effects. */
 #contact {
   position: relative;
   isolation: isolate;
   overflow: clip;
   --chapter-bg: #10171e;
   --chapter-accent: #b1d8df;
+  --contact-hand-a-light: #a7b8bc;
+  --contact-hand-a-dark: #637b83;
+  --contact-hand-b-light: #b6a49a;
+  --contact-hand-b-dark: #82746f;
+  --contact-hand-outline: #33464f;
+  --contact-sleeve-a: #334b58;
+  --contact-sleeve-b: #52616b;
+  --contact-cuff: #8a9da4;
 }
 html.light #contact {
   --chapter-bg: #f7f7f5;
@@ -482,48 +490,41 @@ html.light #contact {
   --text-primary: #182125;
   --text-secondary: #34434a;
   --text-muted: #4c5b61;
+  --contact-hand-a-light: #d7b8a2;
+  --contact-hand-a-dark: #ad8976;
+  --contact-hand-b-light: #e4c7b3;
+  --contact-hand-b-dark: #ba9988;
+  --contact-hand-outline: #786559;
+  --contact-sleeve-a: #687781;
+  --contact-sleeve-b: #46535e;
+  --contact-cuff: #deded8;
 }
-/* A section-sized decorative layer; the original artwork keeps its aspect ratio. */
 #contact > .contact-handshake {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
-  container-type: size;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: .92;
+  opacity: .48;
 }
-#contact > .contact-handshake::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(116%, 1920px);
-  width: min(116%, 240cqh, 1920px);
-  aspect-ratio: 520 / 346;
-  background: url('/contact-reference.webp') center / 100% 100% no-repeat;
-  clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
-  filter: invert(1) sepia(.3) saturate(1.3) hue-rotate(145deg);
-  transform: translate(-50%, -56%);
-  animation: contact-art-drift 12s ease-in-out infinite paused;
+html.light #contact > .contact-handshake { opacity: .42; }
+.contact-grip {
+  transform-box: view-box;
+  transform-origin: 50% 62%;
+  animation: contact-shake 5s ease-in-out infinite paused;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .88; }
-html.light #contact > .contact-handshake::before {
-  width: min(117%, 1950px);
-  width: min(117%, 230cqh, 1950px);
-  filter: contrast(1.03);
+#contact[data-handshake-motion="true"] .contact-grip { animation-play-state: running; }
+@keyframes contact-shake {
+  0%, 15%, 72%, 100% { transform: translateY(0) rotate(0); }
+  26%, 48% { transform: translateY(-9px) rotate(-1.5deg); }
+  37%, 59% { transform: translateY(7px) rotate(1.5deg); }
 }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child,
 #contact > div > .grid > div > div:first-child {
   text-shadow: 0 0 5px var(--chapter-bg), 0 0 12px var(--chapter-bg), 0 0 18px var(--chapter-bg);
-}
-#contact[data-handshake-motion="true"] > .contact-handshake::before { animation-play-state: running; }
-@keyframes contact-art-drift {
-  0%,100% { transform: translate(-50%, -56%) translateY(3px) scale(1); }
-  50% { transform: translate(-50%, -56%) translateY(-9px) scale(1.025); }
 }
 .contact-motion-toggle {
   display: inline-flex;
@@ -535,7 +536,7 @@ html.light #contact > .contact-handshake::before {
   text-underline-offset: .25em;
 }
 @media (prefers-reduced-motion: reduce) {
-  #contact > .contact-handshake::before { animation: none; }
+  .contact-grip { animation: none; }
   .contact-motion-toggle { display: none; }
 }
 @media (forced-colors: active) {
