@@ -1272,24 +1272,24 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 
 /* Reference-inspired full-bleed digital exhibition, without a glass panel. */
 #work {
-  --chapter-bg: #08090e;
+  --chapter-bg: #0c0a0e;
   --chapter-accent: #d0c2ff;
   --text-primary: #f7f3ff;
   --text-secondary: #d6cfea;
   --text-muted: #b8b0d0;
   --chapter-stroke: #50476b;
   background-color: var(--chapter-bg);
-  background-image: radial-gradient(ellipse at 50% 45%, #1b1232 0%, #0b1019 36%, #08090e 72%);
+  background-image: none;
 }
 html.light #work {
-  --chapter-bg: #f4f2eb;
+  --chapter-bg: #e4e3dc;
   --chapter-accent: #514198;
   --text-primary: #20212c;
   --text-secondary: #41434e;
   --text-muted: #555763;
   --chapter-stroke: #a6a4b0;
   background-color: var(--chapter-bg);
-  background-image: radial-gradient(ellipse at 50% 45%, #fffefa 0%, #f4f2eb 68%, #e8e6de 100%);
+  background-image: none;
 }
 #work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
 #work .work-spiral-sculpture { z-index: 0; }
@@ -1331,4 +1331,26 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   #work, html.light #work { background: Canvas; --text-primary: CanvasText; --text-secondary: CanvasText; --text-muted: CanvasText; }
   #work .work-spiral-tile .work-spiral-project, #work .work-spiral-static .work-spiral-project { background: Canvas; border-color: CanvasText; box-shadow: none; }
   #work .work-spiral-project::after { background: none; }
+}
+
+/* Use the original portrait Day clip and landscape Night clip without stretching. */
+#work .work-reference-video {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+}
+#work .work-reference-video[data-ready="true"] { opacity: 1; }
+#work .work-reference-video[data-theme="day"] {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+  object-fit: contain;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+@media (forced-colors: active) {
+  #work .work-reference-video { display: none; }
 }
