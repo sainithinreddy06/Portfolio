@@ -144,8 +144,54 @@ function EngineeringCard({ category }: { category: SkillCategory }) {
   );
 }
 
-// Layered binary streams, with identical movement in both palettes.
-function BinaryRain({ running }: { running: boolean }) {
+// Compact tool-inspired vector marks; names are derived from the displayed skill catalog.
+const rainMarks: Record<string, string> = {
+  python: 'M4 10V5Q4 2 8 2H13Q17 2 17 6V10H9V14H4Q1 14 1 10ZM20 10Q23 10 23 14V18Q23 22 19 22H11Q7 22 7 18V14H15V10ZM9 5h.5M15 19h.5',
+  pandas: 'M4 3V14M9 8V21M14 3V13M19 10V21M9 3V5M14 17V20',
+  numpy: 'M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22M7 5L17 10V19',
+  ml: 'M4 4L12 8L20 4M4 12L12 8L20 12M4 20L12 16L20 20M4 12L12 16L20 12M12 8V16M2 2h4v4H2ZM18 2h4v4h-4ZM2 18h4v4H2ZM18 18h4v4h-4Z',
+  vision: 'M2 8V3H7M17 3H22V8M22 16V21H17M7 21H2V16M2 12Q12 2 22 12Q12 22 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  cloud: 'M6 19H18a5 5 0 0 0 1-10 7 7 0 0 0-13-2 6 6 0 0 0 0 12Z',
+  docker: 'M3 13H19Q22 13 23 10Q20 8 19 11H2Q2 20 11 20Q18 20 21 14M4 7h4v4H4ZM9 7h4v4H9ZM14 7h4v4h-4ZM9 2h4v4H9Z',
+  git: 'M4 4L20 20M8 8V18M2 2h4v4H2ZM18 18h4v4h-4ZM6 16h4v4H6ZM12 10h4v4h-4Z',
+  database: 'M3 6C3 0 21 0 21 6V18C21 24 3 24 3 18ZM3 6C3 12 21 12 21 6M3 12C3 18 21 18 21 12',
+  mongo: 'M12 2Q2 12 12 20Q22 12 12 2ZM12 6V23',
+  supabase: 'M13 2L2 15H11L10 22L22 9H13Z',
+  editor: 'M2 5L8 10L18 2L22 4V20L18 22L8 14L2 19V15L5 12L2 9ZM11 12L18 6V18Z',
+  code: 'M8 5L2 12L8 19M16 5L22 12L16 19M14 3L10 21',
+  systems: 'M8 8H16V16H8ZM4 4H20V20H4ZM8 1V4M16 1V4M8 20V23M16 20V23M1 8H4M1 16H4M20 8H23M20 16H23',
+};
+function rainMark(name: string, kind: CoverKind) {
+  if (/python/i.test(name)) return 'python';
+  if (/pandas/i.test(name)) return 'pandas';
+  if (/numpy/i.test(name)) return 'numpy';
+  if (/yolo|vision/i.test(name)) return 'vision';
+  if (/docker/i.test(name)) return 'docker';
+  if (/supabase/i.test(name)) return 'supabase';
+  if (/git/i.test(name)) return 'git';
+  if (/mongo/i.test(name)) return 'mongo';
+  if (/render|cloud/i.test(name)) return 'cloud';
+  if (/visual studio|vs code/i.test(name)) return 'editor';
+  if (/operating systems|networks/i.test(name)) return 'systems';
+  if (/sql|database/i.test(name)) return 'database';
+  if (/api|programming|algorithms/i.test(name)) return 'code';
+  return kind === 'ai' ? 'ml' : kind === 'cloud' ? 'cloud' : kind === 'data' ? 'database' : 'code';
+}
+function rainTools(categories: SkillCategory[]) {
+  const names = new Map<string, { name: string; mark: string }>();
+  for (const category of categories) {
+    const kind = coverKind(category.title);
+    const items = [...category.skills.map(skill => skill.name), ...(kind === 'cloud' ? [category.title] : [])];
+    for (const item of items) {
+      const split = item === 'Pandas & NumPy' ? ['Pandas', 'NumPy'] : item === 'Git & GitHub' ? ['Git', 'GitHub'] : [item];
+      for (const name of split) names.set(name, { name, mark: rainMark(name, kind) });
+    }
+  }
+  return Array.from(names.values());
+}
+
+// Layered binary and technology streams, with identical movement in both palettes.
+function BinaryRain({ running, categories }: { running: boolean; categories: SkillCategory[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const active = useRef(running);
   const playback = useRef<() => void>(() => {});
@@ -162,6 +208,8 @@ function BinaryRain({ running }: { running: boolean }) {
       const n = Math.sin(i * 127.1 + 78.233) * 43758.5453;
       return n - Math.floor(n);
     };
+    const tools = rainTools(categories);
+    const marks = new Map(Object.entries(rainMarks).map(([key, path]) => [key, new Path2D(path)]));
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
       if (forced.matches) return;
@@ -197,6 +245,43 @@ function BinaryRain({ running }: { running: boolean }) {
               ctx.globalAlpha *= .34;
               ctx.fillRect(x - size * .7, y + size * .62, size * (1 + hash(seed + 9) * 2), 1);
             }
+          }
+        }
+      }
+      // A slower, larger layer cycles through every configured technology, not a random subset.
+      if (tools.length > 0) {
+        const lanes = Math.max(2, Math.min(11, Math.floor(width / 125)));
+        const rows = Math.max(2, Math.ceil(height / 115));
+        const cycle = (rows + 1) * 115;
+        for (let lane = 0; lane < lanes; lane++) {
+          const x = (lane + .5) * width / lanes;
+          const travel = time * (21 + hash(lane + 2000) * 9) + hash(lane + 2010) * cycle;
+          const phase = travel % cycle;
+          const turn = Math.floor(travel / cycle);
+          for (let row = 0; row <= rows; row++) {
+            const y = (phase + row * 115) % cycle - 48;
+            if (y < -35 || y > height + 35) continue;
+            const index = (lane + row * lanes + turn) % tools.length;
+            const tool = tools[index];
+            const iconSize = width < 600 ? 20 : 28;
+            const ink = colors[(lane + row) % colors.length];
+            const fade = Math.max(0, Math.min(1, (y + 35) / 40, (height + 35 - y) / 40));
+            ctx.globalAlpha = fade * (light ? .68 : .72);
+            ctx.save();
+            ctx.translate(x - iconSize / 2, y - iconSize / 2);
+            ctx.scale(iconSize / 24, iconSize / 24);
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const mark = marks.get(tool.mark);
+            if (mark) ctx.stroke(mark);
+            ctx.restore();
+            ctx.fillStyle = ink;
+            ctx.font = '600 ' + (width < 600 ? 9 : 11) + 'px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(tool.name, x, y + iconSize / 2 + 5, width / lanes - 12);
           }
         }
       }
@@ -250,7 +335,7 @@ function BinaryRain({ running }: { running: boolean }) {
       forced.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, []);
+  }, [categories]);
 
   return <canvas ref={canvas} className="engineering-binary-rain" aria-hidden="true" />;
 }
@@ -279,7 +364,7 @@ export const Engineering: React.FC = () => {
       aria-label="Engineering & Technologies"
       className="relative py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden"
     >
-      <BinaryRain running={inView && !motionPaused} />
+      <BinaryRain running={inView && !motionPaused} categories={skillCategories} />
       <div className="engineering-content relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-12">
           <EngineeringModeBadge
