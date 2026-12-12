@@ -190,8 +190,8 @@ function rainTools(categories: SkillCategory[]) {
   return Array.from(names.values());
 }
 
-// Layered binary and technology streams, with identical movement in both palettes.
-function BinaryRain({ running, categories }: { running: boolean; categories: SkillCategory[] }) {
+// Technology names and vector marks flow through both theme palettes.
+function TechnologyRain({ running, categories }: { running: boolean; categories: SkillCategory[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const active = useRef(running);
   const playback = useRef<() => void>(() => {});
@@ -215,40 +215,7 @@ function BinaryRain({ running, categories }: { running: boolean; categories: Ski
       if (forced.matches) return;
       const light = document.documentElement.classList.contains('light');
       const colors = light ? ['#438c96', '#527db2', '#7775af', '#4a958b'] : ['#a0e6e8', '#78cdd5', '#629eb7', '#91b9d4'];
-      const columns = Math.max(15, Math.min(56, Math.floor(width / 30)));
-      for (let i = 0; i < columns; i++) {
-        const seed = i * 37;
-        const size = 11 + hash(seed + 1) * (width < 600 ? 15 : 26);
-        const spacing = size * (1.28 + hash(seed + 2) * .42);
-        const x = (i + .18 + hash(seed + 3) * .64) * width / columns;
-        const speed = 13 + hash(seed + 4) * 42;
-        const cycle = spacing * (14 + Math.floor(hash(seed + 5) * 11));
-        const trail = 9 + Math.floor(hash(seed + 6) * 9);
-        const color = colors[i % colors.length];
-        const travel = time * speed + hash(seed + 7) * cycle;
-        const phase = travel % cycle;
-        ctx.font = '500 ' + size + 'px monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = color;
-        for (let top = phase - cycle; top < height + cycle; top += cycle) {
-          const group = Math.floor((top - travel) / cycle);
-          for (let j = 0; j < trail; j++) {
-            const y = top + j * spacing;
-            if (y < -size || y > height + size || hash(seed + j * 19) < .12) continue;
-            const fade = .26 + .74 * j / Math.max(1, trail - 1);
-            const depth = .45 + hash(seed + 8) * .55;
-            ctx.globalAlpha = fade * depth * (light ? .54 : .58);
-            const digit = hash(seed + j * 13 + group * 47) < .5 ? '0' : '1';
-            ctx.fillText(digit, x, y);
-            if (j === trail - 1) {
-              ctx.globalAlpha *= .34;
-              ctx.fillRect(x - size * .7, y + size * .62, size * (1 + hash(seed + 9) * 2), 1);
-            }
-          }
-        }
-      }
-      // A slower, larger layer cycles through every configured technology, not a random subset.
+      // Cycle through every configured technology, not a random subset.
       if (tools.length > 0) {
         const lanes = Math.max(2, Math.min(11, Math.floor(width / 125)));
         const rows = Math.max(2, Math.ceil(height / 115));
@@ -284,14 +251,6 @@ function BinaryRain({ running, categories }: { running: boolean; categories: Ski
             ctx.fillText(tool.name, x, y + iconSize / 2 + 5, width / lanes - 12);
           }
         }
-      }
-      // Sparse scan fragments echo the broken horizontal traces in the reference.
-      for (let i = 0; i < 85; i++) {
-        const x = hash(i * 11 + 900) * width;
-        const y = (hash(i * 13 + 990) * height + time * (3 + i % 5)) % height;
-        ctx.fillStyle = colors[i % colors.length];
-        ctx.globalAlpha = light ? .06 : .095;
-        ctx.fillRect(x, y, 3 + hash(i * 17 + 800) * 28, i % 7 === 0 ? 2 : 1);
       }
       ctx.globalAlpha = 1;
     };
@@ -364,7 +323,7 @@ export const Engineering: React.FC = () => {
       aria-label="Engineering & Technologies"
       className="relative py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden"
     >
-      <BinaryRain running={inView && !motionPaused} categories={skillCategories} />
+      <TechnologyRain running={inView && !motionPaused} categories={skillCategories} />
       <div className="engineering-content relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-12">
           <EngineeringModeBadge
