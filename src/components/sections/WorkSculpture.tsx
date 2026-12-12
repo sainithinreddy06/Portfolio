@@ -13,7 +13,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Dense descending particle clusters and iridescent, irregular ribbon segments.
-    const particles = Array.from({ length: 6200 }, (_, i) => ({
+    const particles = Array.from({ length: 850 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
       y: (i * 0.754877666) % 1,
       spread: ((i * 37) % 101) / 100,
@@ -65,84 +65,107 @@ export function WorkSculpture({ running }: { running: boolean }) {
       return texture;
     });
 
+    let light = document.documentElement.classList.contains('light');
+    const dayColors = ['#00a4d7', '#5344bd', '#a32a9c', '#e89913'];
+    const nightColors = ['#39e4ff', '#9262ff', '#f747e7', '#38b8ff'];
+
     const draw = (dt = 0) => {
       time += dt;
       context.clearRect(0, 0, width, height);
       const mobile = width < 768;
-      const radius = Math.min(width * (mobile ? 0.24 : 0.155), height * 0.29, 235);
-      const length = height * (mobile ? 0.68 : 1.12);
-      const cy = height * (mobile ? 0.33 : 0.48);
+      const radius = Math.min(width * (mobile ? .24 : .13), height * .27, 220);
+      const length = height * (mobile ? .74 : 1.12);
+      const cy = height * (mobile ? .33 : .48);
       const cx = width / 2;
-      const count = mobile ? 2400 : particles.length;
+      const colors = light ? dayColors : nightColors;
+      const count = mobile ? 420 : 850;
 
-      // Purple vapor rolls down around the spine in overlapping, changing billows.
-      context.globalCompositeOperation = 'screen';
-      const cloudCount = mobile ? 18 : 30;
-      for (let i = 0; i < cloudCount; i++) {
-        const u = (i * 0.61803398875 + time * (0.023 + (i % 5) * 0.003)) % 1;
-        const phase = i * 2.399963 + u * 9 - time * 0.42;
-        const spread = 0.65 + (i % 4) * 0.22;
-        const x = cx + Math.sin(phase) * radius * spread;
-        const y = cy + (u - 0.5) * length;
-        const size = radius * (1.4 + (i % 7) * 0.17) * (0.8 + u * 0.3);
-        const fade = Math.min(1, u * 8, (1 - u) * 8);
-        context.save();
-        context.translate(x, y);
-        context.rotate(phase * 0.55);
-        context.globalAlpha = fade * (i % 3 === 0 ? 0.76 : 0.53);
-        context.drawImage(fogTextures[i % fogTextures.length], -size / 2, -size * 0.65, size, size * 1.3);
-        context.restore();
+      // Night vapor is a restrained halo behind the luminous filaments.
+      if (!light) {
+        context.globalCompositeOperation = 'screen';
+        for (let i = 0; i < (mobile ? 9 : 16); i++) {
+          const u = (i * .61803398875 + time * .025) % 1;
+          const phase = i * 2.399963 + u * 12 - time * .4;
+          const x = cx + Math.sin(phase) * radius * .56;
+          const y = cy + (u - .5) * length;
+          const size = radius * (1.25 + (i % 5) * .14);
+          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .34;
+          context.drawImage(fogTextures[i % fogTextures.length], x - size / 2, y - size * .65, size, size * 1.3);
+        }
+        context.globalCompositeOperation = 'source-over';
       }
-      context.globalCompositeOperation = 'source-over';
 
-      // Localized pink, violet and cyan clouds, not a uniform field of dots.
+      // Continuous silk sheets in Day mode; curling smoke membranes in Night mode.
+      const strands = mobile ? 4 : 5;
+      const samples = 110;
+      for (let strand = 0; strand < strands; strand++) {
+        const color = colors[strand % colors.length];
+        const points = Array.from({ length: samples + 1 }, (_, i) => {
+          const u = i / samples;
+          const phase = u * (light ? 15 : 21) - time * .7 + strand * 1.9;
+          const curl = Math.sin(phase + .55 * Math.sin(u * 9 - time * .6));
+          const center = cx + radius * (curl * (light ? .59 : .4) + .13 * Math.sin(u * 30 + strand));
+          const twist = Math.cos(phase * .85 + strand * .5);
+          const edge = radius * (light ? .36 : .28) * (.13 + .87 * Math.abs(twist));
+          const spread = light ? 1 : .55 + .75 * Math.pow(Math.sin(u * 19 - time + strand), 2);
+          return { x: center, y: cy + (u - .5) * length + (!light ? Math.sin(phase * 1.25) * radius * .26 : 0), w: edge * spread };
+        });
+        const trace = (side: number) => {
+          context.beginPath();
+          for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            const x = p.x + p.w * side;
+            if (i === 0) context.moveTo(x, p.y);
+            else context.lineTo(x, p.y);
+          }
+        };
+        context.beginPath();
+        points.forEach((p, i) => i === 0 ? context.moveTo(p.x - p.w, p.y) : context.lineTo(p.x - p.w, p.y));
+        for (let i = points.length - 1; i >= 0; i--) context.lineTo(points[i].x + points[i].w, points[i].y);
+        context.closePath();
+        context.fillStyle = color;
+        context.globalAlpha = light ? .23 : .095;
+        context.fill();
+
+        for (let fiber = 0; fiber < (light ? 17 : 9); fiber++) {
+          const side = -1 + fiber * 2 / (light ? 16 : 8);
+          trace(side);
+          context.strokeStyle = color;
+          context.lineWidth = fiber === 0 || side === 1 ? (light ? 1.5 : 1.8) : .65;
+          context.globalAlpha = light ? .37 : .28;
+          if (!light && (fiber === 0 || side === 1)) {
+            context.lineWidth = 5;
+            context.globalAlpha = .10;
+            context.stroke();
+            context.lineWidth = 1.6;
+            context.globalAlpha = .85;
+          }
+          context.stroke();
+          if (!light && (fiber === 0 || side === 1)) {
+            context.strokeStyle = '#e0faff';
+            context.lineWidth = .55;
+            context.globalAlpha = .65;
+            context.stroke();
+          }
+        }
+      }
+
+      // Fine falling data threads on white; floating luminous specks on black.
       for (let i = 0; i < count; i++) {
         const p = particles[i];
         p.y = (p.y + p.speed * dt) % 1;
-        const band = i % 11;
-        const phase = band * 2.17 + time * 0.34 + p.y * 10;
-        const a = p.angle + time * 0.17;
-        const cloud = 0.65 + 0.35 * Math.sin(p.y * 23 + band);
-        const distance = radius * (0.35 + cloud * (0.4 + p.spread * 1.25));
-        const x = cx + Math.sin(phase) * radius * 0.55 + Math.cos(a) * distance;
-        const y = cy + (p.y - 0.5) * length + Math.sin(a) * radius * 0.2;
+        const x = cx + Math.sin(p.angle + time * .08) * radius * (0.3 + p.spread * 1.45);
+        const y = cy + (p.y - .5) * length;
         const dx = pointer ? x - pointer.x : 0, dy = pointer ? y - pointer.y : 0;
         const d = Math.hypot(dx, dy);
-        const offset = pointer && d > 0 && d < 70 ? (1 - d / 70) * 12 / d : 0;
+        const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
         const fade = Math.min(1, p.y * 14, (1 - p.y) * 14);
-        context.fillStyle = palette[band % palette.length];
-        context.globalAlpha = fade * (0.22 + cloud * 0.56) * (0.5 + p.spread * 0.5);
-        context.fillRect(x + dx * offset, y + dy * offset, p.size, p.size * 1.45);
-      }
-
-      // Wide folded, broken ribbons form a luminous vertical spine.
-      for (let i = 0; i < 36; i++) {
-        const u = (i / 36 + time * 0.095) % 1;
-        const y = cy + (u - 0.5) * length;
-        const phase = u * 35 - time * 0.75;
-        const x = cx + Math.sin(phase) * radius * 0.18;
-        const w = radius * (0.22 + 0.22 * (1 + Math.cos(phase)));
-        const h = length / 36;
-        const fade = Math.min(1, u * 16, (1 - u) * 16);
-        const paint = context.createLinearGradient(x - w, y, x + w, y + h);
-        paint.addColorStop(0, '#3a87ff');
-        paint.addColorStop(0.3, '#a4f4ff');
-        paint.addColorStop(0.52, '#fff2ff');
-        paint.addColorStop(0.78, '#ff8bdd');
-        paint.addColorStop(1, '#9656ff');
-        context.globalAlpha = fade * 0.64;
-        context.fillStyle = paint;
+        context.fillStyle = light ? colors[i % colors.length] : palette[i % palette.length];
+        context.globalAlpha = fade * (light ? .22 : .55);
+        if (light && i % 5 === 0) context.fillRect(x, y - 12 - p.spread * 24, .5, 12 + p.spread * 24);
         context.beginPath();
-        context.moveTo(x - w, y);
-        context.bezierCurveTo(x - w * 0.35, y - h * 0.65, x + w * 0.35, y + h * 0.5, x + w, y - h * 0.3);
-        context.lineTo(x + w * 0.62, y + h * 0.75);
-        context.bezierCurveTo(x + w * 0.08, y + h * 1.4, x - w * 0.25, y + h * 0.35, x - w * 0.9, y + h * 1.12);
-        context.closePath();
+        context.arc(x + dx * offset, y + dy * offset, light ? p.size * .55 : p.size * .75, 0, Math.PI * 2);
         context.fill();
-        context.globalAlpha = fade * 0.36;
-        context.strokeStyle = '#f7eaff';
-        context.lineWidth = 0.8;
-        context.stroke();
       }
       context.globalAlpha = 1;
     };
@@ -176,7 +199,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     const leave = () => { pointer = null; };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
-    const theme = new MutationObserver(() => draw());
+    const theme = new MutationObserver(() => { light = document.documentElement.classList.contains('light'); draw(); });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     stage.addEventListener('pointermove', move, { passive: true });
     stage.addEventListener('pointerleave', leave);
