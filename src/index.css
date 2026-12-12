@@ -468,7 +468,7 @@ html.light #resume {
 }
 #resume :is(a, button):focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 3px; }
 
-/* 08 / Contact: original handshake on an uncluttered, continuous background. */
+/* 08 / Contact: vector-traced original artwork, with sparse wireframe details. */
 #contact {
   position: relative;
   isolation: isolate;
@@ -492,7 +492,7 @@ html.light #contact {
   overflow: hidden;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: .86;
+  opacity: .76;
 }
 #contact > .contact-handshake::before {
   content: "";
@@ -500,23 +500,22 @@ html.light #contact {
   left: 50%;
   top: 50%;
   width: min(100%, 1200px);
-  aspect-ratio: 520 / 346;
-  background: url('/contact-reference.webp') center / 100% 100% no-repeat;
-  clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
-  filter: grayscale(1) invert(1) contrast(1.04) sepia(.16) saturate(1.35) hue-rotate(145deg);
-  transform: translate(-50%, -56%);
+  aspect-ratio: 557 / 237;
+  background: url('/contact-clean.svg') center / contain no-repeat;
+  filter: invert(1) sepia(.12) saturate(1.2) hue-rotate(145deg);
+  transform: translate(-50%, -50%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .88; }
-html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast(1.04); }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .84; }
+html.light #contact > .contact-handshake::before { filter: none; }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child {
   text-shadow: 0 0 4px var(--chapter-bg), 0 0 10px var(--chapter-bg);
 }
 #contact[data-handshake-motion="true"] > .contact-handshake::before { animation-play-state: running; }
 @keyframes contact-art-drift {
-  0%,100% { transform: translate(-50%, -56%) translateY(2px); }
-  50% { transform: translate(-50%, -56%) translateY(-3px); }
+  0%,100% { transform: translate(-50%, -50%) translateY(2px); }
+  50% { transform: translate(-50%, -50%) translateY(-3px); }
 }
 .contact-motion-toggle {
   display: inline-flex;
