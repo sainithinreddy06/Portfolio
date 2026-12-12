@@ -214,7 +214,7 @@ function BinaryRain({ running, categories }: { running: boolean; categories: Ski
       ctx.clearRect(0, 0, width, height);
       if (forced.matches) return;
       const light = document.documentElement.classList.contains('light');
-      const colors = light ? ['#004653', '#183f76', '#303574', '#075b55'] : ['#81e7eb', '#2fcbd3', '#237f99', '#519fbd'];
+      const colors = light ? ['#438c96', '#527db2', '#7775af', '#4a958b'] : ['#a0e6e8', '#78cdd5', '#629eb7', '#91b9d4'];
       const columns = Math.max(15, Math.min(56, Math.floor(width / 30)));
       for (let i = 0; i < columns; i++) {
         const seed = i * 37;
@@ -238,7 +238,7 @@ function BinaryRain({ running, categories }: { running: boolean; categories: Ski
             if (y < -size || y > height + size || hash(seed + j * 19) < .12) continue;
             const fade = .26 + .74 * j / Math.max(1, trail - 1);
             const depth = .45 + hash(seed + 8) * .55;
-            ctx.globalAlpha = fade * depth * (light ? .64 : .68);
+            ctx.globalAlpha = fade * depth * (light ? .54 : .58);
             const digit = hash(seed + j * 13 + group * 47) < .5 ? '0' : '1';
             ctx.fillText(digit, x, y);
             if (j === trail - 1) {
@@ -266,7 +266,7 @@ function BinaryRain({ running, categories }: { running: boolean; categories: Ski
             const iconSize = width < 600 ? 20 : 28;
             const ink = colors[(lane + row) % colors.length];
             const fade = Math.max(0, Math.min(1, (y + 35) / 40, (height + 35 - y) / 40));
-            ctx.globalAlpha = fade * (light ? .68 : .72);
+            ctx.globalAlpha = fade * (light ? .60 : .64);
             ctx.save();
             ctx.translate(x - iconSize / 2, y - iconSize / 2);
             ctx.scale(iconSize / 24, iconSize / 24);
@@ -290,7 +290,7 @@ function BinaryRain({ running, categories }: { running: boolean; categories: Ski
         const x = hash(i * 11 + 900) * width;
         const y = (hash(i * 13 + 990) * height + time * (3 + i % 5)) % height;
         ctx.fillStyle = colors[i % colors.length];
-        ctx.globalAlpha = light ? .075 : .12;
+        ctx.globalAlpha = light ? .06 : .095;
         ctx.fillRect(x, y, 3 + hash(i * 17 + 800) * 28, i % 7 === 0 ? 2 : 1);
       }
       ctx.globalAlpha = 1;
