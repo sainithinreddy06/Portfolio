@@ -1,8 +1,7 @@
 (function() {
   try {
     var saved = localStorage.getItem('sai_nithin_theme_pref');
-    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    if (saved === 'day' || (!saved && prefersLight)) {
+    if (saved === 'day') {
       document.documentElement.classList.remove('dark');
       document.documentElement.classList.add('light');
     } else {

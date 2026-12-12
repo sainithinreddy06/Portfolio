@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePortfolio } from '../../content';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Github, Linkedin } from '../common/SocialIcons';
@@ -9,6 +9,18 @@ export const ContactSection: React.FC = () => {
   const { profile } = content;
   const [copied, setCopied] = useState(false);
   const [copyMessage, setCopyMessage] = useState('');
+  const section = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
+  useEffect(() => {
+    const element = section.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
 
   const handleCopyEmail = async () => {
     try {
@@ -31,9 +43,12 @@ export const ContactSection: React.FC = () => {
   return (
     <section
       id="contact"
+      ref={section}
+      data-handshake-motion={inView && !motionPaused}
       aria-label="Contact Sai Nithin Reddy"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] border-b border-[var(--border-subtle)]"
     >
+      <span className="contact-handshake" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
           <EngineeringModeBadge
@@ -49,10 +64,10 @@ export const ContactSection: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
             LET&apos;S BUILD SOMETHING WORTH SHIPPING.
           </h2>
-          <div className="border-b border-dashed border-[var(--border-subtle)] my-3 w-full" />
           <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
             I&apos;m open to meaningful engineering projects, collaborations and opportunities to build useful systems.
           </p>
+          <button type="button" className="contact-motion-toggle" onClick={() => setMotionPaused(value => !value)}>{motionPaused ? 'Resume background motion' : 'Pause background motion'}</button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl">
