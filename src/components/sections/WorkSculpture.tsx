@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-function ProceduralFallback({ running }: { running: boolean }) {
+export function WorkSculpture({ running }: { running: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const active = useRef(running);
+  const playback = useRef<() => void>(() => {});
+  useEffect(() => { active.current = running; playback.current(); }, [running]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -13,11 +16,13 @@ function ProceduralFallback({ running }: { running: boolean }) {
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Dense descending particle clusters and iridescent, irregular ribbon segments.
-    const particles = Array.from({ length: 850 }, (_, i) => ({
+    const particles = Array.from({ length: 2400 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
       y: (i * 0.754877666) % 1,
       spread: ((i * 37) % 101) / 100,
-      speed: 0.045 + (i % 23) * 0.0035,
+      speed: 0.035 + (i % 23) * 0.0035,
+      side: i % 2 ? 1 : -1,
+      escape: i % 5 < 3,
       size: 0.65 + (i % 7) * 0.16,
     }));
     const palette = ['#b58aff', '#48dfff', '#ff4aa9', '#ffc3ef', '#647aff'];
@@ -78,7 +83,7 @@ function ProceduralFallback({ running }: { running: boolean }) {
       const cy = height * (mobile ? .33 : .48);
       const cx = width / 2;
       const colors = light ? dayColors : nightColors;
-      const count = mobile ? 420 : 850;
+      const count = mobile ? 1000 : particles.length;
 
       // Night vapor is a restrained halo behind the luminous filaments.
       if (!light) {
@@ -86,10 +91,10 @@ function ProceduralFallback({ running }: { running: boolean }) {
         for (let i = 0; i < (mobile ? 9 : 16); i++) {
           const u = (i * .61803398875 + time * .025) % 1;
           const phase = i * 2.399963 + u * 12 - time * .4;
-          const x = cx + Math.sin(phase) * radius * .56;
+          const x = cx + Math.sin(phase) * Math.min(width * .27, radius * 2.15);
           const y = cy + (u - .5) * length;
-          const size = radius * (1.25 + (i % 5) * .14);
-          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .34;
+          const size = Math.min(width * .48, radius * (2 + (i % 5) * .22));
+          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .42;
           context.drawImage(fogTextures[i % fogTextures.length], x - size / 2, y - size * .65, size, size * 1.3);
         }
         context.globalCompositeOperation = 'source-over';
@@ -150,21 +155,38 @@ function ProceduralFallback({ running }: { running: boolean }) {
         }
       }
 
-      // Fine falling data threads on white; floating luminous specks on black.
+      // Most pins escape the central stream, curl outward, and fade before recycling.
       for (let i = 0; i < count; i++) {
         const p = particles[i];
         p.y = (p.y + p.speed * dt) % 1;
-        const x = cx + Math.sin(p.angle + time * .08) * radius * (0.3 + p.spread * 1.45);
-        const y = cy + (p.y - .5) * length;
+        const u = p.y;
+        const phase = p.angle + time * .32 + u * 8;
+        const release = Math.pow(Math.sin(Math.PI * u), 1.5);
+        const reach = Math.max(0, width * .43 - radius);
+        const sweep = p.escape ? p.side * reach * release * (.45 + p.spread * .55) : 0;
+        const swirl = Math.sin(phase) * radius * (.25 + p.spread * .72);
+        const x = cx + sweep + swirl;
+        const fall = p.escape ? height * .94 : length;
+        const y = (p.escape ? height * .5 : cy) + (u - .5) * fall
+          + (p.escape ? Math.cos(phase * .7) * radius * .28 * release : 0);
         const dx = pointer ? x - pointer.x : 0, dy = pointer ? y - pointer.y : 0;
         const d = Math.hypot(dx, dy);
         const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
-        const fade = Math.min(1, p.y * 14, (1 - p.y) * 14);
+        const fade = Math.min(1, u * 10, (1 - u) * 10);
         context.fillStyle = light ? colors[i % colors.length] : palette[i % palette.length];
-        context.globalAlpha = fade * (light ? .22 : .55);
-        if (light && i % 5 === 0) context.fillRect(x, y - 12 - p.spread * 24, .5, 12 + p.spread * 24);
+        context.globalAlpha = fade * (light ? .38 : .76) * (p.escape ? .76 : 1);
+        const size = p.size * (light ? .65 : .85);
+        const px = x + dx * offset, py = y + dy * offset;
+        if (i % 9 === 0) {
+          context.strokeStyle = context.fillStyle;
+          context.lineWidth = Math.max(.55, size * .6);
+          context.beginPath();
+          context.moveTo(px - (p.escape ? p.side * 4 * Math.cos(Math.PI * u) : 0), py - (light ? 10 : 4));
+          context.lineTo(px, py);
+          context.stroke();
+        }
         context.beginPath();
-        context.arc(x + dx * offset, y + dy * offset, light ? p.size * .55 : p.size * .75, 0, Math.PI * 2);
+        context.arc(px, py, size, 0, Math.PI * 2);
         context.fill();
       }
       context.globalAlpha = 1;
@@ -188,11 +210,11 @@ function ProceduralFallback({ running }: { running: boolean }) {
       cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
-      if (running && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+      if (active.current && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
       else { pointer = null; draw(); }
     };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !running || reduced.matches) return;
+      if (event.pointerType !== 'mouse' || !active.current || reduced.matches) return;
       const rect = element.getBoundingClientRect();
       pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     };
@@ -205,9 +227,11 @@ function ProceduralFallback({ running }: { running: boolean }) {
     stage.addEventListener('pointerleave', leave);
     document.addEventListener('visibilitychange', sync);
     reduced.addEventListener('change', sync);
+    playback.current = sync;
     resize();
     sync();
     return () => {
+      playback.current = () => {};
       cancelAnimationFrame(frame);
       observer.disconnect();
       theme.disconnect();
@@ -216,59 +240,7 @@ function ProceduralFallback({ running }: { running: boolean }) {
       document.removeEventListener('visibilitychange', sync);
       reduced.removeEventListener('change', sync);
     };
-  }, [running]);
+  }, []);
 
   return <canvas ref={canvas} className="work-spiral-sculpture" aria-hidden="true" />;
-}
-
-function WorkVideo({ running, light }: { running: boolean; light: boolean }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const element = video.current;
-    if (!element) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      if (running && !document.hidden && !motion.matches) {
-        void element.play().catch(() => { /* Keep the fallback if playback is unavailable. */ });
-      } else {
-        element.pause();
-      }
-    };
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    motion.addEventListener('change', sync);
-    return () => {
-      element.pause();
-      document.removeEventListener('visibilitychange', sync);
-      motion.removeEventListener('change', sync);
-    };
-  }, [running]);
-
-  return <>
-    {!ready && <ProceduralFallback running={running} />}
-    {!failed && <video
-      ref={video}
-      className="work-spiral-sculpture work-reference-video"
-      data-ready={ready}
-      data-theme={light ? 'day' : 'night'}
-      src={light ? '/work-day.mp4' : '/work-night.mp4'}
-      muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1}
-      onLoadedData={() => setReady(true)}
-      onError={() => { setFailed(true); setReady(false); }}
-    />}
-  </>;
-}
-
-export function WorkSculpture({ running }: { running: boolean }) {
-  const [light, setLight] = useState(() => document.documentElement.classList.contains('light'));
-  useEffect(() => {
-    const root = document.documentElement;
-    const observer = new MutationObserver(() => setLight(root.classList.contains('light')));
-    observer.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-    return () => observer.disconnect();
-  }, []);
-  return <WorkVideo key={light ? 'day' : 'night'} running={running} light={light} />;
 }
