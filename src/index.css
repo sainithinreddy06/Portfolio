@@ -1342,3 +1342,44 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   box-shadow: none;
 }
 #work .work-spiral-dialog article[data-cursor="project"] { background: inherit; }
+
+/* Keep one continuous animation behind the full Work section, including its heading. */
+#work {
+  position: relative;
+  isolation: isolate;
+}
+#work > .work-background-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#work .work-background-viewport {
+  position: sticky;
+  top: 0;
+  height: min(100svh, 100%);
+  width: 100%;
+}
+#work .work-background-viewport > .work-spiral-sculpture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#work > .work-content {
+  position: relative;
+  z-index: 1;
+}
+#work .work-spiral-heading,
+#work > .work-content > [role="alert"],
+#work > .work-content > [role="status"],
+#work .work-spiral-footer {
+  text-shadow: 0 1px 5px var(--chapter-bg), 0 0 12px var(--chapter-bg);
+}
+@media (forced-colors: active) {
+  #work > .work-background-layer { display: none; }
+}
