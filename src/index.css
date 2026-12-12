@@ -518,8 +518,12 @@ html.light #contact {
   height: 100%;
   display: block;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .94; }
-html.light #contact > .contact-handshake::before { filter: none; }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: 1; }
+html.light #contact > .contact-handshake::before {
+  width: min(128%, 2112px);
+  width: min(128%, 248cqh, 2112px);
+  filter: contrast(1.12);
+}
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child,
 #contact > div > .grid > div > div:first-child {

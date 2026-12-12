@@ -30,17 +30,21 @@ function ContactParticles({ running }: { running: boolean }) {
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
       if (forced.matches || particles.length === 0) return;
-      const artWidth = Math.min(width * 1.16, height * 2.4, 1920);
+      const artWidth = light
+        ? Math.min(width * 1.28, height * 2.48, 2112)
+        : Math.min(width * 1.16, height * 2.4, 1920);
       const scale = artWidth / 520;
       const left = (width - artWidth) / 2;
       const top = height / 2 - 346 * scale * .56 + Math.sin(time * .48) * 2;
-      ctx.fillStyle = light ? '#101b24' : '#57d5e4';
+      ctx.fillStyle = light ? '#05090d' : '#57d5e4';
       for (const p of particles) {
         // Keep motion smaller than the spacing between pins so the fingers never deform.
         const x = left + (p.x + Math.sin(time * .9 + p.phase) * .32) * scale;
         const y = top + (p.y + Math.cos(time * .75 + p.phase) * .45) * scale;
-        const size = Math.max(.75, Math.min(3.4, scale * (.58 + p.ink * .48)));
-        ctx.globalAlpha = Math.min(1, (.48 + p.ink * .8) * (.94 + .06 * Math.sin(time * 1.2 + p.phase)));
+        const size = light
+          ? Math.max(.85, Math.min(3.7, scale * (.66 + p.ink * .48)))
+          : Math.max(.75, Math.min(3.4, scale * (.58 + p.ink * .48)));
+        ctx.globalAlpha = Math.min(1, (light ? .68 + p.ink * .8 : .48 + p.ink * .8) * (.94 + .06 * Math.sin(time * 1.2 + p.phase)));
         ctx.fillRect(x - size / 2, y - size / 2, size, size);
       }
       ctx.globalAlpha = 1;
