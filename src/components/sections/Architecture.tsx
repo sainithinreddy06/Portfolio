@@ -78,10 +78,55 @@ function WorkflowSimulation({ projectId, projectName, nodes }: { projectId: stri
   </div>;
 }
 
+// Four-sided chip fan-out, with angled PCB tracks and independent signal pulses.
+const circuitTracks = Array.from({ length: 10 }, (_, i) => {
+  const pin = 177 + i * 12;
+  const rightY = 175 + i * 12;
+  const bendX = 340 + i * 19;
+  const endY = i < 5 ? 28 + i * 30 : 275 + (i - 5) * 64;
+  const endX = 760 + (i % 4) * 96;
+  const topY = 24 + (i % 3) * 20;
+  const bottomY = 420 + i * 23;
+  return [
+    { d: `M296 ${rightY} H${bendX} L${bendX + Math.abs(endY-rightY)} ${endY} H${endX}`, x: endX, y: endY },
+    { d: `M164 ${rightY} H${128 - i * 3} L${92 - i * 3} ${rightY + (i < 5 ? -36 : 36)} H${18 + i % 3 * 12}`, x: 18 + i % 3 * 12, y: rightY + (i < 5 ? -36 : 36) },
+    { d: `M${pin} 164 V${104 - i % 3 * 12} L${pin + (i < 5 ? -30 : 30)} ${74 - i % 3 * 12} V${topY}`, x: pin + (i < 5 ? -30 : 30), y: topY },
+    { d: `M${pin} 296 V${330 + i * 4} L${pin + (i < 5 ? -70 : 70)} ${400 + i * 4} V${bottomY}`, x: pin + (i < 5 ? -70 : 70), y: bottomY },
+  ];
+}).flat();
+
+function CircuitBoard({ secondary = false }: { secondary?: boolean }) {
+  return <svg className={secondary ? 'architecture-circuit-board architecture-circuit-secondary' : 'architecture-circuit-board'} viewBox="0 0 1100 680" preserveAspectRatio="xMinYMin slice" aria-hidden="true" focusable="false" fill="none">
+    <g className="architecture-circuit-lines" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+      {circuitTracks.map((track, i) => <g key={i}>
+        <path d={track.d} vectorEffect="non-scaling-stroke" />
+        <circle cx={track.x} cy={track.y} r="4.5" vectorEffect="non-scaling-stroke" />
+        <path d={track.d} pathLength="100" className="architecture-circuit-pulse" vectorEffect="non-scaling-stroke" style={{ animationDuration: (4.8 + i % 7 * .57) + 's', animationDelay: -(i * 1.37 % 8) + 's' }} />
+      </g>)}
+      <rect className="architecture-chip" x="164" y="164" width="132" height="132" rx="3" vectorEffect="non-scaling-stroke" />
+      <rect x="174" y="174" width="112" height="112" rx="2" vectorEffect="non-scaling-stroke" />
+      <rect x="194" y="194" width="72" height="72" rx="2" vectorEffect="non-scaling-stroke" opacity=".6" />
+      {Array.from({ length: 10 }, (_, i) => {
+        const p = 177 + i * 12;
+        return <path key={i} d={`M152 ${p}H164 M296 ${p}H308 M${p} 152V164 M${p} 296V308`} strokeWidth="3.5" vectorEffect="non-scaling-stroke" />;
+      })}
+      {[{x:440,y:111},{x:680,y:174},{x:514,y:336},{x:860,y:295},{x:365,y:472},{x:925,y:505}].map(({x,y},i) => <g key={i} transform={`translate(${x} ${y})`}>
+        <rect x="-14" y="-8" width="28" height="16" rx="1" />
+        <path d="M-10 -12V-8 M0 -12V-8 M10 -12V-8 M-10 8V12 M0 8V12 M10 8V12" />
+        <circle cx="0" cy="0" r="2.4" fill="currentColor" />
+      </g>)}
+      {Array.from({length: 24}, (_,i) => <g key={i} opacity=".65" transform={`translate(${327 + (i*137)%720} ${40+(i*83)%590})`}><path d="M0 0H9 M0 5H5" strokeWidth="2.4"/><circle cx="14" cy="2" r="1.4" fill="currentColor"/></g>)}
+    </g>
+  </svg>;
+}
+
 export const Architecture: React.FC = () => {
   const { content } = usePortfolio();
   const architectureProjects = content.projects.filter(p => p.hasArchitecture && p.architectureFlow);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const [ambientPaused, setAmbientPaused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const currentProject = architectureProjects.find(p => p.id === activeProjectId);
   // The persisted live snapshot may predate the curated TAPAS status correction.
@@ -100,8 +145,21 @@ export const Architecture: React.FC = () => {
     if (currentProject && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [currentProject]);
 
+  useEffect(() => {
+    const element = section.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="architecture" aria-label="System Architecture" className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+    <section id="architecture" ref={section} data-circuit-motion={inView && !ambientPaused && !currentProject} aria-label="System Architecture" className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+      <div className="architecture-circuit-background" aria-hidden="true">
+        <CircuitBoard />
+        <CircuitBoard secondary />
+      </div>
       <div className="architecture-drafting-sheet">
         <div className="architecture-sheet-heading mb-10">
           <EngineeringModeBadge
@@ -121,6 +179,7 @@ export const Architecture: React.FC = () => {
           <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl">
             Select a project poster to explore its system workflow, component responsibilities and documented implementation stages.
           </p>
+          <button type="button" className="architecture-motion-toggle" onClick={() => setAmbientPaused(value => !value)}>{ambientPaused ? 'Resume circuit motion' : 'Pause circuit motion'}</button>
         </div>
 
         <div className="architecture-posters">
