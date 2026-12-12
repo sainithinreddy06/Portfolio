@@ -1596,22 +1596,26 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
 
 /* Clear glass project mounts */
 @media (forced-colors: none) {
-  #work .work-spiral-project { --poster-tint: 144 189 192; }
-  #work .work-spiral-project[data-project-id="pravaah"] { --poster-tint: 115 192 202; }
-  #work .work-spiral-project[data-project-id="tapas"] { --poster-tint: 241 172 84; }
-  #work .work-spiral-project[data-project-id="surestep"] { --poster-tint: 159 198 156; }
-  #work .work-spiral-project[data-project-id="traffiq"] { --poster-tint: 160 184 207; }
-  #work .work-spiral-project[data-project-id="vidyavistaar"] { --poster-tint: 212 183 121; }
+  html:not(.light) #work .work-spiral-project {
+    --poster-art-base: #22313f;
+    --poster-art-mid: #8caec6;
+    --poster-art-highlight: #e2edf4;
+  }
+  html:not(.light) #work .work-spiral-project[data-project-id="pravaah"] { --poster-art-mid: #7fb9c9; }
+  html:not(.light) #work .work-spiral-project[data-project-id="tapas"] { --poster-art-mid: #c9a28f; }
+  html:not(.light) #work .work-spiral-project[data-project-id="surestep"] { --poster-art-mid: #91b9ac; }
+  html:not(.light) #work .work-spiral-project[data-project-id="traffiq"] { --poster-art-mid: #91a9cf; }
+  html:not(.light) #work .work-spiral-project[data-project-id="vidyavistaar"] { --poster-art-mid: #bbc7d5; }
   #work .work-spiral-tile .work-spiral-project,
   #work .work-spiral-static .work-spiral-project {
-    background: rgb(var(--poster-tint) / .10);
-    border-color: rgb(var(--poster-tint) / .65);
+    background: rgb(61 83 104 / .18);
+    border-color: rgb(173 199 218 / .62);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 3px 12px rgb(0 0 0 / .12);
   }
   html.light #work .work-spiral-tile .work-spiral-project,
   html.light #work .work-spiral-static .work-spiral-project {
-    background: rgb(61 72 80 / .10);
-    border-color: rgb(61 75 84 / .62);
+    background: rgb(48 57 64 / .17);
+    border-color: rgb(53 64 72 / .68);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .30), 0 3px 12px rgb(28 42 54 / .10);
   }
   #work .work-spiral-project > img {
@@ -1620,7 +1624,7 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   }
   #work .work-spiral-project > .work-spiral-cover-art {
     opacity: .88;
-    filter: saturate(1.18);
+    filter: none;
     transition: opacity .25s ease;
   }
   /* Keep the cover's solid backing translucent without washing out its symbols. */
@@ -1628,9 +1632,9 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > img { opacity: .84; }
   #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > .work-spiral-cover-art { opacity: 1; }
   html.light #work .work-spiral-project > :is(img, .work-spiral-cover-art) {
-    filter: brightness(.90) saturate(1.05);
+    filter: brightness(.83) saturate(1.02);
   }
-  html.light #work .work-spiral-cover-art > rect:first-child { fill-opacity: .22; }
+  html.light #work .work-spiral-cover-art > rect:first-child { fill-opacity: .27; }
   #work .work-spiral-project::after {
     background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .25));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .32);

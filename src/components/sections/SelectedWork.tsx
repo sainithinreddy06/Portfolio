@@ -61,7 +61,7 @@ function ProjectCoverArtwork({ id }: { id: string }) {
     traffiq: ['#233747', '#a0b8c7', '#e9c879'],
     vidyavistaar: ['#51482e', '#d4b779', '#f2e6c9'],
   };
-  const [bg, mid, bright] = colors[id] || ['#2d3941', '#92b4b0', '#e0ece7'];
+  const [bg, mid, bright] = (colors[id] || ['#2d3941', '#92b4b0', '#e0ece7']).map((color, index) => `var(--poster-art-${['base', 'mid', 'highlight'][index]}, ${color})`);
   return <svg aria-hidden="true" viewBox="0 0 320 220" className="work-spiral-cover-art" preserveAspectRatio="xMidYMid meet">
     <rect width="320" height="220" fill={bg}/>
     {id === 'pravaah' ? <>
