@@ -1270,51 +1270,40 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 }
 @media (prefers-reduced-motion: reduce) { .work-feature-copy { animation: none; } }
 
-/* Work exhibition: restrained glass finishes, with no enclosing gallery panel. */
+/* Work: opaque project screens orbit a neural data sculpture on an open canvas. */
 #work {
-  --chapter-bg: #11181d;
-  background-image: radial-gradient(ellipse at 50% 42%, #2c3c45 0%, #19242c 43%, #11181d 78%);
-  background-size: 100% 100%;
+  --chapter-bg: #10191c;
+  --chapter-accent: #a8d4ca;
+  background-color: var(--chapter-bg);
+  background-image: none;
 }
 html.light #work {
-  --chapter-bg: #e4e8e7;
-  background-image: radial-gradient(ellipse at 50% 42%, #f9faf8 0%, #edf1f0 43%, #d8e0e1 85%);
+  --chapter-bg: #eef1ed;
+  --chapter-accent: #365e59;
+  background-color: var(--chapter-bg);
+  background-image: none;
 }
+#work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
+#work .work-spiral-sculpture { z-index: 0; }
 #work .work-spiral-tile .work-spiral-project,
 #work .work-spiral-static .work-spiral-project {
-  background: linear-gradient(145deg, rgb(223 239 248 / .22), rgb(123 150 166 / .09) 55%, rgb(16 24 30 / .28));
-  border: 1px solid rgb(220 237 249 / .36);
-  border-radius: 5px;
-  box-shadow: 0 9px 24px rgb(0 0 0 / .26), inset 0 1px 0 rgb(255 255 255 / .32);
+  background: #172529;
+  border: 1px solid #59736e;
+  border-radius: 3px;
+  box-shadow: 0 6px 14px rgb(0 0 0 / .24);
 }
 html.light #work .work-spiral-tile .work-spiral-project,
 html.light #work .work-spiral-static .work-spiral-project {
-  background: linear-gradient(145deg, rgb(255 255 255 / .78), rgb(220 233 239 / .28) 55%, rgb(141 166 180 / .19));
-  border-color: rgb(255 255 255 / .84);
-  box-shadow: 0 9px 24px rgb(39 58 67 / .18), inset 0 1px 0 rgb(255 255 255 / .8);
+  background: #e0e6e0;
+  border-color: #81958e;
+  box-shadow: 0 5px 12px rgb(20 40 36 / .14);
 }
-#work .work-spiral-project :is(img, .work-spiral-cover-art) {
-  position: absolute;
-  inset: 5px;
-  width: calc(100% - 10px);
-  height: calc(100% - 10px);
-  object-fit: contain;
-  border-radius: 2px;
-}
-#work .work-spiral-project::after {
-  background: linear-gradient(145deg, rgb(255 255 255 / .19), transparent 40%, rgb(255 255 255 / .04) 70%, rgb(0 0 0 / var(--spiral-shade, .05)));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .4);
-}
-#work .work-spiral-project:hover::after,
-#work .work-spiral-project:focus-visible::after {
-  background: linear-gradient(145deg, rgb(255 255 255 / .22), transparent 45%);
-}
-#work .work-spiral-project[data-active="true"] {
-  border-color: var(--chapter-accent);
-}
+#work .work-spiral-project::after { background: rgb(0 0 0 / var(--spiral-shade, .05)); box-shadow: none; }
+#work .work-spiral-project:hover::after, #work .work-spiral-project:focus-visible::after { background: transparent; }
+#work .work-spiral-project[data-active="true"] { border-color: var(--chapter-accent); }
+#work .work-feature-copy .work-feature-index { color: var(--chapter-accent); }
 @media (forced-colors: active) {
   #work, html.light #work { background: Canvas; }
-  #work .work-spiral-tile .work-spiral-project,
-  #work .work-spiral-static .work-spiral-project { background: Canvas; border-color: CanvasText; box-shadow: none; }
-  #work .work-spiral-project::after { background: none; box-shadow: none; }
+  #work .work-spiral-tile .work-spiral-project, #work .work-spiral-static .work-spiral-project { background: Canvas; border-color: CanvasText; box-shadow: none; }
+  #work .work-spiral-project::after { background: none; }
 }
