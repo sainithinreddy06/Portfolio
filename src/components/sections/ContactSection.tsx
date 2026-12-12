@@ -55,6 +55,11 @@ function makeContactFacets() {
   return { points, triangles };
 }
 const contactFacets = makeContactFacets();
+const facetBounds = [
+  [35,650,85,385], [490,1165,85,385], [440,580,250,380], [480,615,270,395],
+  [525,655,280,405], [570,705,275,395], [410,730,180,370], [495,780,170,325],
+];
+const surfaceFacets = facetBounds.map(([left,right,top,bottom]) => contactFacets.triangles.filter(t => t.x >= left && t.x <= right && t.y >= top && t.y <= bottom));
 
 function ContactHandshake() {
   const id = React.useId();
@@ -66,7 +71,7 @@ function ContactHandshake() {
     {handSurfaces.map(({d,tone},i)=><g key={i}>
       <path d={d} fill="var(--contact-facet-shadow)" fillOpacity={i<2?.035:.7} stroke="none"/>
       <g clipPath={`url(#${id}-facet-${i})`} stroke="var(--contact-mesh-ink)" strokeWidth=".65" strokeLinejoin="round">
-        {contactFacets.triangles.filter(t => i<2 || (t.x>385&&t.x<790&&t.y>175)).map((t,j)=>{
+        {surfaceFacets[i].map((t,j)=>{
           const core = Math.max(0,1-Math.abs(t.x-600)/470);
           const light = Math.max(0,Math.min(1,tone+(t.shade-.5)*.66-(t.y-260)*.0018));
           return <polygon key={j} points={t.points} fill={t.fill ? `color-mix(in srgb, var(--contact-facet-light) ${Math.round(light*100)}%, var(--contact-facet-shadow))` : 'none'} fillOpacity={t.fill?(.35+core*.6):0} strokeOpacity={.24+core*.48}/>;
