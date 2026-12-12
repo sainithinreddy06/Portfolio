@@ -8,11 +8,12 @@ export function WorkSculpture({ running }: { running: boolean }) {
 
   useEffect(() => {
     const element = canvas.current;
-    const stage = element?.parentElement;
+    const stage = element?.closest<HTMLElement>('#work');
     const context = element?.getContext('2d');
     if (!element || !stage || !context) return;
 
     let width = 1, height = 1, frame = 0, last = 0;
+    let visible = typeof IntersectionObserver === 'undefined';
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Dense descending particle clusters and iridescent, irregular ribbon segments.
@@ -211,7 +212,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
-      if (active.current && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+      if (active.current && visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
       else { pointer = null; draw(); }
     };
     const move = (event: PointerEvent) => {
@@ -222,6 +223,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
     const leave = () => { pointer = null; };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
+    const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    visibility?.observe(element);
     stage.addEventListener('pointermove', move, { passive: true });
     stage.addEventListener('pointerleave', leave);
     document.addEventListener('visibilitychange', sync);
@@ -233,6 +239,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       playback.current = () => {};
       cancelAnimationFrame(frame);
       observer.disconnect();
+      visibility?.disconnect();
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerleave', leave);
       document.removeEventListener('visibilitychange', sync);
