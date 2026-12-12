@@ -475,7 +475,6 @@ html.light #resume {
   overflow: clip;
   --chapter-bg: #10171e;
   --chapter-accent: #b1d8df;
-  --contact-art-space: clamp(10rem, 24vw, 18rem);
 }
 html.light #contact {
   --chapter-bg: #f7f7f5;
@@ -484,7 +483,7 @@ html.light #contact {
   --text-secondary: #34434a;
   --text-muted: #4c5b61;
 }
-/* Keep the clasp in the open space beneath the content instead of under the links. */
+/* The handshake spans the same area as the contact content, never a separate row. */
 #contact > .contact-handshake {
   position: absolute;
   inset: 0;
@@ -499,22 +498,25 @@ html.light #contact {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: calc(var(--contact-art-space) * -.37);
-  width: min(96%, 1000px);
+  top: 50%;
+  width: min(100%, 1200px);
   aspect-ratio: 520 / 346;
   background: url('/contact-reference.webp') center / 100% 100% no-repeat;
   clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
   filter: grayscale(1) invert(1) contrast(1.04) sepia(.16) saturate(1.35) hue-rotate(145deg);
-  transform: translateX(-50%);
+  transform: translate(-50%, -56%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
 html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .88; }
 html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast(1.04); }
-#contact > div { position: relative; z-index: 1; padding-bottom: var(--contact-art-space); }
+#contact > div { position: relative; z-index: 1; }
+#contact > div > div:first-child {
+  text-shadow: 0 0 4px var(--chapter-bg), 0 0 10px var(--chapter-bg);
+}
 #contact[data-handshake-motion="true"] > .contact-handshake::before { animation-play-state: running; }
 @keyframes contact-art-drift {
-  0%,100% { transform: translate(-50%, 2px); }
-  50% { transform: translate(-50%, -3px); }
+  0%,100% { transform: translate(-50%, -56%) translateY(2px); }
+  50% { transform: translate(-50%, -56%) translateY(-3px); }
 }
 .contact-motion-toggle {
   display: inline-flex;
@@ -526,7 +528,7 @@ html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast
   text-underline-offset: .25em;
 }
 @media (max-width: 600px) {
-  #contact { --contact-art-space: clamp(7rem, 34vw, 13rem); }
+  #contact > .contact-handshake::before { width: 112%; }
 }
 @media (prefers-reduced-motion: reduce) {
   #contact > .contact-handshake::before { animation: none; }
@@ -534,8 +536,6 @@ html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast
 }
 @media (forced-colors: active) {
   #contact .contact-handshake, .contact-motion-toggle { display: none; }
-  #contact { --contact-art-space: 0px; }
-  #contact > div { padding-bottom: 0; }
 }
 
 /* 08 / Closing directory: a bold headline and direct, flat communication rows. */
@@ -559,7 +559,7 @@ html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: color-mix(in srgb, var(--chapter-bg) 94%, transparent);
+  background: color-mix(in srgb, var(--chapter-bg) 72%, transparent);
   box-shadow: none;
   border: 0;
   border-bottom: 1px solid var(--chapter-stroke);
