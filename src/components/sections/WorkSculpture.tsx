@@ -45,7 +45,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       const b = hash(ix, iy + 1, seed) * (1 - u) + hash(ix + 1, iy + 1, seed) * u;
       return a * (1 - v) + b * v;
     };
-    const makeFogTextures = (colors: number[][]) => colors.map(([red, green, blue], seed) => {
+    const makeFogTextures = (colors: number[][], daylight = false) => colors.map(([red, green, blue], seed) => {
       const texture = document.createElement('canvas');
       texture.width = texture.height = 192;
       const ctx = texture.getContext('2d');
@@ -60,8 +60,8 @@ export function WorkSculpture({ running }: { running: boolean }) {
             + noise(nx * 15, ny * 15, seed + 7) * 0.13
             + noise(nx * 30, ny * 30, seed + 13) * 0.05;
           const density = Math.max(0, (n - 0.24) / 0.76);
-          const alpha = Math.min(1, Math.pow(edge, 1.25) * density * 2.1);
-          const light = Math.pow(n, 2.2) * 0.35;
+          const alpha = Math.min(1, Math.pow(edge, 1.25) * density * (daylight ? 2.8 : 2.1));
+          const light = Math.pow(n, 2.2) * (daylight ? .08 : .35);
           const i = (y * 192 + x) * 4;
           data.data[i] = red + (255 - red) * light;
           data.data[i + 1] = green + (255 - green) * light;
@@ -90,11 +90,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
       const colors = day ? dayColors : nightColors;
       const pins = day ? dayPalette : palette;
       const textures = day
-        ? (dayFogTextures ??= makeFogTextures([[90, 122, 138], [110, 147, 135], [177, 140, 96], [82, 112, 128], [149, 167, 156]]))
+        ? (dayFogTextures ??= makeFogTextures([[62, 94, 110], [77, 115, 101], [149, 108, 65], [56, 82, 99], [99, 132, 118]], true))
         : fogTextures;
       const count = mobile ? 1000 : particles.length;
 
-      // Both themes share the same vapor geometry and motion.
+      // Both themes share the same vapor geometry and motion; daylight needs denser, darker ink.
       {
         context.globalCompositeOperation = day ? 'source-over' : 'screen';
         for (let i = 0; i < (mobile ? 9 : 16); i++) {
@@ -103,7 +103,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
           const x = cx + Math.sin(phase) * Math.min(width * .27, radius * 2.15);
           const y = cy + (u - .5) * length;
           const size = Math.min(width * .48, radius * (2 + (i % 5) * .22));
-          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * (day ? .28 : .30);
+          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * (day ? .68 : .30);
           context.drawImage(textures[i % textures.length], x - size / 2, y - size * .65, size, size * 1.3);
         }
         context.globalCompositeOperation = 'source-over';
