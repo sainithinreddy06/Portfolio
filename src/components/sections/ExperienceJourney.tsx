@@ -16,50 +16,60 @@ export function ExperienceJourney({ paused }: { paused: boolean }) {
     const forced = window.matchMedia('(forced-colors: active)');
     let width = 0, height = 0, frame = 0, visible = true, time = 0, last = 0;
     let light = false;
-    const fibers = Array.from({ length: 168 }, (_, i) => ({
-      spread: (random(i * 7 + 1) - .5) * 1.85,
-      rise: .82 + random(i * 7 + 2) * .36,
-      root: (random(i * 7 + 3) - .5) * .14,
-      phase: random(i * 7 + 4),
-      speed: .024 + random(i * 7 + 5) * .031,
-      size: .55 + random(i * 7 + 6) * 1.45,
-      alpha: .19 + random(i * 7 + 7) * .57,
+    const strands = Array.from({ length: 72 }, (_, i) => ({
+      offset: i / 71 * 2 - 1,
+      phase: random(i * 5 + 1),
+      speed: .045 + random(i * 5 + 2) * .025,
+      alpha: .16 + random(i * 5 + 3) * .30,
+      size: .7 + random(i * 5 + 4) * .85,
     }));
-    const point = (x: number, y: number, r: number, alpha: number) => {
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    };
     const draw = () => {
       if (!width || !height) return;
       ctx.clearRect(0, 0, width, height);
       if (forced.matches) return;
-      const origin = width * .56, base = height * .97;
-      const ink = light ? '#374b55' : '#e4edf4';
-      const bright = light ? '#203c4b' : '#f8fcff';
-      const scale = Math.max(.65, Math.min(1.35, width / 950));
-      ctx.fillStyle = bright;
-      ctx.strokeStyle = ink;
-      // One continuous fiber-optic fan, from the lower edge to the top.
-      for (const f of fibers) {
-        const at = (t: number) => ({
-          x: origin + width * (f.root + f.spread * Math.pow(t, 1.85)),
-          y: base - base * f.rise * t,
-        });
-        ctx.globalAlpha = f.alpha * (light ? .34 : .36);
-        ctx.lineWidth = .65 * scale;
+      const scale = Math.max(.7, Math.min(1.2, width / 1000));
+      const spread = Math.min(width * .30, 420);
+      const phase = time * .38;
+      ctx.strokeStyle = light ? '#47515c' : '#b9c8d5';
+      ctx.fillStyle = light ? '#34404b' : '#eaf0f5';
+      ctx.lineCap = 'round';
+      // A single continuous ribbon, gently twisting as light travels upward.
+      const at = (t: number, offset: number) => {
+        const angle = t * Math.PI * 2.15 - phase;
+        const center = width * (.58 + .17 * Math.sin(angle));
+        const twist = .38 + .62 * Math.cos(t * Math.PI * 1.45 - phase * .7);
+        return {
+          x: center + offset * spread * twist,
+          y: height * (1.04 - 1.08 * t) + offset * Math.min(height * .045, 45) * Math.sin(angle),
+        };
+      };
+      for (const strand of strands) {
+        ctx.globalAlpha = strand.alpha * (light ? .66 : .78);
+        ctx.lineWidth = .8 * scale;
         ctx.beginPath();
-        for (let j = 0; j <= 40; j++) {
-          const p = at(j / 40);
-          if (j === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        for (let i = 0; i <= 64; i++) {
+          const p = at(i / 64, strand.offset);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
         }
         ctx.stroke();
-        for (let j = 0; j < 4; j++) {
-          const t = (f.phase + j / 4 + time * f.speed) % 1;
-          const p = at(t);
-          const fade = Math.min(1, t * 15, (1 - t) * 15);
-          point(p.x, p.y, f.size * scale * (.5 + t * .65), f.alpha * fade * (light ? .85 : 1));
+        // Short moving highlights belong to the ribbon, not a separate particle field.
+        for (let i = 0; i < 2; i++) {
+          const t = (strand.phase + i * .5 + time * strand.speed) % 1;
+          const fade = Math.min(1, t * 20, (1 - t) * 20);
+          const p = at(t, strand.offset);
+          const tail = Math.max(0, t - .022);
+          ctx.globalAlpha = fade * (light ? .40 : .55);
+          ctx.lineWidth = 1.25 * scale;
+          ctx.beginPath();
+          for (let j = 0; j <= 5; j++) {
+            const q = at(tail + (t - tail) * j / 5, strand.offset);
+            if (j === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+          }
+          ctx.stroke();
+          ctx.globalAlpha = fade * (light ? .68 : .9);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, strand.size * scale, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
       ctx.globalAlpha = 1;

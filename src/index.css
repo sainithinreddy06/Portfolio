@@ -356,14 +356,14 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
 
 /* 04 / Engineering: original independent technology cards. */
 /* 05 / Architecture workflow gallery styles are defined below. */
-/* 06 / Journey: full-section optical fibers and a winding perspective light trail. */
+/* 06 / Journey: one continuous animated ribbon of light. */
 #experience { position: relative; isolation: isolate; overflow: clip; }
 #experience > .experience-journey {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  display: block; z-index: 0; pointer-events: none; opacity: .78;
-  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 92%, transparent);
+  display: block; z-index: 0; pointer-events: none; opacity: .72;
+  mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
 }
-html.light #experience > .experience-journey { opacity: .72; }
+html.light #experience > .experience-journey { opacity: .68; }
 #experience > div { position: relative; z-index: 1; }
 #experience > div > div:first-child,
 #experience .experience-milestone > div:last-child {
