@@ -12,41 +12,59 @@ export function WorkSculpture({ running }: { running: boolean }) {
     let width = 1, height = 1, frame = 0, last = 0;
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    // A hollow cylindrical shell projected onto the canvas, behind the posters.
-    const particles = Array.from({ length: 3200 }, (_, i) => ({
+    // Two twisting neural strands surrounded by a descending cylindrical data field.
+    const particles = Array.from({ length: 4200 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
       y: (i * 0.754877666) % 1,
-      shell: 0.86 + (i % 19) / 100,
-      speed: 0.075 + (i % 17) * 0.006,
-      size: 0.95 + (i % 5) * 0.28,
+      shell: 0.55 + ((i * 37) % 101) / 100,
+      speed: 0.09 + (i % 17) * 0.009,
+      size: 0.65 + (i % 5) * 0.24,
     }));
+    let time = 0;
     let ink = getComputedStyle(element).color;
+    let light = document.documentElement.classList.contains('light');
 
     const draw = (dt = 0) => {
+      time += dt;
       context.clearRect(0, 0, width, height);
-      context.fillStyle = ink;
       const mobile = width < 768;
-      const radius = Math.min(width * (mobile ? 0.24 : 0.18), height * 0.32, 240);
-      const length = height * (mobile ? 0.64 : 0.98);
+      const radius = Math.min(width * (mobile ? 0.19 : 0.115), height * 0.23, 165);
+      const length = height * (mobile ? 0.62 : 0.94);
       const centerY = height * (mobile ? 0.33 : 0.5);
-      const count = mobile ? 1600 : particles.length;
+      const centerX = width / 2;
+      const palette = light ? ['#245c65', '#637d84', '#a36d36'] : ['#8cdbd5', '#749eb8', '#e2b879'];
+      const count = mobile ? 1800 : particles.length;
       for (let i = 0; i < count; i++) {
         const p = particles[i];
         p.y = (p.y + p.speed * dt) % 1;
-        p.angle = (p.angle + dt * 0.32) % (2 * Math.PI);
-        const angle = p.angle + p.y * 1.8;
+        const angle = p.angle + p.y * 12 - time * 0.45;
         const depth = (Math.cos(angle) + 1) / 2;
-        const perspective = 0.9 + depth * 0.2;
-        const x = width / 2 + Math.sin(angle) * radius * p.shell * perspective;
-        const y = centerY + (p.y - 0.5) * length * perspective + Math.cos(angle) * radius * 0.12;
-        const dx = pointer ? x - pointer.x : 0;
-        const dy = pointer ? y - pointer.y : 0;
+        const wave = 0.82 + 0.18 * Math.sin(p.y * 19 - time);
+        const x = centerX + Math.sin(angle) * radius * p.shell * wave;
+        const y = centerY + (p.y - 0.5) * length + Math.cos(angle) * radius * 0.13;
+        const dx = pointer ? x - pointer.x : 0, dy = pointer ? y - pointer.y : 0;
         const distance = Math.hypot(dx, dy);
         const offset = pointer && distance > 0 && distance < 65 ? (1 - distance / 65) * 9 / distance : 0;
-        const fade = Math.min(1, p.y * 12, (1 - p.y) * 12);
-        context.globalAlpha = fade * (0.35 + depth * 0.55);
-        const size = p.size * perspective;
-        context.fillRect(x + dx * offset, y + dy * offset, size, size * (1.4 + p.speed * 9));
+        const fade = Math.min(1, p.y * 15, (1 - p.y) * 15);
+        context.fillStyle = palette[i % 3];
+        context.globalAlpha = fade * (0.28 + depth * 0.6);
+        context.fillRect(x + dx * offset, y + dy * offset, p.size, p.size * 2.2);
+      }
+      // Draw the paired neural strands as broken, flowing segments rather than a solid tube.
+      for (let strand = 0; strand < 2; strand++) {
+        for (let i = 0; i < 120; i++) {
+          const u = ((i / 120 + time * 0.11) % 1);
+          const phase = u * 30 - time * 1.1 + strand * Math.PI;
+          const x = centerX + Math.sin(phase) * radius * 0.65;
+          const y = centerY + (u - 0.5) * length;
+          context.globalAlpha = Math.min(1, u * 12, (1 - u) * 12) * 0.78;
+          context.strokeStyle = i % 4 === 0 ? ink : palette[strand];
+          context.lineWidth = 1.5 + (Math.cos(phase) + 1);
+          context.beginPath();
+          context.moveTo(x, y);
+          context.lineTo(centerX + Math.sin(phase + 0.22) * radius * 0.65, y + length / 110);
+          context.stroke();
+        }
       }
       context.globalAlpha = 1;
     };
@@ -80,7 +98,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     const leave = () => { pointer = null; };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
-    const theme = new MutationObserver(() => { ink = getComputedStyle(element).color; draw(); });
+    const theme = new MutationObserver(() => { ink = getComputedStyle(element).color; light = document.documentElement.classList.contains('light'); draw(); });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     stage.addEventListener('pointermove', move, { passive: true });
     stage.addEventListener('pointerleave', leave);
