@@ -1271,15 +1271,25 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 @media (prefers-reduced-motion: reduce) { .work-feature-copy { animation: none; } }
 
 /* Reference-inspired full-bleed digital exhibition, without a glass panel. */
-#work, html.light #work {
-  --chapter-bg: #090b1c;
+#work {
+  --chapter-bg: #08090e;
   --chapter-accent: #d0c2ff;
   --text-primary: #f7f3ff;
   --text-secondary: #d6cfea;
   --text-muted: #b8b0d0;
   --chapter-stroke: #50476b;
   background-color: var(--chapter-bg);
-  background-image: radial-gradient(ellipse at 12% 72%, #35206b 0%, transparent 52%), radial-gradient(ellipse at 94% 30%, #123d4d 0%, transparent 48%);
+  background-image: radial-gradient(ellipse at 50% 45%, #1b1232 0%, #0b1019 36%, #08090e 72%);
+}
+html.light #work {
+  --chapter-bg: #f4f2eb;
+  --chapter-accent: #514198;
+  --text-primary: #20212c;
+  --text-secondary: #41434e;
+  --text-muted: #555763;
+  --chapter-stroke: #a6a4b0;
+  background-color: var(--chapter-bg);
+  background-image: radial-gradient(ellipse at 50% 45%, #fffefa 0%, #f4f2eb 68%, #e8e6de 100%);
 }
 #work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
 #work .work-spiral-sculpture { z-index: 0; }
@@ -1307,6 +1317,16 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 @media (max-width: 767px) {
   #work .work-feature-details { left: max(1rem, calc(50% - 160px)); top: 65%; }
 }
+html.light #work .work-spiral-tile .work-spiral-project,
+html.light #work .work-spiral-static .work-spiral-project {
+  background: #faf9f4;
+  border-color: #8a849f;
+  box-shadow: 0 9px 23px rgb(46 39 71 / .18);
+}
+html.light #work .work-spiral-project[data-active="true"] { border-color: #6752aa; }
+html.light #work .work-feature-copy p { text-shadow: 0 1px 5px #f4f2eb; }
+html.light #work .work-feature-actions button { border-color: #7868b2; }
+html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary: #41434e; background: #faf9f4; }
 @media (forced-colors: active) {
   #work, html.light #work { background: Canvas; --text-primary: CanvasText; --text-secondary: CanvasText; --text-muted: CanvasText; }
   #work .work-spiral-tile .work-spiral-project, #work .work-spiral-static .work-spiral-project { background: Canvas; border-color: CanvasText; box-shadow: none; }
