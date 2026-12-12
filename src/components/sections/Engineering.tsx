@@ -144,6 +144,117 @@ function EngineeringCard({ category }: { category: SkillCategory }) {
   );
 }
 
+// Layered binary streams, with identical movement in both palettes.
+function BinaryRain({ running }: { running: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const active = useRef(running);
+  const playback = useRef<() => void>(() => {});
+  useEffect(() => { active.current = running; playback.current(); }, [running]);
+
+  useEffect(() => {
+    const element = canvas.current;
+    const ctx = element?.getContext('2d');
+    if (!element || !ctx) return;
+    let width = 1, height = 1, frame = 0, last = 0, time = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const forced = window.matchMedia('(forced-colors: active)');
+    const hash = (i: number) => {
+      const n = Math.sin(i * 127.1 + 78.233) * 43758.5453;
+      return n - Math.floor(n);
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      if (forced.matches) return;
+      const light = document.documentElement.classList.contains('light');
+      const colors = light ? ['#006779', '#15528b', '#3c498e', '#137c77'] : ['#81e7eb', '#2fcbd3', '#237f99', '#519fbd'];
+      const columns = Math.max(10, Math.min(36, Math.floor(width / 45)));
+      for (let i = 0; i < columns; i++) {
+        const seed = i * 37;
+        const size = 11 + hash(seed + 1) * (width < 600 ? 18 : 32);
+        const spacing = size * (1.42 + hash(seed + 2) * .45);
+        const x = (i + .18 + hash(seed + 3) * .64) * width / columns;
+        const speed = 13 + hash(seed + 4) * 42;
+        const cycle = spacing * (14 + Math.floor(hash(seed + 5) * 11));
+        const trail = 6 + Math.floor(hash(seed + 6) * 9);
+        const color = colors[i % colors.length];
+        const travel = time * speed + hash(seed + 7) * cycle;
+        const phase = travel % cycle;
+        ctx.font = '500 ' + size + 'px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        for (let top = phase - cycle; top < height + cycle; top += cycle) {
+          const group = Math.floor((top - travel) / cycle);
+          for (let j = 0; j < trail; j++) {
+            const y = top + j * spacing;
+            if (y < -size || y > height + size || hash(seed + j * 19) < .12) continue;
+            const fade = .26 + .74 * j / Math.max(1, trail - 1);
+            const depth = .45 + hash(seed + 8) * .55;
+            ctx.globalAlpha = fade * depth * (light ? .42 : .68);
+            const digit = hash(seed + j * 13 + group * 47) < .5 ? '0' : '1';
+            ctx.fillText(digit, x, y);
+            if (j === trail - 1) {
+              ctx.globalAlpha *= .34;
+              ctx.fillRect(x - size * .7, y + size * .62, size * (1 + hash(seed + 9) * 2), 1);
+            }
+          }
+        }
+      }
+      // Sparse scan fragments echo the broken horizontal traces in the reference.
+      for (let i = 0; i < 55; i++) {
+        const x = hash(i * 11 + 900) * width;
+        const y = (hash(i * 13 + 990) * height + time * (3 + i % 5)) % height;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.globalAlpha = light ? .045 : .12;
+        ctx.fillRect(x, y, 3 + hash(i * 17 + 800) * 28, i % 7 === 0 ? 2 : 1);
+      }
+      ctx.globalAlpha = 1;
+    };
+    const resize = () => {
+      width = Math.max(1, element.clientWidth);
+      height = Math.max(1, element.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(5_000_000 / (width * height)));
+      element.width = Math.max(1, Math.round(width * dpr));
+      element.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(element.width / width, 0, 0, element.height / height, 0, 0);
+      draw();
+    };
+    const tick = (now: number) => {
+      time += last ? Math.min((now - last) / 1000, .05) : 0;
+      last = now;
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (active.current && !document.hidden && !reduced.matches && !forced.matches) frame = requestAnimationFrame(tick);
+      else draw();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    const theme = new MutationObserver(draw);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    reduced.addEventListener('change', sync);
+    forced.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    playback.current = sync;
+    resize();
+    sync();
+    return () => {
+      playback.current = () => {};
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      theme.disconnect();
+      reduced.removeEventListener('change', sync);
+      forced.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+
+  return <canvas ref={canvas} className="engineering-binary-rain" aria-hidden="true" />;
+}
+
 export const Engineering: React.FC = () => {
   const { content } = usePortfolio();
   const { skillCategories } = content;
@@ -153,7 +264,8 @@ export const Engineering: React.FC = () => {
 
   useEffect(() => {
     const element = section.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return;
+    if (!element) return;
+    if (typeof IntersectionObserver === 'undefined') { setInView(true); return; }
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
     observer.observe(element);
     return () => observer.disconnect();
@@ -167,10 +279,7 @@ export const Engineering: React.FC = () => {
       aria-label="Engineering & Technologies"
       className="relative py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden"
     >
-      <div
-        className="absolute inset-0 bg-precision-grid pointer-events-none select-none"
-        aria-hidden="true"
-      />
+      <BinaryRain running={inView && !motionPaused} />
       <div className="engineering-content relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-12">
           <EngineeringModeBadge
@@ -190,7 +299,7 @@ export const Engineering: React.FC = () => {
           <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl">
             Core toolchains and software engineering disciplines. Grouped by technical focus without superficial score bars or vanity percentage meters.
           </p>
-          <button type="button" className="engineering-motion-toggle" onClick={() => setMotionPaused(value => !value)}>{motionPaused ? 'Resume illustration motion' : 'Pause illustration motion'}</button>
+          <button type="button" className="engineering-motion-toggle" onClick={() => setMotionPaused(value => !value)}>{motionPaused ? 'Resume ambient motion' : 'Pause ambient motion'}</button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
