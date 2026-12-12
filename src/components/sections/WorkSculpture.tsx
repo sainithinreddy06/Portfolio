@@ -13,12 +13,12 @@ export function WorkSculpture({ running }: { running: boolean }) {
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // A hollow cylindrical shell projected onto the canvas, behind the posters.
-    const particles = Array.from({ length: 2400 }, (_, i) => ({
+    const particles = Array.from({ length: 3200 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
       y: (i * 0.754877666) % 1,
       shell: 0.86 + (i % 19) / 100,
       speed: 0.075 + (i % 17) * 0.006,
-      size: 0.45 + (i % 5) * 0.17,
+      size: 0.95 + (i % 5) * 0.28,
     }));
     let ink = getComputedStyle(element).color;
 
@@ -26,10 +26,10 @@ export function WorkSculpture({ running }: { running: boolean }) {
       context.clearRect(0, 0, width, height);
       context.fillStyle = ink;
       const mobile = width < 768;
-      const radius = Math.min(width * (mobile ? 0.17 : 0.105), height * 0.19, 142);
-      const length = height * (mobile ? 0.53 : 0.82);
+      const radius = Math.min(width * (mobile ? 0.24 : 0.18), height * 0.32, 240);
+      const length = height * (mobile ? 0.64 : 0.98);
       const centerY = height * (mobile ? 0.33 : 0.5);
-      const count = mobile ? 1000 : particles.length;
+      const count = mobile ? 1600 : particles.length;
       for (let i = 0; i < count; i++) {
         const p = particles[i];
         p.y = (p.y + p.speed * dt) % 1;
@@ -44,9 +44,9 @@ export function WorkSculpture({ running }: { running: boolean }) {
         const distance = Math.hypot(dx, dy);
         const offset = pointer && distance > 0 && distance < 65 ? (1 - distance / 65) * 9 / distance : 0;
         const fade = Math.min(1, p.y * 12, (1 - p.y) * 12);
-        context.globalAlpha = fade * (0.13 + depth * 0.44);
+        context.globalAlpha = fade * (0.35 + depth * 0.55);
         const size = p.size * perspective;
-        context.fillRect(x + dx * offset, y + dy * offset, size, size * (1.4 + p.speed * 4));
+        context.fillRect(x + dx * offset, y + dy * offset, size, size * (1.4 + p.speed * 9));
       }
       context.globalAlpha = 1;
     };
