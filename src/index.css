@@ -491,26 +491,24 @@ html.light #contact {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: .76;
+  opacity: .88;
 }
 #contact > .contact-handshake::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(100%, 1200px);
+  width: min(94%, 840px);
   aspect-ratio: 557 / 237;
-  background: url('/contact-clean.svg') center / contain no-repeat;
-  filter: invert(1) sepia(.12) saturate(1.2) hue-rotate(145deg);
+  background: url('/contact-clean-night.svg') center / contain no-repeat;
   transform: translate(-50%, -50%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .84; }
-html.light #contact > .contact-handshake::before { filter: none; }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .70; }
+html.light #contact > .contact-handshake::before { background-image: url('/contact-clean.svg'); }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child {
-  text-shadow: 0 0 4px var(--chapter-bg), 0 0 10px var(--chapter-bg);
+  text-shadow: 0 1px 3px var(--chapter-bg);
 }
 #contact[data-handshake-motion="true"] > .contact-handshake::before { animation-play-state: running; }
 @keyframes contact-art-drift {
@@ -558,7 +556,7 @@ html.light #contact > .contact-handshake::before { filter: none; }
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: color-mix(in srgb, var(--chapter-bg) 72%, transparent);
+  background: color-mix(in srgb, var(--chapter-bg) 68%, transparent);
   box-shadow: none;
   border: 0;
   border-bottom: 1px solid var(--chapter-stroke);
@@ -581,6 +579,12 @@ html.light #contact > .contact-handshake::before { filter: none; }
 #contact > div > .grid > div:hover { border-bottom-color: var(--chapter-accent); }
 @media (min-width: 900px) {
   #contact > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3rem); align-items: start; }
+}
+@media (min-width: 1200px) {
+  #contact > div:not([aria-hidden="true"]) {
+    max-width: 80rem;
+    gap: clamp(3rem, 4.5vw, 5rem);
+  }
 }
 @media (max-width: 479px) {
   #contact > div > .grid > div { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
