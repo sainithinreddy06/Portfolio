@@ -41,6 +41,13 @@ export function isGalleryPosterUrl(value: unknown): value is string {
     (isMediaUrl(value) && new URL(value).hostname !== 'drive.google.com');
 }
 
+// Use a parsed, validated image URL for the gallery; never interpret it as markup.
+export function getGalleryPosterImageUrl(value: unknown): string | undefined {
+  if (!isGalleryPosterUrl(value)) return undefined;
+  if (managedAssetType(value) === 'poster') return serverResourceUrl(value);
+  return new URL(value).href;
+}
+
 // Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged
 // so existing projects automatically benefit and admins can edit the original link.
 export function getPosterImageUrl(value: unknown): string | undefined {

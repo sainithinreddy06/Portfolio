@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ProjectVideo } from '../src/components/sections/ProjectShowcase';
 import type { ProjectItem } from '../src/content/types';
+import { getGalleryPosterImageUrl } from '../src/content/projectVideo';
 
 const project: ProjectItem = {
   id: 'example', name: 'Example project', tagline: 'A real project tagline',
@@ -48,4 +49,15 @@ test('public Drive previews defer third-party thumbnails and the editor can chec
   const preview = renderToStaticMarkup(createElement(ProjectVideo, { project: { ...project, videoUrl: drive, videoPoster }, showPosterStatus: true }));
   assert.match(preview, /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w1280"/);
   assert.doesNotMatch(html, /src="https:\/\/drive\.google\.com\/file\/d\//);
+});
+
+
+test('gallery preview accepts only validated image URL sources', () => {
+  const managed = '/api/portfolio/asset/poster-12345678-1234-4234-8234-123456789abc.webp';
+  assert.equal(getGalleryPosterImageUrl(managed), managed);
+  assert.equal(getGalleryPosterImageUrl('https://example.invalid/cover.webp'), 'https://example.invalid/cover.webp');
+  assert.equal(getGalleryPosterImageUrl('https://example.invalid/cover<test>.webp'), 'https://example.invalid/cover%3Ctest%3E.webp');
+  for (const invalid of [undefined, '', 'javascript:void(0)', 'data:text/html,test', '//example.invalid/cover.png', 'http://example.invalid/cover.png', 'https://user:pass@example.invalid/cover.png', drive, '/api/portfolio/asset/resume-v-123-abcdef.pdf']) {
+    assert.equal(getGalleryPosterImageUrl(invalid), undefined);
+  }
 });

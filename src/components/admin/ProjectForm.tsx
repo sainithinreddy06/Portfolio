@@ -1,7 +1,7 @@
 import { managedAssetType } from '../../content/posterUpload';
 import React, { useState } from 'react';
 import { ProjectItem } from '../../content/types';
-import { getDrivePreviewUrl, getProjectVideo, projectVideoError, isGalleryPosterUrl, getPosterImageUrl } from '../../content/projectVideo';
+import { getDrivePreviewUrl, getProjectVideo, projectVideoError, isGalleryPosterUrl, getGalleryPosterImageUrl } from '../../content/projectVideo';
 import { POSTER_UPLOAD_LIMIT, POSTER_MIME_TYPES } from '../../content/posterUpload';
 import { ProjectPreview } from './ProjectPreview';
 import { ProjectVideoUpload } from './ProjectVideoUpload';
@@ -65,6 +65,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const posterUploading = posterTarget !== null;
   const [posterUploadError, setPosterUploadError] = useState('');
   const driveLink = Boolean(getDrivePreviewUrl(draft.videoUrl));
+  const galleryPreview = getGalleryPosterImageUrl(draft.galleryPoster);
 
   const uploadPoster = async (field: 'videoPoster' | 'galleryPoster', file?: File) => {
     if (!file || posterUploading || uploading || saving) return;
@@ -376,8 +377,11 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             03 / Work Gallery Poster
           </h4>
           <p className="text-xs text-[var(--text-secondary)]">Landscape cover for the rotating Work gallery. Recommended image: 1000 × 680 px (25:17). Works with or without a demonstration video.</p>
-          {isGalleryPosterUrl(draft.galleryPoster) && <div className="w-full max-w-[250px] aspect-[25/17] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
-            <img src={getPosterImageUrl(draft.galleryPoster)} alt="Gallery poster preview" className="w-full h-full object-contain" referrerPolicy="no-referrer" />
+          {galleryPreview && <div className="w-full max-w-[250px] aspect-[25/17] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
+            <img ref={image => {
+              // Set the URL as an image property, not as dynamically parsed HTML.
+              if (image && galleryPreview && image.getAttribute('src') !== galleryPreview) image.src = galleryPreview;
+            }} alt="Gallery poster preview" className="w-full h-full object-contain" referrerPolicy="no-referrer" />
           </div>}
           <fieldset disabled={uploading || Boolean(posterUploading) || saving} className="space-y-3">
             <label className="block text-xs text-[var(--text-secondary)]">Gallery poster image URL (optional)
