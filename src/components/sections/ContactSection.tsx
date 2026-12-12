@@ -48,6 +48,7 @@ export const ContactSection: React.FC = () => {
       aria-label="Contact Sai Nithin Reddy"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] border-b border-[var(--border-subtle)]"
     >
+      <span className="contact-handshake" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
           <EngineeringModeBadge
@@ -67,9 +68,6 @@ export const ContactSection: React.FC = () => {
           <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
             I&apos;m open to meaningful engineering projects, collaborations and opportunities to build useful systems.
           </p>
-          <div className="contact-handshake" aria-hidden="true">
-            <img src="/contact-reference.webp" alt="" width={520} height={346} loading="lazy" decoding="async" />
-          </div>
           <button type="button" className="contact-motion-toggle" onClick={() => setMotionPaused(value => !value)}>{motionPaused ? 'Resume background motion' : 'Pause background motion'}</button>
         </div>
 

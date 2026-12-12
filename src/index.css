@@ -483,33 +483,43 @@ html.light #contact {
   --text-secondary: #34434a;
   --text-muted: #4c5b61;
 }
-#contact .contact-handshake {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 520 / 220;
+/* A section-sized decorative layer; the original artwork keeps its aspect ratio. */
+#contact > .contact-handshake {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+  z-index: 0;
   overflow: hidden;
-  margin-top: 1rem;
   pointer-events: none;
   mix-blend-mode: screen;
+  opacity: .68;
 }
-#contact .contact-handshake img {
+#contact > .contact-handshake::before {
+  content: "";
   position: absolute;
-  top: -42%;
-  left: 0;
-  width: 100%;
-  height: auto;
-  /* Frame just the diagram, not the template headline or navigation arrow. */
+  top: 50%;
+  left: 50%;
+  width: min(100%, 1600px);
+  width: min(100%, 220cqh, 1600px);
+  aspect-ratio: 520 / 346;
+  background: url('/contact-reference.webp') center / 100% 100% no-repeat;
   clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
   filter: invert(1) sepia(.3) saturate(1.3) hue-rotate(145deg);
+  transform: translate(-50%, -56%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
-html.light #contact .contact-handshake { mix-blend-mode: multiply; }
-html.light #contact .contact-handshake img { filter: none; }
-#contact[data-handshake-motion="true"] .contact-handshake img { animation-play-state: running; }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .62; }
+html.light #contact > .contact-handshake::before { filter: none; }
+#contact > div { position: relative; z-index: 1; }
+#contact > div > div:first-child,
+#contact > div > .grid > div > div:first-child {
+  text-shadow: 0 0 5px var(--chapter-bg), 0 0 12px var(--chapter-bg), 0 0 18px var(--chapter-bg);
+}
+#contact[data-handshake-motion="true"] > .contact-handshake::before { animation-play-state: running; }
 @keyframes contact-art-drift {
-  0%,100% { transform: translateY(2px); }
-  50% { transform: translateY(-3px); }
+  0%,100% { transform: translate(-50%, -56%) translateY(2px); }
+  50% { transform: translate(-50%, -56%) translateY(-3px); }
 }
 .contact-motion-toggle {
   display: inline-flex;
@@ -521,7 +531,7 @@ html.light #contact .contact-handshake img { filter: none; }
   text-underline-offset: .25em;
 }
 @media (prefers-reduced-motion: reduce) {
-  #contact .contact-handshake img { animation: none; }
+  #contact > .contact-handshake::before { animation: none; }
   .contact-motion-toggle { display: none; }
 }
 @media (forced-colors: active) {
@@ -549,7 +559,7 @@ html.light #contact .contact-handshake img { filter: none; }
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: color-mix(in srgb, var(--chapter-bg) 88%, transparent);
+  background: color-mix(in srgb, var(--chapter-bg) 78%, transparent);
   box-shadow: none;
   border: 0;
   border-bottom: 1px solid var(--chapter-stroke);
