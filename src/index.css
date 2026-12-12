@@ -468,7 +468,7 @@ html.light #resume {
 }
 #resume :is(a, button):focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 3px; }
 
-/* 08 / Contact: vector-traced original artwork, with sparse wireframe details. */
+/* 08 / Contact: supplied silver wireframe handshake, blended into the section. */
 #contact {
   position: relative;
   isolation: isolate;
@@ -491,7 +491,8 @@ html.light #contact {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: .88;
+  mix-blend-mode: screen;
+  opacity: .82;
 }
 #contact > .contact-handshake::before {
   content: "";
@@ -499,13 +500,15 @@ html.light #contact {
   left: 50%;
   top: 50%;
   width: min(94%, 840px);
-  aspect-ratio: 557 / 237;
-  background: url('/contact-clean-night.svg') center / contain no-repeat;
+  aspect-ratio: 626 / 351;
+  background: url('/contact-wireframe.webp') center / contain no-repeat;
+  filter: grayscale(1) contrast(1.65);
+  mask-image: radial-gradient(ellipse 72% 75% at center, #000 45%, transparent 100%);
   transform: translate(-50%, -50%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .70; }
-html.light #contact > .contact-handshake::before { background-image: url('/contact-clean.svg'); }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .76; }
+html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast(1.65) invert(1); }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child {
   text-shadow: 0 1px 3px var(--chapter-bg);
@@ -525,7 +528,7 @@ html.light #contact > .contact-handshake::before { background-image: url('/conta
   text-underline-offset: .25em;
 }
 @media (max-width: 600px) {
-  #contact > .contact-handshake::before { width: 112%; }
+  #contact > .contact-handshake::before { width: 108%; }
 }
 @media (prefers-reduced-motion: reduce) {
   #contact > .contact-handshake::before { animation: none; }
