@@ -1282,7 +1282,7 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
   background-image: none;
 }
 html.light #work {
-  --chapter-bg: #e4e3dc;
+  --chapter-bg: #f5f3ee;
   --chapter-accent: #514198;
   --text-primary: #20212c;
   --text-secondary: #41434e;
@@ -1320,11 +1320,11 @@ html.light #work {
 html.light #work .work-spiral-tile .work-spiral-project,
 html.light #work .work-spiral-static .work-spiral-project {
   background: #faf9f4;
-  border-color: #8a849f;
-  box-shadow: 0 9px 23px rgb(46 39 71 / .18);
+  border-color: #777382;
+  box-shadow: 0 8px 20px rgb(46 39 71 / .16);
 }
 html.light #work .work-spiral-project[data-active="true"] { border-color: #6752aa; }
-html.light #work .work-feature-copy p { text-shadow: 0 1px 5px #f4f2eb; }
+html.light #work .work-feature-copy p { text-shadow: 0 1px 5px #f5f3ee; }
 html.light #work .work-feature-actions button { border-color: #7868b2; }
 html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary: #41434e; background: #faf9f4; }
 @media (forced-colors: active) {
