@@ -4,80 +4,88 @@ import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Github, Linkedin } from '../common/SocialIcons';
 import { Mail, Copy, Check, Code2, ExternalLink } from 'lucide-react';
 
-// Layered hand surfaces give the network a solid, illuminated form rather than a flat icon.
+// Dense facets at the clasp transition into open, fragmented wireframes at the wrists.
 const handSurfaces = [
-  { d: 'M-80 128 C80 143 185 166 294 173 C347 176 390 149 440 146 C492 142 534 174 563 215 L626 276 C644 296 635 322 611 327 C583 331 550 310 522 292 L469 271 C438 309 394 318 345 306 C297 294 262 276 216 268 L-80 246 Z', paint: 'left' },
-  { d: 'M1280 -20 C1111 8 1007 49 892 87 L762 133 C718 148 688 153 652 148 C606 140 576 130 548 146 C520 163 498 183 475 204 L439 242 C425 259 431 276 450 280 C471 284 493 258 518 239 L555 219 C578 231 598 251 617 273 C648 302 693 301 731 274 C776 239 816 209 874 189 L1280 92 Z', paint: 'right' },
-  { d: 'M408 270 C429 260 450 273 467 292 L503 334 C516 350 507 367 492 370 C478 373 468 362 456 350 L414 311 C396 295 394 280 408 270Z', paint: 'finger' },
-  { d: 'M447 281 C461 269 479 277 494 292 L535 337 C551 355 545 377 528 382 C511 387 498 371 485 359 L446 319 C431 302 434 290 447 281Z', paint: 'finger' },
-  { d: 'M488 282 C503 272 522 280 539 298 L573 336 C587 353 581 374 565 380 C548 386 537 372 524 359 L489 321 C474 306 475 291 488 282Z', paint: 'finger' },
-  { d: 'M529 273 C545 263 562 271 579 288 L609 320 C625 338 619 355 602 361 C587 367 575 354 562 342 L529 309 C515 295 516 281 529 273Z', paint: 'finger' },
-  { d: 'M323 185 C363 163 400 146 442 150 C478 154 509 172 536 187 L589 218 C610 230 615 250 603 263 C590 279 567 273 547 261 L499 238 L459 230 C429 247 402 254 371 243 C349 235 330 214 323 185Z', paint: 'thumb' },
-  { d: 'M656 154 C616 140 580 141 548 159 L492 199 L455 232 C434 251 437 272 457 278 C477 284 496 261 517 244 L555 221 C575 223 597 239 618 256 C641 274 666 269 684 250 C707 225 700 177 656 154Z', paint: 'right' },
+  { d: 'M55 106 L121 132 L226 175 L345 216 L410 229 L456 205 L497 194 L544 200 L589 229 L625 269 L605 313 L554 337 L495 327 L446 302 L381 340 L322 366 L258 330 L186 288 L103 221 Z', tone: .58 },
+  { d: 'M1145 105 L1077 130 L974 174 L864 208 L787 233 L745 219 L692 191 L643 190 L590 210 L536 251 L511 281 L535 300 L566 290 L603 260 L634 252 L676 282 L714 323 L765 341 L810 364 L874 331 L956 290 L1052 220 Z', tone: .68 },
+  { d: 'M463 285 L487 272 L514 284 L553 323 L559 344 L545 362 L522 360 L477 323 L462 306 Z', tone: .42 },
+  { d: 'M502 301 L524 287 L548 296 L590 338 L595 357 L579 377 L556 375 L512 337 L500 319 Z', tone: .37 },
+  { d: 'M546 310 L568 294 L592 303 L633 343 L637 365 L620 384 L598 379 L555 343 L543 327 Z', tone: .30 },
+  { d: 'M591 305 L613 292 L638 301 L675 335 L683 353 L668 373 L646 370 L603 338 L588 321 Z', tone: .36 },
+  { d: 'M429 234 L465 209 L502 202 L541 210 L578 237 L620 258 L670 287 L707 315 L712 333 L696 348 L674 343 L629 312 L586 289 L544 267 L510 254 L481 266 L450 258 Z', tone: .83 },
+  { d: 'M756 239 L719 211 L680 193 L641 194 L603 210 L568 237 L531 269 L517 286 L529 304 L550 306 L580 284 L614 257 L640 251 L675 269 L706 291 L735 287 L758 266 Z', tone: .64 },
 ];
-const contactNodes = Array.from({length: 27 * 13}, (_, i) => ({
-  x: -20 + (i % 27) * 48 + Math.sin(i * 13.7) * 18,
-  y: -15 + Math.floor(i / 27) * 42 + Math.cos(i * 8.9) * 17,
-}));
-const contactMesh = contactNodes.flatMap((p, i) => {
-  const neighbors = [i % 27 < 26 ? i + 1 : -1, i + 27, i % 27 < 26 ? i + 28 : -1];
-  return neighbors.filter(j => j >= 0 && j < contactNodes.length).map(j => {
-    const q = contactNodes[j];
-    return `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+const meshHash = (n: number) => {
+  const v = Math.sin(n * 127.1 + 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+function makeContactFacets() {
+  const columns = 43, rows = 19;
+  const points = Array.from({ length: columns * rows }, (_, i) => {
+    const u = (i % columns) / (columns - 1);
+    // Fine triangles near the handshake, larger ones toward the ends.
+    const offset = u * 2 - 1;
+    return {
+      x: 600 + Math.sign(offset) * Math.pow(Math.abs(offset), 1.55) * 610 + (meshHash(i * 3 + 1) - .5) * 14,
+      y: 70 + Math.floor(i / columns) * 20 + (meshHash(i * 3 + 2) - .5) * 16,
+    };
   });
-}).join(' ');
-const contactSpecks = Array.from({length: 1450}, (_, i) => {
-  const hash = (n: number) => { const v = Math.sin(n * 127.1 + 78.233) * 43758.5453; return v - Math.floor(v); };
-  return { x: hash(i * 3 + 1) * 1240 - 20, y: hash(i * 3 + 2) * 460, r: .35 + hash(i * 3 + 3) * 1.15, alpha: .15 + hash(i * 5 + 4) * .75 };
-});
+  const triangles: { points: string; x: number; y: number; shade: number; fill: boolean }[] = [];
+  const add = (ids: number[], seed: number) => {
+    const vertices = ids.map(i => points[i]);
+    const x = vertices.reduce((sum,p) => sum+p.x,0)/3;
+    const y = vertices.reduce((sum,p) => sum+p.y,0)/3;
+    const core = Math.max(0, 1 - Math.abs(x - 600) / 470);
+    triangles.push({
+      points: vertices.map(p => p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '),
+      x, y, shade: meshHash(seed + 3000),
+      fill: core > .63 || meshHash(seed + 6000) < core * core * .8,
+    });
+  };
+  for(let row=0;row<rows-1;row++) for(let col=0;col<columns-1;col++) {
+    const i=row*columns+col;
+    if((row+col)%2===0) {
+      add([i,i+1,i+columns],i*2);
+      add([i+1,i+columns,i+columns+1],i*2+1);
+    } else {
+      add([i,i+1,i+columns+1],i*2);
+      add([i,i+columns,i+columns+1],i*2+1);
+    }
+  }
+  return { points, triangles };
+}
+const contactFacets = makeContactFacets();
 
 function ContactHandshake() {
   const id = React.useId();
-  const url = (key: string) => `url(#${id}-${key})`;
-  return <svg className="contact-handshake" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  return <svg className="contact-handshake" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id={id+'-left'} x1="0" y1="0" x2=".12" y2="1">
-        <stop offset="0" stopColor="var(--contact-skin-rim)" />
-        <stop offset=".22" stopColor="var(--contact-skin-mid)" />
-        <stop offset=".65" stopColor="var(--contact-skin-deep)" />
-        <stop offset="1" stopColor="var(--contact-skin-shadow)" />
-      </linearGradient>
-      <linearGradient id={id+'-right'} x1=".25" y1="0" x2=".55" y2="1">
-        <stop offset="0" stopColor="var(--contact-skin-rim)" />
-        <stop offset=".24" stopColor="var(--contact-skin-mid)" />
-        <stop offset=".8" stopColor="var(--contact-skin-deep)" />
-        <stop offset="1" stopColor="var(--contact-skin-shadow)" />
-      </linearGradient>
-      <linearGradient id={id+'-finger'} x1="0" y1=".25" x2="1" y2=".65">
-        <stop stopColor="var(--contact-skin-shadow)" />
-        <stop offset=".4" stopColor="var(--contact-skin-mid)" />
-        <stop offset=".63" stopColor="var(--contact-skin-deep)" />
-        <stop offset="1" stopColor="var(--contact-skin-shadow)" />
-      </linearGradient>
-      <linearGradient id={id+'-thumb'} x1=".1" y1="0" x2=".6" y2="1">
-        <stop stopColor="var(--contact-skin-rim)" />
-        <stop offset=".35" stopColor="var(--contact-skin-mid)" />
-        <stop offset="1" stopColor="var(--contact-skin-shadow)" />
-      </linearGradient>
-      <radialGradient id={id+'-halo'}>
-        <stop stopColor="var(--contact-mesh-signal)" stopOpacity=".45"/>
-        <stop offset="1" stopColor="var(--contact-mesh-signal)" stopOpacity="0"/>
-      </radialGradient>
+      {handSurfaces.map(({d},i)=><clipPath key={i} id={id+'-facet-'+i}><path d={d}/></clipPath>)}
       <clipPath id={id+'-hands'}>{handSurfaces.map(({d},i)=><path key={i} d={d}/>)}</clipPath>
     </defs>
-    <g fill="none" stroke="var(--contact-mesh-ink)" strokeLinecap="round" strokeLinejoin="round">
-      {Array.from({length: 25},(_,i)=><circle key={i} cx={(i*137)%1200} cy={(i*91)%460} r={15+(i%5)*11} fill={url('halo')} stroke="none" opacity=".16"/>)}
-      <g opacity=".12"><path d={contactMesh} strokeWidth=".55" vectorEffect="non-scaling-stroke"/></g>
-      {handSurfaces.map(({d,paint},i)=><path key={i} d={d} fill={url(paint)} stroke="var(--contact-skin-deep)" strokeWidth="1.5"/>)}
-      <g clipPath={url('hands')}>
-        <path d="M-20 155Q180 190 300 195T440 166M0 239Q210 260 318 281M1230 22Q1040 70 912 115T710 158M1210 126Q1000 170 840 217T685 263" stroke="var(--contact-skin-rim)" strokeWidth="3" opacity=".45"/>
-        <path d="M390 184Q438 166 480 195M402 204Q442 184 478 211M508 225Q535 205 555 209M600 180Q636 171 659 194M431 306L448 322M477 313L493 330M519 312L536 329M559 301L576 318" stroke="var(--contact-skin-shadow)" strokeWidth="3" opacity=".65"/>
-        {contactSpecks.map(({x,y,r,alpha},i)=><circle key={i} cx={x} cy={y} r={r} fill="var(--contact-mesh-signal)" stroke="none" opacity={alpha * .78}/>)}
-        <path d={contactMesh} strokeWidth=".8" opacity=".62" vectorEffect="non-scaling-stroke"/>
-        <path d={contactMesh} className="contact-mesh-signal" stroke="var(--contact-mesh-signal)" strokeWidth="1.6" vectorEffect="non-scaling-stroke"/>
-        {contactNodes.map(({x,y},i)=><circle key={i} cx={x} cy={y} r={i%7===0?3:1.3} fill="var(--contact-mesh-signal)" stroke="none" opacity={.25+i%5*.14}/>)}
+    {handSurfaces.map(({d,tone},i)=><g key={i}>
+      <path d={d} fill="var(--contact-facet-shadow)" fillOpacity={i<2?.035:.7} stroke="none"/>
+      <g clipPath={`url(#${id}-facet-${i})`} stroke="var(--contact-mesh-ink)" strokeWidth=".65" strokeLinejoin="round">
+        {contactFacets.triangles.filter(t => i<2 || (t.x>385&&t.x<790&&t.y>175)).map((t,j)=>{
+          const core = Math.max(0,1-Math.abs(t.x-600)/470);
+          const light = Math.max(0,Math.min(1,tone+(t.shade-.5)*.66-(t.y-260)*.0018));
+          return <polygon key={j} points={t.points} fill={t.fill ? `color-mix(in srgb, var(--contact-facet-light) ${Math.round(light*100)}%, var(--contact-facet-shadow))` : 'none'} fillOpacity={t.fill?(.35+core*.6):0} strokeOpacity={.24+core*.48}/>;
+        })}
       </g>
-      {contactNodes.filter((p,i)=>i%8===0&&p.y>75&&p.y<390).map(({x,y},i)=><g key={i} className="contact-mesh-node" style={{animationDelay: -(i%11)*.7+'s'}}><circle cx={x} cy={y} r="11" fill={url('halo')} stroke="none"/><circle cx={x} cy={y} r="2" fill="var(--contact-mesh-signal)" stroke="none"/></g>)}
+    </g>)}
+    <g clipPath={`url(#${id}-hands)`} fill="var(--contact-mesh-ink)">
+      {contactFacets.points.filter((p,i)=>i%3===0&&Math.abs(p.x-600)>155).map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={1+meshHash(i+900)*1.7} opacity=".8"/>)}
+    </g>
+    <g fill="var(--contact-mesh-signal)" stroke="var(--contact-mesh-ink)" strokeWidth=".65">
+      {Array.from({length: 90},(_,i)=>{
+        const side=i%2===0?-1:1;
+        const x=600+side*(355+meshHash(i*5+1)*225);
+        const y=95+meshHash(i*5+2)*235;
+        return <g key={i} className="contact-mesh-node" style={{animationDelay: -(i%13)*.55+'s'}}>
+          {i%4===0&&<path d={`M${x} ${y}l${side*18} -12`} fill="none" opacity=".5"/>}
+          <circle cx={x} cy={y} r={.8+meshHash(i*5+3)*2.1} stroke="none"/>
+        </g>;
+      })}
     </g>
   </svg>;
 }
