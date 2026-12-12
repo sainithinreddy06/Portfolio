@@ -203,7 +203,8 @@
 html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-panel: transparent; --text-muted: #596373; --about-particle-ink: #9b6900; --about-particle-soft: #d18a00; --about-particle-edge: #b88700; --about-particle-contrast: 2.05; }
 #work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
-#engineering, html.light #engineering { --chapter-bg: var(--bg-primary); --chapter-accent: var(--accent-primary); }
+#engineering { --chapter-bg: #080f13; --chapter-accent: #71d1d8; }
+html.light #engineering { --chapter-bg: #f7f6f2; --chapter-accent: #185d72; }
 #architecture { --chapter-bg: #000000; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
 html.light #architecture { --chapter-bg: #f3f0e7; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .055); --draft-major: rgb(74 99 111 / .10); }
 #experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
@@ -788,6 +789,18 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
   isolation: isolate;
   padding-block: clamp(2rem, 3.5vw, 3.5rem);
 }
+#engineering > .engineering-binary-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+#engineering > .engineering-content > div:first-child {
+  text-shadow: 0 1px 5px var(--chapter-bg), 0 0 12px var(--chapter-bg), 0 0 18px var(--chapter-bg);
+}
 #engineering > .engineering-content {
   max-width: 96rem;
   padding-inline: clamp(1rem, 3vw, 3rem);
@@ -914,7 +927,7 @@ html.light .engineering-glass-clear { stop-color: #aab4be; stop-opacity: .14; }
   .engineering-card[data-revealed="false"] .engineering-skill-list { visibility: hidden; filter: none; }
 }
 @media (forced-colors: active) {
-  #engineering > .bg-precision-grid { background-image: none; }
+  #engineering > .engineering-binary-rain { display: none; }
   #engineering .grid > div { background: Canvas; border-color: CanvasText; }
   #engineering .engineering-card { --engineering-ink: CanvasText; }
   .engineering-cover { background: Canvas; color: CanvasText; }
