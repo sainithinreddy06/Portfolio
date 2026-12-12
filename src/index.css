@@ -387,10 +387,74 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   white-space: normal;
 }
 
+/* 07 / Resume: airy wireframe paper flight behind the document folio. */
+#resume {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --chapter-bg: #10141a;
+  --chapter-accent: #d1c6a5;
+  --resume-flight-ink: #aabac9;
+  --resume-flight-gold: #e2bf71;
+}
+html.light #resume {
+  --chapter-bg: #f7f6f2;
+  --chapter-accent: #685734;
+  --resume-flight-ink: #53606a;
+  --resume-flight-gold: #b28b39;
+}
+#resume > .resume-flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .55;
+}
+#resume > div { position: relative; z-index: 1; }
+#resume > div > div:first-child {
+  text-shadow: 0 1px 5px var(--chapter-bg), 0 0 12px var(--chapter-bg);
+}
+.resume-flight-main { opacity: .9; }
+.resume-flight-small {
+  animation: resume-plane-drift 13s ease-in-out infinite paused;
+}
+.resume-flight-particles { animation: resume-particle-drift 15s ease-in-out infinite paused; }
+#resume[data-flight-motion="true"] :is(.resume-flight-small, .resume-flight-particles) { animation-play-state: running; }
+@keyframes resume-plane-drift {
+  0%, 100% { transform: translate(-14px, 13px); opacity: .35; }
+  50% { transform: translate(22px, -22px); opacity: .85; }
+}
+@keyframes resume-particle-drift {
+  0%, 100% { transform: translate(-10px, 8px); opacity: .5; }
+  50% { transform: translate(16px, -12px); opacity: .95; }
+}
+.resume-flight-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .75rem;
+  color: var(--chapter-accent);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+@media (max-width: 600px) {
+  #resume > .resume-flight { opacity: .38; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resume-flight-small, .resume-flight-particles { animation: none; }
+  .resume-flight-toggle { display: none; }
+}
+@media (forced-colors: active) {
+  #resume > .resume-flight, .resume-flight-toggle { display: none; }
+  #resume > div > div:last-child { background: Canvas; border-color: CanvasText; }
+}
+
 /* 07 / Resume folio: document-style identity block with prominent actions. */
 #resume h2 { font-family: Georgia, serif; font-weight: 400; font-size: var(--chapter-heading); }
 #resume > div > div:last-child {
-  background: var(--chapter-panel);
+  background: color-mix(in srgb, var(--chapter-panel) 92%, transparent);
   border-radius: 4px;
   border: 1px solid var(--chapter-stroke);
   border-top: 2px solid var(--chapter-accent);
