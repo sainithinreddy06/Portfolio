@@ -199,19 +199,19 @@
 }
 
 /* Index chapters 02–08: calm editorial surfaces, scoped to the existing anchors. */
-#about { --chapter-bg: #151719; --chapter-accent: #b8c9ba; --chapter-panel: transparent; --text-muted: #9ba9a0; --about-particle-ink: #ffe052; --about-particle-soft: #ffb92e; --about-particle-edge: #fff1a0; --about-particle-contrast: 1.25; }
+#about { --chapter-bg: var(--bg-primary); --chapter-accent: #b8c9ba; --chapter-panel: transparent; --text-muted: #9ba9a0; --about-particle-ink: #ffe052; --about-particle-soft: #ffb92e; --about-particle-edge: #fff1a0; --about-particle-contrast: 1.25; }
 html.light #about { --chapter-bg: #f7f5f0; --chapter-accent: #42634f; --chapter-panel: transparent; --text-muted: #596373; --about-particle-ink: #9b6900; --about-particle-soft: #d18a00; --about-particle-edge: #b88700; --about-particle-contrast: 2.05; }
-#work { --chapter-bg: #101418; --chapter-accent: #adbdcf; }
+#work { --chapter-bg: var(--bg-primary); --chapter-accent: #adbdcf; }
 html.light #work { --chapter-bg: #f7f7f4; --chapter-accent: #415b71; }
-#engineering { --chapter-bg: #080f13; --chapter-accent: #71d1d8; }
+#engineering { --chapter-bg: var(--bg-primary); --chapter-accent: #71d1d8; }
 html.light #engineering { --chapter-bg: #f7f6f2; --chapter-accent: #185d72; }
-#architecture { --chapter-bg: #000000; --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
+#architecture { --chapter-bg: var(--bg-primary); --chapter-accent: #b5c8d0; --draft-minor: rgb(151 176 189 / .055); --draft-major: rgb(151 176 189 / .095); }
 html.light #architecture { --chapter-bg: #f3f0e7; --chapter-accent: #3c5660; --draft-minor: rgb(74 99 111 / .055); --draft-major: rgb(74 99 111 / .10); }
-#experience { --chapter-bg: #191613; --chapter-accent: #d1bba5; }
+#experience { --chapter-bg: var(--bg-primary); --chapter-accent: #d1bba5; }
 html.light #experience { --chapter-bg: #faf7f2; --chapter-accent: #785e46; }
-#resume { --chapter-bg: #191916; --chapter-accent: #c6c2b0; }
+#resume { --chapter-bg: var(--bg-primary); --chapter-accent: #c6c2b0; }
 html.light #resume { --chapter-bg: #f8f7f4; --chapter-accent: #57534a; }
-#contact { --chapter-bg: #18271e; --chapter-accent: #b9cfb8; }
+#contact { --chapter-bg: var(--bg-primary); --chapter-accent: #b9cfb8; }
 html.light #contact { --chapter-bg: #e8efe7; --chapter-accent: #294936; }
 
 :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
@@ -392,7 +392,7 @@ html.light :where(#about, #work, #engineering, #architecture, #experience, #resu
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --chapter-bg: #10141a;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #b8c7d1;
   --resume-network-ink: #b5c6d4;
 }
@@ -473,7 +473,7 @@ html.light #resume {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --chapter-bg: #10171e;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #b1d8df;
 }
 html.light #contact {
@@ -1318,11 +1318,11 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: #080d11;
+  background: var(--chapter-bg);
   --circuit-line: #9fb8c4;
   --circuit-signal: #6fe4ee;
   --circuit-chip: #18262e;
-  --chapter-bg: #080d11;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #b8d7df;
 }
 html.light #architecture {
@@ -1480,7 +1480,7 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
 
 /* Reference-inspired full-bleed digital exhibition, without a glass panel. */
 #work {
-  --chapter-bg: #0c0a0e;
+  --chapter-bg: var(--bg-primary);
   --chapter-accent: #d0c2ff;
   --text-primary: #f7f3ff;
   --text-secondary: #d6cfea;
@@ -1520,7 +1520,7 @@ html.light #work .work-spiral-sculpture { filter: invert(1) hue-rotate(180deg) s
 #work .work-feature-copy h3 { text-transform: uppercase; letter-spacing: .04em; font-size: clamp(1rem, 1.7vw, 1.5rem); }
 #work .work-feature-copy p { text-shadow: 0 1px 5px #090b1c; }
 #work .work-feature-actions button { border: 1px solid #a99bd9; border-radius: 4px; padding-inline: .65rem; text-decoration: none; }
-#work .work-spiral-dialog { --text-primary: #f7f3ff; --text-secondary: #d6cfea; background: #111426; color: var(--text-primary); }
+#work .work-spiral-dialog { --text-primary: #f7f3ff; --text-secondary: #d6cfea; background: var(--bg-primary); color: var(--text-primary); }
 @media (min-width: 768px) {
   #work .work-spiral-stage { --spiral-tile-width: clamp(160px, min(29vw, 43svh), 380px); }
 }
