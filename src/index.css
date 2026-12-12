@@ -678,23 +678,18 @@ html.light #work {
 .work-spiral-cover-fallback { display: grid; place-items: center; height: 100%; padding: .4rem; font-size: clamp(.75rem, 1.5vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
 .work-spiral-footer {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem;
-  width: min(100%, clamp(360px, 50vw, 720px)); min-height: 108px;
-  margin: .25rem auto 0; padding: 20px clamp(20px, 4vw, 56px);
-  border-radius: 50%; border: 1px solid #62584b;
-  background: radial-gradient(ellipse at 50% 36%, #403b32, #2b2926 80%);
-  box-shadow: 0 9px 0 #1a1917, 0 18px 28px rgb(0 0 0 / .35);
+  width: min(100%, 72rem); min-height: 44px;
+  margin: .25rem auto 0; padding: .5rem 0;
+  border: 0; border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   font: .75rem/1.4 var(--font-mono, monospace); text-align: center;
-}
-html.light #work .work-spiral-footer {
-  border-color: #f2f1eb;
-  background: radial-gradient(ellipse at 50% 36%, #d8d8d0, #b8bab3 85%);
-  box-shadow: 0 9px 0 #a5a8a0, 0 18px 28px rgb(44 45 39 / .18);
 }
 #work .work-spiral-footer > span, #work .work-spiral-footer a { color: var(--text-primary); }
 #work .work-spiral-footer button { background: transparent; flex: 0 0 44px; }
 .work-spiral-footer a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; white-space: nowrap; }
 @media (max-width: 599px) {
-  .work-spiral-footer { width: 100%; max-width: 380px; min-height: 116px; padding: 16px 26px; gap: .1rem .6rem; }
+  .work-spiral-footer { width: 100%; min-height: 44px; padding: .5rem 0; gap: .1rem .6rem; }
   .work-spiral-footer > span { flex-basis: 100%; }
 }
 @media (forced-colors: active) {
@@ -1321,7 +1316,7 @@ html.light #work .work-spiral-tile .work-spiral-project,
 html.light #work .work-spiral-static .work-spiral-project {
   background: #faf9f4;
   border-color: #777382;
-  box-shadow: 0 8px 20px rgb(46 39 71 / .16);
+  box-shadow: 0 12px 30px rgb(46 39 71 / .16);
 }
 html.light #work .work-spiral-project[data-active="true"] { border-color: #6752aa; }
 html.light #work .work-feature-copy p { text-shadow: 0 1px 5px #f5f3ee; }
@@ -1333,24 +1328,15 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   #work .work-spiral-project::after { background: none; }
 }
 
-/* Use the original portrait Day clip and landscape Night clip without stretching. */
-#work .work-reference-video {
-  display: block;
-  object-fit: cover;
-  object-position: center;
-  opacity: 0;
-  mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+/* One continuous Work surface; theme changes only the colour tokens. */
+#work .work-spiral,
+#work .work-spiral-scroll-track,
+#work .work-spiral-sticky,
+#work .work-spiral-stage,
+#work .work-spiral-motion-control,
+#work .work-feature-details,
+#work .work-spiral-footer {
+  background: transparent;
+  box-shadow: none;
 }
-#work .work-reference-video[data-ready="true"] { opacity: 1; }
-#work .work-reference-video[data-theme="day"] {
-  width: auto;
-  max-width: 100%;
-  height: 100%;
-  inset: 0 auto 0 50%;
-  transform: translateX(-50%);
-  object-fit: contain;
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-}
-@media (forced-colors: active) {
-  #work .work-reference-video { display: none; }
-}
+#work .work-spiral-dialog article[data-cursor="project"] { background: inherit; }
