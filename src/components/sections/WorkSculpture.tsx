@@ -12,59 +12,75 @@ export function WorkSculpture({ running }: { running: boolean }) {
     let width = 1, height = 1, frame = 0, last = 0;
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    // Two twisting neural strands surrounded by a descending cylindrical data field.
-    const particles = Array.from({ length: 4200 }, (_, i) => ({
+    // Dense descending particle clusters and iridescent, irregular ribbon segments.
+    const particles = Array.from({ length: 6200 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
       y: (i * 0.754877666) % 1,
-      shell: 0.55 + ((i * 37) % 101) / 100,
-      speed: 0.09 + (i % 17) * 0.009,
-      size: 0.65 + (i % 5) * 0.24,
+      spread: ((i * 37) % 101) / 100,
+      speed: 0.045 + (i % 23) * 0.0035,
+      size: 0.65 + (i % 7) * 0.16,
     }));
+    const palette = ['#b58aff', '#48dfff', '#ff4aa9', '#ffc3ef', '#647aff'];
     let time = 0;
-    let ink = getComputedStyle(element).color;
-    let light = document.documentElement.classList.contains('light');
 
     const draw = (dt = 0) => {
       time += dt;
       context.clearRect(0, 0, width, height);
       const mobile = width < 768;
-      const radius = Math.min(width * (mobile ? 0.19 : 0.115), height * 0.23, 165);
-      const length = height * (mobile ? 0.62 : 0.94);
-      const centerY = height * (mobile ? 0.33 : 0.5);
-      const centerX = width / 2;
-      const palette = light ? ['#245c65', '#637d84', '#a36d36'] : ['#8cdbd5', '#749eb8', '#e2b879'];
-      const count = mobile ? 1800 : particles.length;
+      const radius = Math.min(width * (mobile ? 0.24 : 0.155), height * 0.29, 235);
+      const length = height * (mobile ? 0.68 : 1.12);
+      const cy = height * (mobile ? 0.33 : 0.48);
+      const cx = width / 2;
+      const count = mobile ? 2400 : particles.length;
+
+      // Localized pink, violet and cyan clouds, not a uniform field of dots.
       for (let i = 0; i < count; i++) {
         const p = particles[i];
         p.y = (p.y + p.speed * dt) % 1;
-        const angle = p.angle + p.y * 12 - time * 0.45;
-        const depth = (Math.cos(angle) + 1) / 2;
-        const wave = 0.82 + 0.18 * Math.sin(p.y * 19 - time);
-        const x = centerX + Math.sin(angle) * radius * p.shell * wave;
-        const y = centerY + (p.y - 0.5) * length + Math.cos(angle) * radius * 0.13;
+        const band = i % 11;
+        const phase = band * 2.17 + time * 0.34 + p.y * 10;
+        const a = p.angle + time * 0.17;
+        const cloud = 0.65 + 0.35 * Math.sin(p.y * 23 + band);
+        const distance = radius * (0.35 + cloud * (0.4 + p.spread * 1.25));
+        const x = cx + Math.sin(phase) * radius * 0.55 + Math.cos(a) * distance;
+        const y = cy + (p.y - 0.5) * length + Math.sin(a) * radius * 0.2;
         const dx = pointer ? x - pointer.x : 0, dy = pointer ? y - pointer.y : 0;
-        const distance = Math.hypot(dx, dy);
-        const offset = pointer && distance > 0 && distance < 65 ? (1 - distance / 65) * 9 / distance : 0;
-        const fade = Math.min(1, p.y * 15, (1 - p.y) * 15);
-        context.fillStyle = palette[i % 3];
-        context.globalAlpha = fade * (0.28 + depth * 0.6);
-        context.fillRect(x + dx * offset, y + dy * offset, p.size, p.size * 2.2);
+        const d = Math.hypot(dx, dy);
+        const offset = pointer && d > 0 && d < 70 ? (1 - d / 70) * 12 / d : 0;
+        const fade = Math.min(1, p.y * 14, (1 - p.y) * 14);
+        context.fillStyle = palette[band % palette.length];
+        context.globalAlpha = fade * (0.22 + cloud * 0.56) * (0.5 + p.spread * 0.5);
+        context.fillRect(x + dx * offset, y + dy * offset, p.size, p.size * 1.45);
       }
-      // Draw the paired neural strands as broken, flowing segments rather than a solid tube.
-      for (let strand = 0; strand < 2; strand++) {
-        for (let i = 0; i < 120; i++) {
-          const u = ((i / 120 + time * 0.11) % 1);
-          const phase = u * 30 - time * 1.1 + strand * Math.PI;
-          const x = centerX + Math.sin(phase) * radius * 0.65;
-          const y = centerY + (u - 0.5) * length;
-          context.globalAlpha = Math.min(1, u * 12, (1 - u) * 12) * 0.78;
-          context.strokeStyle = i % 4 === 0 ? ink : palette[strand];
-          context.lineWidth = 1.5 + (Math.cos(phase) + 1);
-          context.beginPath();
-          context.moveTo(x, y);
-          context.lineTo(centerX + Math.sin(phase + 0.22) * radius * 0.65, y + length / 110);
-          context.stroke();
-        }
+
+      // Wide folded, broken ribbons form a luminous vertical spine.
+      for (let i = 0; i < 36; i++) {
+        const u = (i / 36 + time * 0.095) % 1;
+        const y = cy + (u - 0.5) * length;
+        const phase = u * 35 - time * 0.75;
+        const x = cx + Math.sin(phase) * radius * 0.18;
+        const w = radius * (0.22 + 0.22 * (1 + Math.cos(phase)));
+        const h = length / 36;
+        const fade = Math.min(1, u * 16, (1 - u) * 16);
+        const paint = context.createLinearGradient(x - w, y, x + w, y + h);
+        paint.addColorStop(0, '#3a87ff');
+        paint.addColorStop(0.3, '#a4f4ff');
+        paint.addColorStop(0.52, '#fff2ff');
+        paint.addColorStop(0.78, '#ff8bdd');
+        paint.addColorStop(1, '#9656ff');
+        context.globalAlpha = fade * 0.86;
+        context.fillStyle = paint;
+        context.beginPath();
+        context.moveTo(x - w, y);
+        context.bezierCurveTo(x - w * 0.35, y - h * 0.65, x + w * 0.35, y + h * 0.5, x + w, y - h * 0.3);
+        context.lineTo(x + w * 0.62, y + h * 0.75);
+        context.bezierCurveTo(x + w * 0.08, y + h * 1.4, x - w * 0.25, y + h * 0.35, x - w * 0.9, y + h * 1.12);
+        context.closePath();
+        context.fill();
+        context.globalAlpha = fade * 0.55;
+        context.strokeStyle = '#f7eaff';
+        context.lineWidth = 0.8;
+        context.stroke();
       }
       context.globalAlpha = 1;
     };
@@ -98,7 +114,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     const leave = () => { pointer = null; };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
-    const theme = new MutationObserver(() => { ink = getComputedStyle(element).color; light = document.documentElement.classList.contains('light'); draw(); });
+    const theme = new MutationObserver(() => draw());
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     stage.addEventListener('pointermove', move, { passive: true });
     stage.addEventListener('pointerleave', leave);
