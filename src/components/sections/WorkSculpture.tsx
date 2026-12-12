@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export function WorkSculpture({ running }: { running: boolean }) {
+function ProceduralFallback({ running }: { running: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -219,4 +219,56 @@ export function WorkSculpture({ running }: { running: boolean }) {
   }, [running]);
 
   return <canvas ref={canvas} className="work-spiral-sculpture" aria-hidden="true" />;
+}
+
+function WorkVideo({ running, light }: { running: boolean; light: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const element = video.current;
+    if (!element) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      if (running && !document.hidden && !motion.matches) {
+        void element.play().catch(() => { /* Keep the fallback if playback is unavailable. */ });
+      } else {
+        element.pause();
+      }
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', sync);
+    return () => {
+      element.pause();
+      document.removeEventListener('visibilitychange', sync);
+      motion.removeEventListener('change', sync);
+    };
+  }, [running]);
+
+  return <>
+    {!ready && <ProceduralFallback running={running} />}
+    {!failed && <video
+      ref={video}
+      className="work-spiral-sculpture work-reference-video"
+      data-ready={ready}
+      data-theme={light ? 'day' : 'night'}
+      src={light ? '/work-day.mp4' : '/work-night.mp4'}
+      muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1}
+      onLoadedData={() => setReady(true)}
+      onError={() => { setFailed(true); setReady(false); }}
+    />}
+  </>;
+}
+
+export function WorkSculpture({ running }: { running: boolean }) {
+  const [light, setLight] = useState(() => document.documentElement.classList.contains('light'));
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => setLight(root.classList.contains('light')));
+    observer.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+  return <WorkVideo key={light ? 'day' : 'night'} running={running} light={light} />;
 }
