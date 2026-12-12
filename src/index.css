@@ -1530,18 +1530,18 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
 }
 html.light #work {
   --chapter-bg: var(--bg-primary);
-  --chapter-accent: #514198;
+  --chapter-accent: #365e60;
   --text-primary: #20212c;
   --text-secondary: #41434e;
   --text-muted: #555763;
-  --chapter-stroke: #a6a4b0;
+  --chapter-stroke: #a1afa9;
   background-color: var(--chapter-bg);
   background-image: none;
 }
 #work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
 #work .work-spiral-sculpture { z-index: 0; }
-/* Preserve the exact Night smoke image, remapped to darker ink for Day mode. */
-html.light #work .work-spiral-sculpture { filter: invert(1) hue-rotate(180deg) saturate(.95) brightness(.82); }
+/* Day uses its own mineral-ink canvas palette, without colour inversion. */
+html.light #work .work-spiral-sculpture { filter: none; }
 #work .work-spiral-world { z-index: 1; }
 #work .work-spiral-tile .work-spiral-project,
 #work .work-spiral-static .work-spiral-project {
@@ -1574,7 +1574,7 @@ html.light #work .work-spiral-static .work-spiral-project {
 }
 html.light #work .work-spiral-project[data-active="true"] { border-color: #6752aa; }
 html.light #work .work-feature-copy p { text-shadow: 0 1px 5px var(--bg-primary); }
-html.light #work .work-feature-actions button { border-color: #7868b2; }
+html.light #work .work-feature-actions button { border-color: #64867e; }
 html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary: #41434e; background: #faf9f4; }
 @media (forced-colors: active) {
   #work, html.light #work { background: Canvas; --text-primary: CanvasText; --text-secondary: CanvasText; --text-muted: CanvasText; }
@@ -1640,33 +1640,35 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
 @media (forced-colors: none) {
   #work .work-spiral-tile .work-spiral-project,
   #work .work-spiral-static .work-spiral-project {
-    background: rgb(170 192 208 / .06);
+    background: rgb(24 32 40 / .28);
     border-color: rgb(190 210 225 / .52);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 3px 12px rgb(0 0 0 / .12);
   }
   html.light #work .work-spiral-tile .work-spiral-project,
   html.light #work .work-spiral-static .work-spiral-project {
-    background: rgb(48 57 64 / .09);
+    background: rgb(220 225 228 / .28);
     border-color: rgb(53 64 72 / .68);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .30), 0 3px 12px rgb(28 42 54 / .10);
   }
-  #work .work-spiral-project > img {
-    opacity: .87;
+  /* Darker project palettes need slightly more opacity than warm, bright covers. */
+  #work .work-spiral-project { --poster-opacity: .94; }
+  #work .work-spiral-project:is([data-project-id="pravaah"], [data-project-id="surestep"], [data-project-id="traffiq"]) { --poster-opacity: .95; }
+  #work .work-spiral-project[data-project-id="tapas"] { --poster-opacity: .925; }
+  #work .work-spiral-project[data-project-id="vidyavistaar"] { --poster-opacity: .935; }
+  #work .work-spiral-project > :is(img, .work-spiral-cover-art) {
+    opacity: var(--poster-opacity);
     transition: opacity .25s ease;
   }
-  #work .work-spiral-project > .work-spiral-cover-art {
-    opacity: 1;
-    filter: none;
-    transition: opacity .25s ease;
-  }
+  #work .work-spiral-project > .work-spiral-cover-art { filter: none; }
   /* Keep the cover's solid backing translucent without washing out its symbols. */
-  #work .work-spiral-cover-art > rect:first-child { fill-opacity: .32; }
-  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > img { opacity: .96; }
-  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > .work-spiral-cover-art { opacity: 1; }
+  #work .work-spiral-cover-art > rect:first-child { fill-opacity: .66; }
+  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > :is(img, .work-spiral-cover-art) { opacity: .95; }
   html.light #work .work-spiral-project > :is(img, .work-spiral-cover-art) {
     filter: brightness(.96);
   }
-  html.light #work .work-spiral-cover-art > rect:first-child { fill-opacity: .36; }
+  html.light #work .work-spiral-cover-art > rect:first-child { fill-opacity: .70; }
+  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > .work-spiral-cover-art > rect:first-child { fill-opacity: .82; }
+  html.light #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > .work-spiral-cover-art > rect:first-child { fill-opacity: .84; }
   #work .work-spiral-project::after {
     background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .12));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .32);
