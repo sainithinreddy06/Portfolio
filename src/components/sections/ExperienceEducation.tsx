@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ExperienceJourney } from './ExperienceJourney';
 import { usePortfolio } from '../../content';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { GraduationCap, Award, Users } from 'lucide-react';
@@ -6,6 +7,7 @@ import { GraduationCap, Award, Users } from 'lucide-react';
 export const ExperienceEducation: React.FC = () => {
   const { content } = usePortfolio();
   const { timeline } = content;
+  const [motionPaused, setMotionPaused] = useState(false);
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -25,6 +27,7 @@ export const ExperienceEducation: React.FC = () => {
       aria-label="Experience and Education"
       className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]"
     >
+      <ExperienceJourney paused={motionPaused} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-12">
           <EngineeringModeBadge
@@ -40,10 +43,10 @@ export const ExperienceEducation: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             Experience &amp; Education
           </h2>
-          <div className="border-b border-dashed border-[var(--border-subtle)] my-2 w-full" />
           <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl">
             Academic foundation and engineering participation. All records reflect factual achievements and club coordination roles.
           </p>
+          <button type="button" className="experience-motion-toggle" onClick={() => setMotionPaused(value => !value)}>{motionPaused ? 'Resume background motion' : 'Pause background motion'}</button>
         </div>
 
         <div className="relative border-l border-[var(--border-subtle)] ml-3 sm:ml-4 pl-6 sm:pl-8 space-y-6">
