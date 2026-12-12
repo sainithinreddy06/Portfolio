@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef, useEffect } from 'react';
+import React, { useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
@@ -166,10 +166,65 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
       window.removeEventListener('resize', schedule);
     };
   }, [count, reducedMotion]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
-    if (detailIndex >= 0 && element && !element.open) element.showModal();
-  }, [detailIndex]);
+    const article = element?.querySelector<HTMLElement>('article[data-cursor="project"]');
+    if (detailIndex < 0 || !element || !article) return;
+    if (!element.open) element.showModal();
+
+    let frame = 0;
+    let measuredWidth = 0, measuredHeight = 0;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      frame = 0;
+      if (!element.open) return;
+      const viewportWidth = Math.min(document.documentElement.clientWidth, viewport?.width ?? window.innerWidth);
+      const viewportHeight = Math.min(window.innerHeight, viewport?.height ?? window.innerHeight);
+      const edge = Math.max(12, Math.min(32, Math.min(viewportWidth, viewportHeight) * .035));
+      const availableWidth = Math.max(1, Math.floor(viewportWidth - edge * 2));
+      const availableHeight = Math.max(1, Math.floor(viewportHeight - edge * 2));
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const video = article.dataset.hasVideo === 'true';
+      const maxWidth = Math.min(availableWidth, Math.round(rem * (video ? 64 : 56)));
+      const minWidth = Math.min(maxWidth, Math.round(rem * (video ? 34 : 28)));
+      const originalScroll = element.scrollTop;
+      element.style.setProperty('--project-dialog-max-height', availableHeight + 'px');
+      element.style.setProperty('--project-dialog-space', Math.max(.75, Math.min(1.5, Math.min(viewportWidth, viewportHeight) / rem * .025)) + 'rem');
+      let bestWidth = minWidth, bestScore = Infinity;
+
+      // Measure actual wrapping and media height at several widths; favour compact layouts that fit without scrolling.
+      for (let i = 0; i <= 6; i++) {
+        const width = Math.round(minWidth + (maxWidth - minWidth) * i / 6);
+        element.style.setProperty('--project-dialog-width', width + 'px');
+        const height = Math.ceil(article.getBoundingClientRect().height) + 2;
+        const overflow = Math.max(0, height - availableHeight);
+        const score = overflow * 8 + width * Math.min(height, availableHeight) / availableWidth
+          + Math.max(0, height - width * .85) * .65;
+        if (score < bestScore) { bestScore = score; bestWidth = width; }
+        if (minWidth === maxWidth) break;
+      }
+      element.style.setProperty('--project-dialog-width', bestWidth + 'px');
+      element.scrollTop = originalScroll;
+      const rect = article.getBoundingClientRect();
+      measuredWidth = rect.width;
+      measuredHeight = rect.height;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    fit();
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
+      const rect = article.getBoundingClientRect();
+      if (Math.abs(rect.width - measuredWidth) > 1 || Math.abs(rect.height - measuredHeight) > 1) schedule();
+    });
+    observer?.observe(article);
+    window.addEventListener('resize', schedule);
+    viewport?.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('resize', schedule);
+    };
+  }, [detailIndex, detailId]);
 
   const onDown = (event: React.PointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;

@@ -837,13 +837,10 @@ html.light #work {
 .work-spiral-static > div { position: relative; aspect-ratio: 4 / 3; }
 .work-spiral-dialog {
   box-sizing: border-box;
-  width: min(calc(100vw - 2rem), 44rem);
-  height: auto; max-width: none; max-height: 88dvh; margin: auto; padding: 0;
+  width: var(--project-dialog-width, min(calc(100vw - 2rem), 44rem));
+  height: auto; max-width: calc(100vw - 24px); max-height: var(--project-dialog-max-height, 88dvh); margin: auto; padding: 0;
   overflow: auto; background: var(--bg-primary); color: var(--text-primary);
   border: 1px solid var(--border-subtle); border-radius: 6px;
-}
-.work-spiral-dialog:has(article[data-has-video="true"]) {
-  width: min(calc(100vw - 2rem), 54rem);
 }
 .work-spiral-dialog::backdrop { background: rgb(0 0 0 / .72); }
 .work-spiral-dialog-bar {
@@ -858,7 +855,7 @@ html.light #work {
   max-width: none; border: 0; border-radius: 0; background: var(--bg-primary);
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div {
-  padding: clamp(1rem, 2vw, 1.5rem);
+  padding: var(--project-dialog-space, clamp(.75rem, 2vmin, 1.5rem));
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > .project-masthead {
   text-align: left; padding: 0 3rem .75rem 0;
@@ -869,13 +866,13 @@ html.light #work {
 #work .work-spiral-dialog .project-masthead > div > span { font-size: .75rem; }
 #work .work-spiral-dialog .project-video-preview { max-width: 600px; }
 #work .work-spiral-dialog article[data-cursor="project"] > div > div:nth-last-child(2) {
-  padding-top: .875rem;
+  padding-top: calc(var(--project-dialog-space, 1rem) * .75);
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > div:nth-last-child(2) > p {
   max-width: 66ch; font-size: clamp(.9375rem, 1.3vw, 1.0625rem); line-height: 1.6;
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child {
-  margin-top: .875rem; padding-top: .75rem;
+  margin-top: calc(var(--project-dialog-space, 1rem) * .75); padding-top: calc(var(--project-dialog-space, 1rem) * .65);
   border-top: 1px solid var(--chapter-stroke);
   flex-wrap: wrap; gap: .75rem 1rem;
 }
@@ -884,11 +881,6 @@ html.light #work {
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child > div:first-child > div > span {
   padding: .25rem .55rem; font-size: .7rem;
-}
-@media (max-width: 767px) {
-  .work-spiral-dialog, .work-spiral-dialog:has(article[data-has-video="true"]) {
-    width: calc(100% - 24px); max-height: 90dvh;
-  }
 }
 @media (max-width: 767px) {
   .work-spiral-stage { --spiral-radius: clamp(98px, 31vw, 230px); --spiral-tile-width: clamp(100px, min(35vw, 29svh), 210px); --spiral-pitch: clamp(12px, 2.8vw, 19px); perspective: max(950px, calc(var(--spiral-span) * var(--spiral-pitch) * 1.1)); }
