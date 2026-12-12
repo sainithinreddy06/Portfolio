@@ -1,10 +1,13 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { initialPortfolioContent, usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
-import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
 import { Github } from '../common/SocialIcons';
-import { ArrowRight, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
+import { WorkSculpture } from './WorkSculpture';
+import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, getSpiralRollOffset, getSpiralReleasePosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralPosterYaw } from './workSpiralGeometry';
+import { getPosterImageUrl, isGalleryPosterUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
 // SureStep is intentionally excluded until its current deployment is verified.
@@ -21,25 +24,330 @@ const knownLiveDemoUrls: Record<string, string> = {
   tapas: 'https://tapas-g0ly.onrender.com',
 };
 
-export const SelectedWork: React.FC = () => {
-  const {
-    content,
-    projects,
-    isLoadingProjects,
-    projectsError,
-    lastSyncedTimestamp,
-    refreshServerPortfolio,
-    syncWithGitHubNow,
-  } = usePortfolio();
 
-  const [activeCategory, setActiveCategory] = useState<string>('ALL');
-  const [isSyncing, setIsSyncing] = useState<boolean>(false);
-  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
-  const [isLoadingProjectsState, setIsLoadingProjectsState] = useState<boolean>(false);
+const isExperiment = (project: ProjectItem) =>
+  learningExperimentIds.has(project.id.toLowerCase()) || project.category?.trim().toUpperCase() === 'LEARNING EXPERIMENTS';
 
+// Retain main's editorial links for curated projects and the published case-study fallback.
+export function resolveWorkProject(project: ProjectItem, caseStudies: ReturnType<typeof usePortfolio>['content']['caseStudies']): ProjectItem {
+  const projectId = project.id.toLowerCase();
+  const curatedRepo = featuredProjectIds.has(projectId) || learningExperimentIds.has(projectId)
+    ? initialPortfolioContent.projects.find(item => item.id === projectId)?.githubUrl
+    : undefined;
+  return { ...project, githubUrl: curatedRepo || project.githubUrl || caseStudies[project.caseStudySlug || project.id]?.repoUrl };
+}
+
+function WorkProject({ project, index }: { project: ProjectItem; index: number }) {
+  const isLearningExperiment = isExperiment(project);
+  const projectId = project.id.toLowerCase();
+  const liveDemoUrl = projectId === 'surestep' ? undefined : project.liveUrl || knownLiveDemoUrls[projectId];
+  const projectNumber = String(index + 1).padStart(2, '0');
+   // Apply override descriptions where applicable
+  const displayedDescription = learningExperimentDescriptions[projectId] || (projectId === 'tapas'
+    ? 'A public heat-safety frontend prototype combining place discovery, weather context, nearby map information, and sourced public-health references. Scientific risk layers and official relief inventories depend on separately configured, validated provider data.'
+    : null);
+   const displayProject = displayedDescription
+    ? { ...project, description: displayedDescription }
+    : project;
+   return (
+    <ProjectShowcase
+      key={project.id}
+      project={displayProject}
+      projectNumber={projectNumber}
+      isLearningExperiment={isLearningExperiment}
+      liveDemoUrl={liveDemoUrl}
+    />
+  );
+
+}
+
+// Original graphical fallback covers; not screenshots.
+function ProjectCoverArtwork({ id }: { id: string }) {
+  const colors: Record<string, [string, string, string]> = {
+    pravaah: ['#102b3c', '#73c0ca', '#b8e0dd'],
+    tapas: ['#673b2b', '#f1ac54', '#f8dfaa'],
+    surestep: ['#203e34', '#9fc69c', '#e1e6b9'],
+    traffiq: ['#233747', '#a0b8c7', '#e9c879'],
+    vidyavistaar: ['#51482e', '#d4b779', '#f2e6c9'],
+  };
+  const [bg, mid, bright] = (colors[id] || ['#2d3941', '#92b4b0', '#e0ece7']).map((color, index) => `var(--poster-art-${['base', 'mid', 'highlight'][index]}, ${color})`);
+  return <svg aria-hidden="true" viewBox="0 0 320 220" className="work-spiral-cover-art" preserveAspectRatio="xMidYMid meet">
+    <rect width="320" height="220" fill={bg}/>
+    {id === 'pravaah' ? <>
+      {Array.from({length: 10}, (_, i)=><path key={i} d={'M-20 '+(i*26)+' C90 '+(100+i*15)+', 200 '+(-50+i*25)+', 340 '+(40+i*25)} stroke={i%3===0?bright:mid} strokeWidth={i%3===0?4:1.5} fill="none" opacity=".75"/>)}
+      <path d="M23 170 L107 101 169 127 258 45" stroke={bright} strokeWidth="3" fill="none"/>
+    </> : id === 'tapas' ? <>
+      {[90,75,60,45,30].map((r,i)=><circle key={r} cx="172" cy="100" r={r} fill={i===4?bright:mid} opacity={.16+i*.16}/>)}
+      <path d="M0 220V172H35V138H69V178H104V149H143V181H189V127H231V162H270V142H320V220Z" fill={bg} stroke={bright} strokeWidth="2"/>
+    </> : id === 'surestep' ? <>
+      <path d="M-20 220 L90 42 144 125 203 24 340 220Z" fill={mid} opacity=".7"/>
+      <path d="M-10 220 L104 104 159 165 236 89 340 220Z" fill={bg} stroke={bright} strokeWidth="2"/>
+      <path d="M51 220 Q120 170 130 134 T203 24" stroke={bright} strokeWidth="4" strokeDasharray="7 8" fill="none"/>
+    </> : id === 'traffiq' ? <>
+      {Array.from({length:6},(_,i)=><path key={i} d={'M'+(i*62-30)+' 0 L'+(i*62+95)+' 220 M0 '+(i*48-30)+' L320 '+(i*48-95)} stroke={mid} strokeWidth="3" opacity=".35"/>)}
+      <path d="M-10 181 L99 181 142 98 208 98 266 24 330 24" stroke={bright} strokeWidth="8" fill="none"/>
+    </> : id === 'vidyavistaar' ? <>
+      <path d="M160 65 Q100 34 37 56 L37 164 Q100 143 160 175 Q220 143 283 164 L283 56 Q220 34 160 65Z" fill={mid} stroke={bright} strokeWidth="3"/>
+      <path d="M160 65V175 M62 85 Q105 75 137 98 M62 111 Q105 101 137 124 M183 98 Q222 75 258 85 M183 124 Q222 101 258 111" stroke={bg} strokeWidth="4" fill="none"/>
+    </> : <>
+      {[0,1,2,3,4].map(i=><rect key={i} x={42+i*48} y={145-i*22} width="29" height={50+i*22} fill={i===4?bright:mid} opacity=".85"/>)}
+      <path d="M31 147 L95 114 155 124 220 52 283 28" stroke={bright} strokeWidth="3" fill="none"/>
+    </>}
+  </svg>;
+}
+
+export function ProjectCover({ project }: { project: ProjectItem }) {
+  const [failed, setFailed] = useState(false);
+  const poster = getPosterImageUrl(isGalleryPosterUrl(project.galleryPoster) ? project.galleryPoster : project.videoPoster);
+  // Respect the existing player policy: no Drive requests before explicit playback.
+  const safePoster = poster && new URL(poster, 'https://portfolio.invalid').hostname !== 'drive.google.com' ? poster : undefined;
+  return safePoster && !failed
+    ? <img src={safePoster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />
+    : <ProjectCoverArtwork id={project.id.toLowerCase()} />;
+}
+
+function readSpiralScroll(element: HTMLDivElement, count: number) {
+  if (count < 2) return 0;
+  const sticky = element.parentElement;
+  const track = sticky?.parentElement;
+  if (!sticky || !track) return 0;
+  const travel = track.clientHeight - sticky.offsetHeight;
+  if (travel <= 0) return 0;
+  const top = parseFloat(getComputedStyle(sticky).top) || 76;
+  return clampSpiral((top - track.getBoundingClientRect().top) / travel * (count - 1), count);
+}
+
+function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[]; onAmbientChange: (running: boolean) => void }) {
+  const reducedMotion = useReducedMotion();
+  const [selected, setSelected] = useState(0);
+  const [dragPosition, setDragPosition] = useState<number | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [idlePaused, setIdlePaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const selectionAnchor = useRef<{ natural: number; selected: number } | null>(null);
+  const [scrollPosition, setScrollPosition] = useState<number | null>(null);
+  const suppressClick = useRef(false);
+  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; velocity: number; lastTime: number; axis: 'x' | 'y' | null } | null>(null);
+  const count = projects.length;
+  const position = clampSpiral(dragPosition ?? scrollPosition ?? selected, count);
+  const active = Math.round(position);
+  const detailIndex = projects.findIndex((project) => project.id === detailId);
+  const ambientRunning = !idlePaused && detailIndex < 0 && dragPosition === null;
+  useEffect(() => { onAmbientChange(ambientRunning); }, [ambientRunning, onAmbientChange]);
+  const select = (index: number) => {
+    const next = clampSpiral(index, count);
+    setSelected(next);
+    setDragPosition(null);
+    if (!reducedMotion && stage.current && count > 1) {
+      selectionAnchor.current = { natural: readSpiralScroll(stage.current, count), selected: next };
+      setScrollPosition(next);
+    }
+  };
+  const open = (index: number) => { setDetailId(projects[index].id); };
   useEffect(() => {
-    setIsLoadingProjectsState(isLoadingProjects);
-  }, [isLoadingProjects]);
+    const element = stage.current;
+    if (reducedMotion || !element) return;
+    if (typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+  useEffect(() => {
+    if (reducedMotion || count < 2) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!stage.current || gesture.current?.axis) return;
+      const rect = stage.current.getBoundingClientRect();
+      if (rect.bottom <= 76 || rect.top >= window.innerHeight) selectionAnchor.current = null;
+      const natural = readSpiralScroll(stage.current, count);
+      setScrollPosition(applySpiralSelection(natural, count, selectionAnchor.current));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [count, reducedMotion]);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    const article = element?.querySelector<HTMLElement>('article[data-cursor="project"]');
+    if (detailIndex < 0 || !element || !article) return;
+    if (!element.open) element.showModal();
+
+    let frame = 0;
+    let measuredWidth = 0, measuredHeight = 0;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      frame = 0;
+      if (!element.open) return;
+      const viewportWidth = Math.min(document.documentElement.clientWidth, viewport?.width ?? window.innerWidth);
+      const viewportHeight = Math.min(window.innerHeight, viewport?.height ?? window.innerHeight);
+      const edge = Math.max(12, Math.min(32, Math.min(viewportWidth, viewportHeight) * .035));
+      const availableWidth = Math.max(1, Math.floor(viewportWidth - edge * 2));
+      const availableHeight = Math.max(1, Math.floor(viewportHeight - edge * 2));
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const video = article.dataset.hasVideo === 'true';
+      const maxWidth = Math.min(availableWidth, Math.round(rem * (video ? 64 : 56)));
+      const minWidth = Math.min(maxWidth, Math.round(rem * (video ? 34 : 28)));
+      const originalScroll = element.scrollTop;
+      element.style.setProperty('--project-dialog-max-height', availableHeight + 'px');
+      element.style.setProperty('--project-dialog-space', Math.max(.75, Math.min(1.5, Math.min(viewportWidth, viewportHeight) / rem * .025)) + 'rem');
+      let bestWidth = minWidth, bestScore = Infinity;
+
+      // Measure actual wrapping and media height at several widths; favour compact layouts that fit without scrolling.
+      for (let i = 0; i <= 6; i++) {
+        const width = Math.round(minWidth + (maxWidth - minWidth) * i / 6);
+        element.style.setProperty('--project-dialog-width', width + 'px');
+        const height = Math.ceil(article.getBoundingClientRect().height) + 2;
+        const overflow = Math.max(0, height - availableHeight);
+        const score = overflow * 8 + width * Math.min(height, availableHeight) / availableWidth
+          + Math.max(0, height - width * .85) * .65;
+        if (score < bestScore) { bestScore = score; bestWidth = width; }
+        if (minWidth === maxWidth) break;
+      }
+      element.style.setProperty('--project-dialog-width', bestWidth + 'px');
+      element.scrollTop = originalScroll;
+      const rect = article.getBoundingClientRect();
+      measuredWidth = rect.width;
+      measuredHeight = rect.height;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    fit();
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
+      const rect = article.getBoundingClientRect();
+      if (Math.abs(rect.width - measuredWidth) > 1 || Math.abs(rect.height - measuredHeight) > 1) schedule();
+    });
+    observer?.observe(article);
+    window.addEventListener('resize', schedule);
+    viewport?.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('resize', schedule);
+    };
+  }, [detailIndex, detailId]);
+
+  const onDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    suppressClick.current = false;
+    if (count < 2 || !event.isPrimary || event.button !== 0) return;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, position, velocity: 0, lastTime: event.timeStamp, axis: null };
+  };
+  const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = gesture.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) { gesture.current = null; return; }
+      drag.axis = event.pointerType === 'touch' || Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      event.currentTarget.setPointerCapture(event.pointerId);
+      suppressClick.current = true;
+    }
+    const distance = drag.axis === 'x' ? dx : dy;
+    const next = clampSpiral(drag.origin - distance / Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), count);
+    const elapsed = event.timeStamp - drag.lastTime;
+    if (elapsed > 0) drag.velocity = elapsed > 120 ? 0 : (next - drag.position) / elapsed;
+    drag.position = next;
+    drag.lastTime = event.timeStamp;
+    setDragPosition(next);
+  };
+  const finish = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const drag = gesture.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    gesture.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (cancelled) setDragPosition(null);
+    else if (drag.axis) select(getSpiralReleasePosition(drag.position, event.timeStamp - drag.lastTime > 100 ? 0 : drag.velocity, count));
+  };
+
+  const cover = (project: ProjectItem, index: number) =>
+    <button type="button" className="work-spiral-face work-spiral-project" data-project-id={project.id.toLowerCase()}
+      data-active={index === active} aria-label={'Open ' + project.name} onFocus={(event) => { if (!reducedMotion && event.currentTarget.matches(':focus-visible')) select(index); }} onClick={() => open(index)}>
+      <ProjectCover key={project.id + ':' + (project.galleryPoster || project.videoPoster || '')} project={project} />
+    </button>;
+
+  return (
+    <div className="work-spiral" aria-label="Interactive spiral project gallery">
+      {!reducedMotion && <div className="work-spiral-scroll-track" style={{'--spiral-travel': Math.max(0, count - 1)} as React.CSSProperties}>
+        <p className="sr-only">Scroll or drag to roll the spiral, or tab to a project poster and press Enter to open it.</p>
+        <div className="work-spiral-sticky">
+        <div ref={stage} className="work-spiral-stage" style={{ "--spiral-span": Math.max(0, (getSpiralPanelCount(count) - 1) * SLOTS_PER_PROJECT) } as React.CSSProperties} data-dragging={dragPosition !== null} data-idle={inView && !idlePaused && detailIndex < 0 && dragPosition === null}
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={(event) => finish(event)}
+          onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
+          onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
+          onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
+          <div className="work-spiral-world">
+            <div className="work-spiral-rotor" style={{ transform: 'translateY(calc(' + getSpiralRollOffset(position, count) + ' * var(--spiral-pitch))) rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
+            {getSpiralSlots(count).map((slot) => {
+              const index = slot / SLOTS_PER_PROJECT;
+              const project = projects[index];
+              const pose = getSpiralPose(slot, 0, count);
+              const angle = pose.angle - position * SPIRAL_STEP;
+              const yaw = getSpiralPosterYaw(angle);
+              const shade = getSpiralFaceShade(angle + yaw);
+              const rear = Math.max(0, Math.min(1, (1 + Math.cos(angle * Math.PI / 180)) * 5));
+              const feature = getSpiralFeatureProgress(index, position);
+              return <div key={slot} data-spiral-slot={slot} className="work-spiral-tile" style={{
+                transform: 'translateY(calc(' + pose.y + ' * var(--spiral-pitch))) rotateY(' + pose.angle + 'deg) translateZ(var(--spiral-radius)) rotateY(' + yaw + 'deg)',
+                opacity: rear,
+                pointerEvents: rear < .12 ? 'none' : undefined,
+                '--spiral-shade': shade * (1 - feature),
+                '--spiral-feature': feature,
+                '--spiral-label-opacity': getSpiralLabelOpacity(angle + yaw),
+              } as React.CSSProperties}>
+                {cover(project, index)}
+                <span className="work-spiral-caption" aria-hidden="true">{project.name}</span>
+              </div>;
+            })}
+            </div>
+          </div>
+        <div className="work-feature-details" aria-label="Featured project" onPointerDown={(event) => event.stopPropagation()}>
+          <div key={projects[active].id} className="work-feature-copy">
+            <p className="work-feature-index">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')} · {isExperiment(projects[active]) ? 'Prototype' : projects[active].status}</p>
+            <h3>{projects[active].name}</h3>
+            <p>{projects[active].tagline || projects[active].summary}</p>
+            <p className="work-feature-stack">{projects[active].stack.slice(0, 5).join(' · ')}</p>
+          </div>
+          <div className="work-feature-actions">
+            <button type="button" onClick={() => open(active)}>View project <ArrowRight size={16} /></button>
+            {projects[active].caseStudySlug && <a href={'/work/' + encodeURIComponent(projects[active].caseStudySlug!)}>Case Study <ArrowRight size={16} /></a>}
+            {projects[active].githubUrl && <a href={projects[active].githubUrl} target="_blank" rel="noopener noreferrer"><Github className="w-4 h-4" /> GitHub Repo</a>}
+          </div>
+        </div>
+        </div>
+        <div className="work-spiral-motion-control">
+          <button type="button" onClick={() => setIdlePaused((paused) => !paused)}>{idlePaused ? 'Resume ambient motion' : 'Pause ambient motion'}</button>
+        </div>
+        </div>
+      </div>}
+      {reducedMotion && <div className="work-spiral-static">{projects.map((project, index) => <div key={project.id}>{cover(project, index)}<span className="work-spiral-caption" aria-hidden="true">{project.name}</span></div>)}</div>}
+      {detailIndex >= 0 && <dialog ref={dialog} className="work-spiral-dialog" aria-label={projects[detailIndex].name} onClose={() => setDetailId(null)}>
+        <div className="work-spiral-dialog-bar"><button type="button" aria-label="Close project" onClick={() => dialog.current?.close()}><X size={22} /></button></div>
+        <WorkProject key={projects[detailIndex].id} project={projects[detailIndex]} index={detailIndex} />
+      </dialog>}
+    </div>
+  );
+}
+
+export const SelectedWork: React.FC = () => {
+  const { content, projects, isLoadingProjects, projectsError, lastSyncedTimestamp, syncWithGitHubNow } = usePortfolio();
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [ambientRunning, setAmbientRunning] = useState(true);
+  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
+  const visibleProjects = useMemo(() => projects.filter((project) => project.visible !== false).map(project => resolveWorkProject(project, content.caseStudies)), [projects, content.caseStudies]);
+  const orderedProjects = useMemo(() => {
+    const featured = visibleProjects.filter((project) => !isExperiment(project) && (featuredProjectIds.has(project.id.toLowerCase()) || project.featured === true));
+    const others = visibleProjects.filter((project) => !featured.includes(project));
+    return [...featured, ...others];
+  }, [visibleProjects]);
 
   const handleManualSync = async () => {
     setIsSyncing(true);
@@ -47,313 +355,31 @@ export const SelectedWork: React.FC = () => {
     try {
       await syncWithGitHubNow();
       setSyncFeedback('Projects updated with latest repository metadata.');
-      setTimeout(() => setSyncFeedback(null), 4000);
-    } catch (err: any) {
-      setSyncFeedback(err?.message || 'GitHub sync failed. Showing the last saved project data.');
-      setTimeout(() => setSyncFeedback(null), 4000);
+    } catch (err) {
+      setSyncFeedback(err instanceof Error ? err.message : 'GitHub sync failed. Showing the last saved project data.');
     } finally {
       setIsSyncing(false);
     }
   };
 
-  const learningExperiments = useMemo(
-    () => projects.filter((project) => learningExperimentIds.has(project.id.toLowerCase()) || project.category?.trim().toUpperCase() === 'LEARNING EXPERIMENTS'),
-    [projects]
-  );
-  const featuredProjects = useMemo(
-    () => projects.filter((project) => !learningExperimentIds.has(project.id.toLowerCase()) && project.category?.trim().toUpperCase() !== 'LEARNING EXPERIMENTS' && (featuredProjectIds.has(project.id.toLowerCase()) || project.featured === true)),
-    [projects]
-  );
-
-  // Keep category filters scoped to the curated work section.
-  const { categories, categoryCounts } = useMemo(() => {
-    const counts: Record<string, number> = { ALL: featuredProjects.length };
-    const catsSet = new Set<string>();
-
-    featuredProjects.forEach((p) => {
-      const cat = p.category
-        ? p.category.trim().toUpperCase()
-        : p.status === 'Research'
-        ? 'RESEARCH'
-        : p.stack.some((s) => /scikit|learn|ml|ai|yolo|pytorch|vision/i.test(s))
-        ? 'AI / ML'
-        : 'FULL STACK';
-      catsSet.add(cat);
-      counts[cat] = (counts[cat] || 0) + 1;
-    });
-
-    const preferredOrder = [
-      'AI AGENT',
-      'MERN STACK',
-      'FULL STACK',
-      'WEB3',
-      'AI / ML',
-      'COMPUTER VISION',
-      'RESEARCH',
-    ];
-
-    const sortedCategories = Array.from(catsSet).sort((a, b) => {
-      const idxA = preferredOrder.indexOf(a);
-      const idxB = preferredOrder.indexOf(b);
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-      if (idxA !== -1) return -1;
-      if (idxB !== -1) return 1;
-      return a.localeCompare(b);
-    });
-
-    return {
-      categories: sortedCategories,
-      categoryCounts: counts,
-    };
-  }, [featuredProjects]);
-
-  // Filter only the featured work; experiments are shown in their own section.
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === 'ALL') return featuredProjects;
-    return featuredProjects.filter((p) => {
-      const cat = p.category
-        ? p.category.trim().toUpperCase()
-        : p.status === 'Research'
-        ? 'RESEARCH'
-        : p.stack.some((s) => /scikit|learn|ml|ai|yolo|pytorch|vision/i.test(s))
-        ? 'AI / ML'
-        : 'FULL STACK';
-      return cat === activeCategory;
-    });
-  }, [featuredProjects, activeCategory]);
-
-  const renderProjectShowcases = (items: ProjectItem[], isLearningExperiment = false) => items.map((project, index) => {
-    const projectId = project.id.toLowerCase();
-    const liveDemoUrl = projectId === 'surestep' ? undefined : project.liveUrl || knownLiveDemoUrls[projectId];
-    const projectNumber = String(index + 1).padStart(2, '0');
-
-    // Apply override descriptions where applicable
-    const displayedDescription = learningExperimentDescriptions[projectId] || (projectId === 'tapas'
-      ? 'A public heat-safety frontend prototype combining place discovery, weather context, nearby map information, and sourced public-health references. Scientific risk layers and official relief inventories depend on separately configured, validated provider data.'
-      : null);
-
-    // These five public links are editorial content. Never infer URLs for discovered projects.
-    const curatedRepo = featuredProjectIds.has(projectId) || learningExperimentIds.has(projectId)
-      ? initialPortfolioContent.projects.find(item => item.id === projectId)?.githubUrl
-      : undefined;
-    const displayProject = {
-      ...project,
-      description: displayedDescription ?? project.description,
-      githubUrl: curatedRepo || project.githubUrl || content.caseStudies[project.caseStudySlug || project.id]?.repoUrl,
-    };
-
-    return (
-      <ProjectShowcase
-        key={project.id}
-        project={displayProject}
-        projectNumber={projectNumber}
-        isLearningExperiment={isLearningExperiment}
-        liveDemoUrl={liveDemoUrl}
-      />
-    );
-  });
-
   return (
-    <section
-      id="work"
-      aria-label="Selected Work"
-      className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
-          <div>
-            <EngineeringModeBadge
-              componentName="SelectedWork"
-              notes={`${featuredProjects.length} Featured Projects · ${learningExperiments.length} Learning Experiments`}
-              className="mb-3"
-            />
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-xs font-semibold tracking-widest text-[var(--accent-primary)] uppercase">
-                03 / SELECTED WORK
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
-              Selected Work
-            </h2>
-            <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-xl leading-relaxed">
-              A curated project archive with repository links, implementation notes, and project status labels.
-            </p>
-          </div>
-
-          {/* Dynamic Category Filter Bar */}
-          {categories.length > 1 && (
-            <div
-              role="group"
-              aria-label="Filter projects by category"
-              className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] self-start sm:self-auto"
-            >
-              <button
-                type="button"
-                aria-pressed={activeCategory === 'ALL'}
-                onClick={() => setActiveCategory('ALL')}
-                className={`min-h-11 px-3 py-2 rounded-md font-mono text-xs tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeCategory === 'ALL'
-                    ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)] font-semibold shadow-xs border border-[var(--border-subtle)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]" />
-                <span>ALL</span>
-                <span className="text-[10px] text-[var(--text-muted)] font-normal">
-                  ({categoryCounts.ALL})
-                </span>
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={activeCategory === cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 rounded-md font-mono text-xs tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
-                    activeCategory === cat
-                      ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)] font-semibold shadow-xs border border-[var(--border-subtle)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span>{cat}</span>
-                  <span className="text-[10px] text-[var(--text-muted)] font-normal">
-                    ({categoryCounts[cat] || 0})
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+    <section id="work" aria-label="Work" className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <div className="work-background-layer" aria-hidden="true">
+        <div className="work-background-viewport">
+          <WorkSculpture running={ambientRunning} />
         </div>
-
-        {/* Sync Feedback Toast */}
-        {syncFeedback && (
-          <div role="status" aria-live="polite" className="mb-6 p-3 rounded-lg bg-[var(--surface-elevated)] border border-[var(--accent-primary)]/40 text-xs font-mono text-[var(--text-primary)] flex items-center gap-2 animate-fade-in">
-            <CheckCircle2 className="w-4 h-4 text-[var(--color-success)] shrink-0" />
-            <span>{syncFeedback}</span>
-          </div>
-        )}
-
-        {/* Error State with Graceful Fallback */}
-        {projectsError && (
-          <div role="alert" className="mb-6 p-3 rounded-lg bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 text-xs font-mono text-[var(--color-warning)] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>Offline or network notice: displaying cached repository snapshot.</span>
-            </div>
-            <button
-              onClick={handleManualSync}
-              disabled={isSyncing}
-              className="min-h-11 px-2 inline-flex items-center underline hover:text-[var(--text-primary)] text-xs cursor-pointer disabled:opacity-50"
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {/* Loading State Skeleton */}
-        {isLoadingProjects && projects.length === 0 ? (
-          <div className="space-y-6 animate-pulse py-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="p-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]/40">
-                <div className="h-4 bg-[var(--surface-elevated)] rounded-sm w-1/4 mb-3" />
-                <div className="h-3 bg-[var(--surface-elevated)] rounded-sm w-3/4 mb-2" />
-                <div className="h-3 bg-[var(--surface-elevated)] rounded-sm w-1/2" />
-              </div>
-            ))}
-          </div>
-        ) : isLoadingProjectsState ? (
-          <div className="space-y-6 animate-pulse py-8">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]/40">
-                <div className="h-3 bg-[var(--surface-elevated)] rounded-sm w-2/3 mb-2" />
-                <div className="h-3 bg-[var(--surface-elevated)] rounded-sm w-1/2 mb-1" />
-                <div className="h-3 bg-[var(--surface-elevated)] rounded-sm w-1/3" />
-              </div>
-            ))}
-          </div>
-        ) : filteredProjects.length === 0 && learningExperiments.length === 0 ? (
-          /* Empty State */
-          <div className="py-20 px-6 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)]/40 text-center">
-            <p className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)] mb-2 font-semibold">
-              NO ELIGIBLE REPOSITORIES FOUND
-            </p>
-            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto mb-4">
-              Synchronize with GitHub using the button below to discover public repositories.
-            </p>
-            <button
-              onClick={handleManualSync}
-              className="min-h-11 px-4 py-2.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-mono font-medium tracking-wider uppercase inline-flex items-center gap-2 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Sync GitHub Repositories</span>
-            </button>
-          </div>
-        ) : (
-          /* Unified Project Showcase Grid */
-          <div className="space-y-8">
-            {renderProjectShowcases(filteredProjects)}
-          </div>
-        )}
-
-        {learningExperiments.length > 0 && (
-          <section aria-labelledby="learning-experiments-heading" className="mt-16">
-            <div className="mb-5">
-              <span className="font-mono text-xs font-semibold tracking-widest text-[var(--text-muted)] uppercase">EXPLORATION / PROTOTYPES</span>
-              <h3 id="learning-experiments-heading" className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">Learning Experiments</h3>
-              <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-2xl">Smaller experiments and hackathon builds. These are presented as prototypes, not production-ready systems.</p>
-            </div>
-            <div className="space-y-8">
-              {renderProjectShowcases(learningExperiments, true)}
-            </div>
-          </section>
-        )}
-
-        {/* GitHub Synchronization & View All Repositories Footer */}
-        <div className="mt-12 pt-8 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-secondary)]">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-success)] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-success)]"></span>
-            </span>
-            <div className="flex items-center gap-2">
-              <span>SYNCHRONIZED WITH GITHUB:</span>
-              <a
-                href="https://github.com/sainithinreddy06"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent-primary)] hover:underline font-medium"
-              >
-                @sainithinreddy06
-              </a>
-            </div>
-            {lastSyncedTimestamp && (
-              <span className="text-[10px] text-[var(--text-muted)] hidden sm:inline">
-                [{new Date(lastSyncedTimestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={handleManualSync}
-              disabled={isSyncing}
-              title="Revalidate repository data from GitHub"
-              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
-              aria-label="Refresh GitHub repositories"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-[var(--accent-primary)]' : ''}`} />
-              <span className="text-[10px] sm:hidden">REFRESH</span>
-            </button>
-          </div>
-          <a
-            href="https://github.com/sainithinreddy06"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2.5 px-4 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] hover:border-[var(--accent-primary)]/60 text-xs font-mono font-semibold tracking-wider text-[var(--text-primary)] transition-all group cursor-pointer shadow-2xs"
-          >
-            <Github className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
-            <span>VIEW ALL REPOSITORIES</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:translate-x-0.5 transition-transform shrink-0" />
-          </a>
+      </div>
+      <div className="work-content max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="work-spiral-heading">
+          <h2 className="font-mono font-semibold tracking-widest uppercase">03 / WORK</h2>
+        </div>
+        {syncFeedback && <p role="status" className="mb-3 text-sm text-[var(--text-secondary)]">{syncFeedback}</p>}
+        {projectsError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 text-sm text-[var(--color-warning)]"><span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> Offline or network notice: displaying cached repository snapshot.</span><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Retry</button></div>}
+        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} onAmbientChange={setAmbientRunning} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : <div className="py-16 text-center"><p>No eligible repositories found.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Sync GitHub repositories</button></div>}
+        <div className="work-spiral-footer">
+          <span className="text-[var(--text-muted)]">GitHub {lastSyncedTimestamp ? '· ' + new Date(lastSyncedTimestamp).toLocaleDateString() : ''}</span>
+          <button type="button" aria-label="Refresh GitHub repositories" title="Refresh GitHub repositories" disabled={isSyncing} onClick={handleManualSync}><RefreshCw className={isSyncing ? 'animate-spin' : ''} size={16} /></button>
+          <a href="https://github.com/sainithinreddy06" target="_blank" rel="noopener noreferrer"><Github className="w-4 h-4" /> All repositories <ArrowRight size={14} /></a>
         </div>
       </div>
     </section>

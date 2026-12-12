@@ -62,6 +62,24 @@ test('authenticated video save, replacement, failure and removal preserve projec
   assert.equal((await post('/api/admin/project-video/finalize', { key: '../demo.mp4', size: 32 }, token)).status, 400);
   const snapshot = async () => (await fetch(origin + '/api/admin/portfolio', { headers: { Authorization: `Bearer ${token}` } })).json();
   const original = await snapshot();
+  const gallery = structuredClone(original);
+  const project = gallery.content.projects[0];
+  delete project.videoUrl;
+  delete project.videoMimeType;
+  delete project.videoPoster;
+  delete project.videoCaptions;
+  project.galleryPoster = posterPath;
+  assert.equal((await post('/api/portfolio/save', gallery)).status, 401);
+  assert.equal((await post('/api/portfolio/save', gallery, token)).status, 200);
+  assert.equal((await snapshot()).content.projects[0].galleryPoster, posterPath);
+  assert.equal((await fetch(origin + posterPath, { redirect: 'manual' })).status, 302);
+  const badGallery = await snapshot();
+  badGallery.content.projects[0].galleryPoster = 'javascript:alert(1)';
+  assert.equal((await post('/api/portfolio/save', badGallery, token)).status, 400);
+  const restored = await snapshot();
+  restored.content = original.content;
+  assert.equal((await post('/api/portfolio/save', restored, token)).status, 200);
+  assert.equal((await fetch(origin + posterPath, { redirect: 'manual' })).status, 404);
   for (const extension of ['webm', 'mp4']) {
     const state = await snapshot();
     state.content.projects[0].videoUrl = `https://media.example.invalid/demo.${extension}`;

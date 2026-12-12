@@ -45,13 +45,24 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.setRequestInterception(true);
   page.on('request', req => req.url().startsWith(origin + '/') || req.url().startsWith('data:') ? req.continue() : req.abort());
+  // Night is the first-visit default even when the operating system prefers light.
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await page.goto(origin + '/', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('main h1');
+  assert.ok(await page.$eval('html', el => el.classList.contains('dark')));
+  await page.click('[aria-label="Switch to Day theme"]');
+  await page.waitForSelector('html.light');
+  await page.reload({ waitUntil: 'networkidle2' });
+  assert.ok(await page.$eval('html', el => el.classList.contains('light')), 'Day preference must persist');
   for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => localStorage.setItem('sai_nithin_theme_pref', theme === 'light' ? 'day' : 'night'), theme);
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
     for (const [route, width] of [['/', 390], ['/', 1365], ['/work/pravaah', 390], ['/admin', 390], ['/missing', 390]]) {
       await page.setViewport({ width, height: 820 });
       const navigation = await page.goto(origin + route, { waitUntil: 'networkidle2' });
       assert.equal(navigation.status(), route === '/missing' ? 404 : 200);
       await page.waitForSelector('main h1');
+      assert.ok(await page.$eval('html', (el, theme) => el.classList.contains(theme), theme), 'Requested theme must be active');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Horizontal overflow at ' + route);
       if (route === '/admin') {
         assert.equal(navigation.headers()['x-robots-tag'], 'noindex, nofollow');

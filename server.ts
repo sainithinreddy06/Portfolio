@@ -521,7 +521,7 @@ app.get('/api/portfolio/asset/:key', async (req, res) => {
   const type = managedAssetType(assetPath);
   if (!type) return res.sendStatus(404);
   const { profile, projects } = publicSnapshot().content;
-  const published = type === 'poster' ? projects.some(project => project.videoPoster === assetPath)
+  const published = type === 'poster' ? projects.some(project => project.videoPoster === assetPath || project.galleryPoster === assetPath)
     : type === 'resume' ? profile.resume.isAvailable && profile.resume.fileUrl === assetPath
     : profile.photo.url === assetPath;
   if (!published && !verifyAdminToken(requestToken(req)).valid) return res.sendStatus(404);

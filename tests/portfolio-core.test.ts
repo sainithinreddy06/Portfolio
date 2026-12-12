@@ -63,3 +63,23 @@ test('editor data and resume changes validate nested values before persistence',
   assert.equal(isResumeChange({ id: 'skill', category: 'skill', action: 'add', incomingValue: {} }), false);
   assert.equal(isSafeAssetUrl('https://user:pass@example.invalid/cover.png'), false);
 });
+
+
+test('gallery covers validate independently of demonstration video', () => {
+  const content = structuredClone(initialPortfolioContent);
+  const project = content.projects[0];
+  delete project.videoUrl;
+  delete project.videoMimeType;
+  delete project.videoPoster;
+  delete project.videoCaptions;
+  for (const url of ['https://example.invalid/cover.webp', '/api/portfolio/asset/poster-12345678-1234-4234-8234-123456789abc.png']) {
+    project.galleryPoster = url;
+    assert.equal(validEditorContent(content), true);
+  }
+  for (const url of ['javascript:alert(1)', 'http://example.invalid/cover.png', '//example.invalid/cover.png', 'https://user:pass@example.invalid/cover.png', 'https://drive.google.com/file/d/abcDEF0123_-example/view', '/api/portfolio/asset/resume-v-123-abcdef.pdf']) {
+    project.galleryPoster = url;
+    assert.equal(validEditorContent(content), false);
+  }
+  delete project.galleryPoster;
+  assert.equal(validEditorContent(content), true);
+});

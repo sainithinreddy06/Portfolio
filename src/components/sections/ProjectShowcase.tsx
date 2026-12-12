@@ -43,11 +43,13 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
   return (
     <article
       data-cursor="project"
+      data-project-id={project.id.toLowerCase()}
+      data-has-video={showVideo}
       className={`group w-full ${showVideo ? 'max-w-[1090px]' : 'max-w-[1000px]'} mx-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] transition-colors duration-200 hover:border-[var(--accent-primary)]/30`}
     >
       <div className="p-4 sm:p-6 md:p-8 space-y-0">
         {/* ---- Header: number + name + category + status ---- */}
-        <div className="text-center space-y-1">
+        <div className="project-masthead text-center space-y-1">
           <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors select-none">
             {projectNumber}
           </span>

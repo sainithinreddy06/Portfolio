@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { usePortfolio } from '../../content';
 import { PhotoFrame } from '../common/PhotoFrame';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
+import { AboutParticleBackground } from './AboutParticleBackground';
 
 export const About: React.FC = () => {
   const { content } = usePortfolio();
   const { profile } = content;
+  const [motionPaused, setMotionPaused] = useState(false);
 
   return (
     <section
@@ -13,6 +15,7 @@ export const About: React.FC = () => {
       aria-label="About Sai Nithin Reddy"
       className="py-20 sm:py-28 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
+      <AboutParticleBackground paused={motionPaused} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <EngineeringModeBadge
           componentName="AboutSection"
@@ -24,9 +27,17 @@ export const About: React.FC = () => {
           <span className="font-mono text-xs font-semibold tracking-widest text-[var(--accent-primary)] uppercase">
             02 / ABOUT
           </span>
+          <button
+            type="button"
+            className="about-motion-control"
+            onClick={() => setMotionPaused((paused) => !paused)}
+            aria-label={motionPaused ? 'Resume background motion' : 'Pause background motion'}
+          >
+            {motionPaused ? 'Resume motion' : 'Pause motion'}
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start pb-8 sm:pb-12">
+        <div className="about-opening grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start pb-8 sm:pb-12">
           <div className="lg:col-span-7">
             <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-[var(--text-primary)] leading-[1.14]">
               I build intelligent systems,{' '}

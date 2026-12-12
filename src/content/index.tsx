@@ -132,9 +132,6 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     try {
       const saved = localStorage.getItem(THEME_KEY);
       if (saved === 'day' || saved === 'night') return saved;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return 'day';
-      }
     } catch {
       // Fallback
     }
