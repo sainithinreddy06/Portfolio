@@ -838,7 +838,7 @@ html.light #work {
 .work-spiral-dialog {
   box-sizing: border-box;
   width: var(--project-dialog-width, min(calc(100vw - 2rem), 44rem));
-  height: auto; max-width: calc(100vw - 24px); max-height: var(--project-dialog-max-height, 88dvh); margin: auto; padding: 0;
+  height: fit-content; max-width: calc(100vw - 24px); max-height: var(--project-dialog-max-height, 88dvh); margin: auto; padding: 0;
   overflow: auto; background: var(--bg-primary); color: var(--text-primary);
   border: 1px solid var(--border-subtle); border-radius: 6px;
 }
