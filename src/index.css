@@ -1593,3 +1593,35 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
 @media (forced-colors: active) {
   #work > .work-background-layer { display: none; }
 }
+
+/* Clear glass project mounts */
+@media (forced-colors: none) {
+  #work .work-spiral-tile .work-spiral-project,
+  #work .work-spiral-static .work-spiral-project {
+    background: rgb(180 198 211 / .08);
+    border-color: rgb(205 224 235 / .55);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 3px 12px rgb(0 0 0 / .12);
+  }
+  html.light #work .work-spiral-tile .work-spiral-project,
+  html.light #work .work-spiral-static .work-spiral-project {
+    background: rgb(255 255 255 / .10);
+    border-color: rgb(72 91 103 / .50);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .30), 0 3px 12px rgb(28 42 54 / .10);
+  }
+  #work .work-spiral-project > :is(img, .work-spiral-cover-art) {
+    opacity: .58;
+    transition: opacity .25s ease;
+  }
+  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > :is(img, .work-spiral-cover-art) {
+    opacity: .86;
+  }
+  #work .work-spiral-project::after {
+    background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .25));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .32);
+  }
+  #work .work-spiral-project:is(:hover, :focus-visible)::after { background: transparent; }
+  #work .work-spiral-project[data-active="true"] { border-color: var(--chapter-accent); }
+  @media (prefers-reduced-motion: reduce) {
+    #work .work-spiral-project > :is(img, .work-spiral-cover-art) { transition: none; }
+  }
+}
