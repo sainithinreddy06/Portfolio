@@ -836,7 +836,11 @@ html.light #work {
 .work-spiral-static { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; }
 .work-spiral-static > div { position: relative; aspect-ratio: 4 / 3; }
 .work-spiral-dialog {
-  width: min(98vw, 86rem); max-height: 94dvh; margin: auto; padding: 0;
+  --project-dialog-width: min(calc(100vw - 3rem), 60rem, calc(86dvh * 16 / 9));
+  box-sizing: border-box;
+  width: var(--project-dialog-width);
+  height: calc(var(--project-dialog-width) * 9 / 16);
+  max-width: none; max-height: 86dvh; margin: auto; padding: 0;
   overflow: auto; background: var(--bg-primary); color: var(--text-primary);
   border: 1px solid var(--border-subtle); border-radius: 6px;
 }
@@ -850,10 +854,15 @@ html.light #work {
   flex-shrink: 0; margin-top: .5rem; background: var(--bg-primary); pointer-events: auto;
 }
 #work .work-spiral-dialog article[data-cursor="project"] {
-  max-width: none; border: 0; border-radius: 0; background: var(--bg-primary);
+  max-width: none; min-height: 100%; display: flex; flex-direction: column;
+  border: 0; border-radius: 0; background: var(--bg-primary);
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div {
+  flex: 1; display: flex; flex-direction: column;
   padding: clamp(1.25rem, 2vw, 2rem) clamp(1rem, 2vw, 1.5rem);
+}
+#work .work-spiral-dialog article[data-cursor="project"] > div > .project-masthead {
+  padding-inline: 0 3rem;
 }
 #work .work-spiral-dialog .project-masthead {
   text-align: center; padding: 0 44px; border: 0;
@@ -867,14 +876,15 @@ html.light #work {
   max-width: min(100%, 880px); font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.65;
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child {
-  margin-top: 0; padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 0;
+  margin-top: auto; padding-top: clamp(1.25rem, 2.5vw, 2rem); border-top: 0;
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child > div:first-child > div > span {
   padding: .25rem .55rem; font-size: .7rem;
 }
-@media (max-width: 599px) {
-  .work-spiral-dialog { width: calc(100% - 16px); max-height: 94dvh; }
-  #work .work-spiral-dialog .project-masthead { padding-inline: 40px; }
+@media (max-width: 767px) {
+  .work-spiral-dialog { width: calc(100% - 24px); height: auto; max-height: 90dvh; }
+  #work .work-spiral-dialog article[data-cursor="project"] { min-height: 0; }
+  #work .work-spiral-dialog article[data-cursor="project"] > div > .project-masthead { padding-inline: 0 3rem; }
   #work .work-spiral-dialog article[data-cursor="project"] > div > div:last-child { gap: 1rem; }
 }
 @media (max-width: 767px) {
