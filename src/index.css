@@ -816,7 +816,7 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
   min-width: 0;
   border-radius: .875rem;
   border: 1px solid var(--border-subtle);
-  background: var(--bg-primary);
+  background: color-mix(in srgb, var(--chapter-bg) 32%, transparent);
   padding: clamp(1rem, 1.75vw, 1.65rem);
 }
 #engineering .grid h3 { font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.4; overflow-wrap: anywhere; }
@@ -845,13 +845,25 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 #engineering .engineering-card:has(.engineering-card-trigger:focus-visible) { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 #engineering .engineering-card[data-revealed="false"]:hover { border-color: var(--engineering-ink); }
 .engineering-card-body { position: relative; min-height: 205px; }
+/* The single section canvas remains visible through each card, with text on solid backing. */
+#engineering .engineering-card-trigger > span:nth-child(2),
+#engineering .engineering-card[data-revealed="true"] .engineering-skill-list li {
+  background: var(--chapter-bg);
+  box-shadow: 0 0 0 3px var(--chapter-bg);
+  border-radius: 2px;
+}
+#engineering .engineering-card[data-revealed="true"] .engineering-skill-list li {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .engineering-skill-list { transition: filter .9s ease-out, opacity .9s ease-out; }
 .engineering-card[data-revealed="false"] .engineering-skill-list { filter: blur(6px); opacity: .22; user-select: none; }
 .engineering-cover {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: .75rem;
   color: var(--engineering-ink); pointer-events: none;
-  background: color-mix(in srgb, var(--bg-primary) 64%, transparent);
+  background: transparent;
   transition: opacity .38s ease-out;
 }
 .engineering-cover-art { width: min(100%, 255px); height: auto; max-height: 174px; }
