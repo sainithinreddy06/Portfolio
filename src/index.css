@@ -1599,47 +1599,37 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
 
 /* Clear glass project mounts */
 @media (forced-colors: none) {
-  html:not(.light) #work .work-spiral-project {
-    --poster-art-base: #22313f;
-    --poster-art-mid: #8caec6;
-    --poster-art-highlight: #e2edf4;
-  }
-  html:not(.light) #work .work-spiral-project[data-project-id="pravaah"] { --poster-art-mid: #7fb9c9; }
-  html:not(.light) #work .work-spiral-project[data-project-id="tapas"] { --poster-art-mid: #c9a28f; }
-  html:not(.light) #work .work-spiral-project[data-project-id="surestep"] { --poster-art-mid: #91b9ac; }
-  html:not(.light) #work .work-spiral-project[data-project-id="traffiq"] { --poster-art-mid: #91a9cf; }
-  html:not(.light) #work .work-spiral-project[data-project-id="vidyavistaar"] { --poster-art-mid: #bbc7d5; }
   #work .work-spiral-tile .work-spiral-project,
   #work .work-spiral-static .work-spiral-project {
-    background: rgb(61 83 104 / .18);
-    border-color: rgb(173 199 218 / .62);
+    background: rgb(170 192 208 / .06);
+    border-color: rgb(190 210 225 / .52);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 3px 12px rgb(0 0 0 / .12);
   }
   html.light #work .work-spiral-tile .work-spiral-project,
   html.light #work .work-spiral-static .work-spiral-project {
-    background: rgb(48 57 64 / .17);
+    background: rgb(48 57 64 / .09);
     border-color: rgb(53 64 72 / .68);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .30), 0 3px 12px rgb(28 42 54 / .10);
   }
   #work .work-spiral-project > img {
-    opacity: .65;
+    opacity: .87;
     transition: opacity .25s ease;
   }
   #work .work-spiral-project > .work-spiral-cover-art {
-    opacity: .88;
+    opacity: 1;
     filter: none;
     transition: opacity .25s ease;
   }
   /* Keep the cover's solid backing translucent without washing out its symbols. */
-  #work .work-spiral-cover-art > rect:first-child { fill-opacity: .18; }
-  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > img { opacity: .84; }
+  #work .work-spiral-cover-art > rect:first-child { fill-opacity: .32; }
+  #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > img { opacity: .96; }
   #work .work-spiral-project:is([data-active="true"], :hover, :focus-visible) > .work-spiral-cover-art { opacity: 1; }
   html.light #work .work-spiral-project > :is(img, .work-spiral-cover-art) {
-    filter: brightness(.83) saturate(1.02);
+    filter: brightness(.96);
   }
-  html.light #work .work-spiral-cover-art > rect:first-child { fill-opacity: .27; }
+  html.light #work .work-spiral-cover-art > rect:first-child { fill-opacity: .36; }
   #work .work-spiral-project::after {
-    background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .25));
+    background: rgb(0 0 0 / calc(var(--spiral-shade, .05) * .12));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .32);
   }
   #work .work-spiral-project:is(:hover, :focus-visible)::after { background: transparent; }
