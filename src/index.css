@@ -473,18 +473,24 @@ html.light #resume {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --chapter-bg: #091a23;
+  --chapter-bg: #07131e;
   --chapter-accent: #96d6df;
   --contact-mesh-ink: #60b9cd;
   --contact-mesh-signal: #b0f6ff;
-  --contact-hand-fill: rgb(30 103 127 / .25);
+  --contact-skin-rim: #8de2ee;
+  --contact-skin-mid: #34889e;
+  --contact-skin-deep: #124154;
+  --contact-skin-shadow: #071a2a;
 }
 html.light #contact {
   --chapter-bg: #f3f6f5;
   --chapter-accent: #245c66;
   --contact-mesh-ink: #427c89;
   --contact-mesh-signal: #167c8b;
-  --contact-hand-fill: rgb(80 150 160 / .13);
+  --contact-skin-rim: #d2e7e9;
+  --contact-skin-mid: #91bcc4;
+  --contact-skin-deep: #587f8e;
+  --contact-skin-shadow: #304b60;
   --text-primary: #1a282e;
   --text-secondary: #3b515a;
   --text-muted: #4c626a;
@@ -497,9 +503,9 @@ html.light #contact {
   z-index: 0;
   pointer-events: none;
   color: var(--contact-mesh-ink);
-  opacity: .58;
+  opacity: .82;
 }
-html.light #contact > .contact-handshake { opacity: .46; }
+html.light #contact > .contact-handshake { opacity: .64; }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child,
 #contact > div > .grid > div > div:first-child {
@@ -523,8 +529,8 @@ html.light #contact > .contact-handshake { opacity: .46; }
   text-underline-offset: .25em;
 }
 @media (max-width: 899px) {
-  #contact > .contact-handshake { opacity: .34; }
-  html.light #contact > .contact-handshake { opacity: .32; }
+   #contact > .contact-handshake { opacity: .58; }
+  html.light #contact > .contact-handshake { opacity: .49; }
 }
 @media (prefers-reduced-motion: reduce) {
   .contact-mesh-signal, .contact-mesh-node { animation: none; }
@@ -556,7 +562,7 @@ html.light #contact > .contact-handshake { opacity: .46; }
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: color-mix(in srgb, var(--chapter-bg) 84%, transparent);
+  background: color-mix(in srgb, var(--chapter-bg) 91%, transparent);
   box-shadow: none;
   border: 0;
   border-bottom: 1px solid var(--chapter-stroke);
