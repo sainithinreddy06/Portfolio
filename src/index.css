@@ -493,15 +493,15 @@ html.light #contact {
   overflow: hidden;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: .68;
+  opacity: .92;
 }
 #contact > .contact-handshake::before {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(100%, 1600px);
-  width: min(100%, 220cqh, 1600px);
+  width: min(116%, 1920px);
+  width: min(116%, 240cqh, 1920px);
   aspect-ratio: 520 / 346;
   background: url('/contact-reference.webp') center / 100% 100% no-repeat;
   clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
@@ -518,7 +518,7 @@ html.light #contact {
   height: 100%;
   display: block;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .62; }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .94; }
 html.light #contact > .contact-handshake::before { filter: none; }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child,
