@@ -64,7 +64,6 @@ export const ContactSection: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
             LET&apos;S BUILD SOMETHING WORTH SHIPPING.
           </h2>
-          <div className="border-b border-dashed border-[var(--border-subtle)] my-3 w-full" />
           <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
             I&apos;m open to meaningful engineering projects, collaborations and opportunities to build useful systems.
           </p>

@@ -502,13 +502,16 @@ html.light #contact {
   width: min(94%, 840px);
   aspect-ratio: 626 / 351;
   background: url('/contact-wireframe.webp') center / contain no-repeat;
-  filter: grayscale(1) contrast(1.65);
-  mask-image: radial-gradient(ellipse 72% 75% at center, #000 45%, transparent 100%);
+  filter: grayscale(1) brightness(.88) contrast(1.65);
+  /* Fade to zero at every image boundary, not just beyond its corners. */
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+              linear-gradient(to bottom, transparent, #000 20%, #000 84%, transparent);
+  mask-composite: intersect;
   transform: translate(-50%, -50%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
 html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .76; }
-html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast(1.65) invert(1); }
+html.light #contact > .contact-handshake::before { filter: grayscale(1) brightness(.88) contrast(1.65) invert(1); }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child {
   text-shadow: 0 1px 3px var(--chapter-bg);
