@@ -1530,18 +1530,18 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
 }
 html.light #work {
   --chapter-bg: var(--bg-primary);
-  --chapter-accent: #514198;
+  --chapter-accent: #365e60;
   --text-primary: #20212c;
   --text-secondary: #41434e;
   --text-muted: #555763;
-  --chapter-stroke: #a6a4b0;
+  --chapter-stroke: #a1afa9;
   background-color: var(--chapter-bg);
   background-image: none;
 }
 #work .work-spiral-stage { background: transparent; border: 0; border-radius: 0; }
 #work .work-spiral-sculpture { z-index: 0; }
-/* Preserve the exact Night smoke image, remapped to darker ink for Day mode. */
-html.light #work .work-spiral-sculpture { filter: invert(1) hue-rotate(180deg) saturate(.65) brightness(.82); }
+/* Day uses its own mineral-ink canvas palette, without colour inversion. */
+html.light #work .work-spiral-sculpture { filter: none; }
 #work .work-spiral-world { z-index: 1; }
 #work .work-spiral-tile .work-spiral-project,
 #work .work-spiral-static .work-spiral-project {
@@ -1574,7 +1574,7 @@ html.light #work .work-spiral-static .work-spiral-project {
 }
 html.light #work .work-spiral-project[data-active="true"] { border-color: #6752aa; }
 html.light #work .work-feature-copy p { text-shadow: 0 1px 5px var(--bg-primary); }
-html.light #work .work-feature-actions button { border-color: #7868b2; }
+html.light #work .work-feature-actions button { border-color: #64867e; }
 html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary: #41434e; background: #faf9f4; }
 @media (forced-colors: active) {
   #work, html.light #work { background: Canvas; --text-primary: CanvasText; --text-secondary: CanvasText; --text-muted: CanvasText; }

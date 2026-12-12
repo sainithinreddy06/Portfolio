@@ -27,6 +27,8 @@ export function WorkSculpture({ running }: { running: boolean }) {
       size: 0.65 + (i % 7) * 0.16,
     }));
     const palette = ['#b8c2cc', '#b8c2cc', '#e5e7eb', '#727d89', '#b8c2cc', '#59788c', '#b8c2cc', '#727d89', '#e5e7eb', '#c9aa78'];
+    const dayPalette = ['#526e79', '#64867e', '#a07b4c', '#526e79', '#64867e', '#3f5968', '#a47c66', '#526e79', '#64867e', '#b08e5c'];
+    let day = document.documentElement.classList.contains('light');
     let time = 0;
 
     // Bake irregular translucent vapor textures once; only composite them during animation.
@@ -71,8 +73,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
       return texture;
     });
     const fogTextures = makeFogTextures(fogColors);
+    let dayFogTextures: HTMLCanvasElement[] | undefined;
 
     const nightColors = ['#b8c2cc', '#727d89', '#c9aa78', '#59788c', '#b8c2cc'];
+
+    const dayColors = ['#547582', '#64867e', '#aa8051', '#476575', '#7e9b93'];
 
     const draw = (dt = 0) => {
       time += dt;
@@ -82,20 +87,24 @@ export function WorkSculpture({ running }: { running: boolean }) {
       const length = height * (mobile ? .74 : 1.12);
       const cy = height * (mobile ? .33 : .48);
       const cx = width / 2;
-      const colors = nightColors;
+      const colors = day ? dayColors : nightColors;
+      const pins = day ? dayPalette : palette;
+      const textures = day
+        ? (dayFogTextures ??= makeFogTextures([[90, 122, 138], [110, 147, 135], [177, 140, 96], [82, 112, 128], [149, 167, 156]]))
+        : fogTextures;
       const count = mobile ? 1000 : particles.length;
 
       // Both themes share the same vapor geometry and motion.
       {
-        context.globalCompositeOperation = 'screen';
+        context.globalCompositeOperation = day ? 'source-over' : 'screen';
         for (let i = 0; i < (mobile ? 9 : 16); i++) {
           const u = (i * .61803398875 + time * .025) % 1;
           const phase = i * 2.399963 + u * 12 - time * .4;
           const x = cx + Math.sin(phase) * Math.min(width * .27, radius * 2.15);
           const y = cy + (u - .5) * length;
           const size = Math.min(width * .48, radius * (2 + (i % 5) * .22));
-          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .30;
-          context.drawImage(fogTextures[i % fogTextures.length], x - size / 2, y - size * .65, size, size * 1.3);
+          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * (day ? .28 : .30);
+          context.drawImage(textures[i % textures.length], x - size / 2, y - size * .65, size, size * 1.3);
         }
         context.globalCompositeOperation = 'source-over';
       }
@@ -148,7 +157,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
             }
             context.stroke();
             if (fiber === 0 || side === 1) {
-              context.strokeStyle = '#e5e7eb';
+              context.strokeStyle = day ? '#405e6c' : '#e5e7eb';
               context.lineWidth = .55;
               context.globalAlpha = .65;
               context.stroke();
@@ -175,7 +184,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
         const d = Math.hypot(dx, dy);
         const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
         const fade = Math.min(1, u * 10, (1 - u) * 10);
-        context.fillStyle = palette[i % palette.length];
+        context.fillStyle = pins[i % pins.length];
         context.globalAlpha = fade * .68 * (p.escape ? .76 : 1);
         const size = p.size * .85;
         const px = x + dx * offset, py = y + dy * offset;
@@ -221,6 +230,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
       pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     };
     const leave = () => { pointer = null; };
+    const themeObserver = new MutationObserver(() => {
+      day = document.documentElement.classList.contains('light');
+      draw();
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
@@ -239,6 +253,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       playback.current = () => {};
       cancelAnimationFrame(frame);
       observer.disconnect();
+      themeObserver.disconnect();
       visibility?.disconnect();
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerleave', leave);
