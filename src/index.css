@@ -495,6 +495,7 @@ html.light #contact {
   mix-blend-mode: screen;
   opacity: .92;
 }
+.contact-art-filter { position: absolute; width: 0; height: 0; overflow: hidden; }
 #contact > .contact-handshake::before {
   content: "";
   position: absolute;
@@ -505,15 +506,15 @@ html.light #contact {
   aspect-ratio: 520 / 346;
   background: url('/contact-reference.webp') center / 100% 100% no-repeat;
   clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
-  filter: invert(1) contrast(1.12) sepia(.25) saturate(1.25) hue-rotate(145deg);
+  filter: url("#contact-art-sharpen") invert(1) contrast(1.16) sepia(.25) saturate(1.25) hue-rotate(145deg);
   transform: translate(-50%, -56%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .96; }
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .98; }
 html.light #contact > .contact-handshake::before {
   width: min(110%, 1760px);
   width: min(110%, 220cqh, 1760px);
-  filter: contrast(1.12);
+  filter: url("#contact-art-sharpen") contrast(1.15);
 }
 #contact > div { position: relative; z-index: 1; }
 #contact > div > div:first-child,
