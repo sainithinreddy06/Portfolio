@@ -468,13 +468,14 @@ html.light #resume {
 }
 #resume :is(a, button):focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 3px; }
 
-/* 08 / Contact: use the supplied handshake artwork rather than redraw it. */
+/* 08 / Contact: original handshake on an uncluttered, continuous background. */
 #contact {
   position: relative;
   isolation: isolate;
   overflow: clip;
   --chapter-bg: #10171e;
   --chapter-accent: #b1d8df;
+  --contact-art-space: clamp(10rem, 24vw, 18rem);
 }
 html.light #contact {
   --chapter-bg: #f7f7f5;
@@ -483,48 +484,37 @@ html.light #contact {
   --text-secondary: #34434a;
   --text-muted: #4c5b61;
 }
-/* A section-sized decorative layer; the original artwork keeps its aspect ratio. */
+/* Keep the clasp in the open space beneath the content instead of under the links. */
 #contact > .contact-handshake {
   position: absolute;
   inset: 0;
   display: block;
-  container-type: size;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: .92;
+  opacity: .86;
 }
-.contact-art-filter { position: absolute; width: 0; height: 0; overflow: hidden; }
 #contact > .contact-handshake::before {
   content: "";
   position: absolute;
-  top: 50%;
   left: 50%;
-  width: min(110%, 1760px);
-  width: min(110%, 220cqh, 1760px);
+  bottom: calc(var(--contact-art-space) * -.37);
+  width: min(96%, 1000px);
   aspect-ratio: 520 / 346;
   background: url('/contact-reference.webp') center / 100% 100% no-repeat;
   clip-path: polygon(0 26%, 34% 26%, 34% 40%, 66% 40%, 66% 26%, 100% 26%, 100% 86%, 0 86%);
-  filter: url("#contact-art-sharpen") invert(1) contrast(1.16) sepia(.25) saturate(1.25) hue-rotate(145deg);
-  transform: translate(-50%, -56%);
+  filter: grayscale(1) invert(1) contrast(1.04) sepia(.16) saturate(1.35) hue-rotate(145deg);
+  transform: translateX(-50%);
   animation: contact-art-drift 12s ease-in-out infinite paused;
 }
-html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .98; }
-html.light #contact > .contact-handshake::before {
-  width: min(110%, 1760px);
-  width: min(110%, 220cqh, 1760px);
-  filter: url("#contact-art-sharpen") contrast(1.15);
-}
-#contact > div { position: relative; z-index: 1; }
-#contact > div > div:first-child,
-#contact > div > .grid > div > div:first-child {
-  text-shadow: 0 0 5px var(--chapter-bg), 0 0 12px var(--chapter-bg), 0 0 18px var(--chapter-bg);
-}
+html.light #contact > .contact-handshake { mix-blend-mode: multiply; opacity: .88; }
+html.light #contact > .contact-handshake::before { filter: grayscale(1) contrast(1.04); }
+#contact > div { position: relative; z-index: 1; padding-bottom: var(--contact-art-space); }
 #contact[data-handshake-motion="true"] > .contact-handshake::before { animation-play-state: running; }
 @keyframes contact-art-drift {
-  0%,100% { transform: translate(-50%, -56%) translateY(2px); }
-  50% { transform: translate(-50%, -56%) translateY(-5px); }
+  0%,100% { transform: translate(-50%, 2px); }
+  50% { transform: translate(-50%, -3px); }
 }
 .contact-motion-toggle {
   display: inline-flex;
@@ -535,12 +525,17 @@ html.light #contact > .contact-handshake::before {
   text-decoration: underline;
   text-underline-offset: .25em;
 }
+@media (max-width: 600px) {
+  #contact { --contact-art-space: clamp(7rem, 34vw, 13rem); }
+}
 @media (prefers-reduced-motion: reduce) {
   #contact > .contact-handshake::before { animation: none; }
   .contact-motion-toggle { display: none; }
 }
 @media (forced-colors: active) {
   #contact .contact-handshake, .contact-motion-toggle { display: none; }
+  #contact { --contact-art-space: 0px; }
+  #contact > div { padding-bottom: 0; }
 }
 
 /* 08 / Closing directory: a bold headline and direct, flat communication rows. */
@@ -564,7 +559,7 @@ html.light #contact > .contact-handshake::before {
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: color-mix(in srgb, var(--chapter-bg) 78%, transparent);
+  background: color-mix(in srgb, var(--chapter-bg) 94%, transparent);
   box-shadow: none;
   border: 0;
   border-bottom: 1px solid var(--chapter-stroke);

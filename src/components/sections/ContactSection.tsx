@@ -48,17 +48,7 @@ export const ContactSection: React.FC = () => {
       aria-label="Contact Sai Nithin Reddy"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] border-b border-[var(--border-subtle)]"
     >
-      <span className="contact-handshake" aria-hidden="true">
-        <svg className="contact-art-filter" width="0" height="0" focusable="false" aria-hidden="true">
-          <defs>
-            {/* Unsharp mask enhances existing facet edges without changing the hand geometry. */}
-            <filter id="contact-art-sharpen" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="soft" />
-              <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k1="0" k2="2.6" k3="-1.6" k4="0" />
-            </filter>
-          </defs>
-        </svg>
-      </span>
+      <span className="contact-handshake" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
           <EngineeringModeBadge
