@@ -1191,11 +1191,16 @@ html.light .architecture-film { --scene-edge:#63717b; --scene-top:#e4e7e4; --sce
 html.light #architecture {
   background: #f7f6f2;
   --chapter-bg: #f7f6f2;
-  --chapter-accent: #365f70;
-  --circuit-line: #718590;
-  --circuit-signal: #167b89;
-  --circuit-chip: #d8e2e4;
+  --chapter-accent: #244654;
+  --text-primary: #151c23;
+  --text-secondary: #333e49;
+  --text-muted: #46515c;
+  --accent-primary: #40307f;
+  --circuit-line: #405663;
+  --circuit-signal: #075c69;
+  --circuit-chip: #a7bac1;
 }
+html.light #architecture .architecture-circuit-lines { opacity: .53; }
 #architecture > .architecture-circuit-background {
   position: absolute;
   inset: 0;
