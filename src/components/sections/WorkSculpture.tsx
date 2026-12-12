@@ -71,7 +71,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     });
 
     let light = document.documentElement.classList.contains('light');
-    const dayColors = ['#00a4d7', '#5344bd', '#a32a9c', '#e89913'];
+    const dayColors = ['#007fa8', '#5945ba', '#a52b91', '#b8790b'];
     const nightColors = ['#39e4ff', '#9262ff', '#f747e7', '#38b8ff'];
 
     const draw = (dt = 0) => {
@@ -83,6 +83,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       const cy = height * (mobile ? .33 : .48);
       const cx = width / 2;
       const colors = light ? dayColors : nightColors;
+      const silkRadius = light ? Math.min(width * (mobile ? .31 : .21), height * .34, 290) : radius;
       const count = mobile ? 1000 : particles.length;
 
       // Night vapor is a restrained halo behind the luminous filaments.
@@ -100,20 +101,33 @@ export function WorkSculpture({ running }: { running: boolean }) {
         context.globalCompositeOperation = 'source-over';
       }
 
+      // Soft ink-like vapor gives the Day ribbons depth without washing out the page.
+      if (light) {
+        for (let i = 0; i < (mobile ? 6 : 11); i++) {
+          const u = (i * .61803398875 + time * .022) % 1;
+          const phase = u * 10 + i * 2.4 - time * .32;
+          const x = cx + Math.sin(phase) * silkRadius * .85;
+          const y = cy + (u - .5) * length;
+          const size = silkRadius * (1.4 + (i % 4) * .22);
+          context.globalAlpha = Math.min(1, u * 8, (1 - u) * 8) * .19;
+          context.drawImage(fogTextures[i % fogTextures.length], x - size / 2, y - size * .65, size, size * 1.3);
+        }
+      }
+
       // Continuous silk sheets in Day mode; curling smoke membranes in Night mode.
-      const strands = mobile ? 4 : 5;
+      const strands = light ? 4 : (mobile ? 4 : 5);
       const samples = 110;
       for (let strand = 0; strand < strands; strand++) {
         const color = colors[strand % colors.length];
         const points = Array.from({ length: samples + 1 }, (_, i) => {
           const u = i / samples;
-          const phase = u * (light ? 15 : 21) - time * .7 + strand * 1.9;
+          const phase = u * (light ? 11.5 : 21) - time * (light ? .48 : .7) + strand * 1.9;
           const curl = Math.sin(phase + .55 * Math.sin(u * 9 - time * .6));
-          const center = cx + radius * (curl * (light ? .59 : .4) + .13 * Math.sin(u * 30 + strand));
+          const center = cx + silkRadius * (curl * (light ? .76 : .4) + (light ? .08 : .13) * Math.sin(u * 30 + strand));
           const twist = Math.cos(phase * .85 + strand * .5);
-          const edge = radius * (light ? .36 : .28) * (.13 + .87 * Math.abs(twist));
+          const edge = silkRadius * (light ? .40 : .28) * (.13 + .87 * Math.abs(twist));
           const spread = light ? 1 : .55 + .75 * Math.pow(Math.sin(u * 19 - time + strand), 2);
-          return { x: center, y: cy + (u - .5) * length + (!light ? Math.sin(phase * 1.25) * radius * .26 : 0), w: edge * spread };
+          return { x: center, y: cy + (u - .5) * length + (!light ? Math.sin(phase * 1.25) * radius * .26 : Math.sin(phase) * silkRadius * .09), w: edge * spread };
         });
         const trace = (side: number) => {
           context.beginPath();
@@ -128,16 +142,22 @@ export function WorkSculpture({ running }: { running: boolean }) {
         points.forEach((p, i) => i === 0 ? context.moveTo(p.x - p.w, p.y) : context.lineTo(p.x - p.w, p.y));
         for (let i = points.length - 1; i >= 0; i--) context.lineTo(points[i].x + points[i].w, points[i].y);
         context.closePath();
-        context.fillStyle = color;
-        context.globalAlpha = light ? .23 : .095;
+        if (light) {
+          const fill = context.createLinearGradient(cx - silkRadius, 0, cx + silkRadius, 0);
+          fill.addColorStop(0, color);
+          fill.addColorStop(.48, '#ffffff');
+          fill.addColorStop(1, color);
+          context.fillStyle = fill;
+        } else context.fillStyle = color;
+        context.globalAlpha = light ? .36 : .095;
         context.fill();
 
-        for (let fiber = 0; fiber < (light ? 17 : 9); fiber++) {
-          const side = -1 + fiber * 2 / (light ? 16 : 8);
+        for (let fiber = 0; fiber < (light ? 25 : 9); fiber++) {
+          const side = -1 + fiber * 2 / (light ? 24 : 8);
           trace(side);
           context.strokeStyle = color;
-          context.lineWidth = fiber === 0 || side === 1 ? (light ? 1.5 : 1.8) : .65;
-          context.globalAlpha = light ? .37 : .28;
+          context.lineWidth = fiber === 0 || side === 1 ? (light ? 1.15 : 1.8) : (light ? .45 : .65);
+          context.globalAlpha = light ? (fiber % 4 === 0 ? .52 : .25) : .28;
           if (!light && (fiber === 0 || side === 1)) {
             context.lineWidth = 5;
             context.globalAlpha = .10;
@@ -174,14 +194,14 @@ export function WorkSculpture({ running }: { running: boolean }) {
         const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
         const fade = Math.min(1, u * 10, (1 - u) * 10);
         context.fillStyle = light ? colors[i % colors.length] : palette[i % palette.length];
-        context.globalAlpha = fade * (light ? .38 : .76) * (p.escape ? .76 : 1);
-        const size = p.size * (light ? .65 : .85);
+        context.globalAlpha = fade * (light ? .57 : .76) * (p.escape ? .76 : 1);
+        const size = p.size * (light ? .82 : .85);
         const px = x + dx * offset, py = y + dy * offset;
         if (i % 9 === 0) {
           context.strokeStyle = context.fillStyle;
           context.lineWidth = Math.max(.55, size * .6);
           context.beginPath();
-          context.moveTo(px - (p.escape ? p.side * 4 * Math.cos(Math.PI * u) : 0), py - (light ? 10 : 4));
+          context.moveTo(px - (p.escape ? p.side * 4 * Math.cos(Math.PI * u) : 0), py - (light ? 7 + p.spread * 14 : 4));
           context.lineTo(px, py);
           context.stroke();
         }
