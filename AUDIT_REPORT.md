@@ -12,7 +12,7 @@ Use AGENTS.md throughout. Each phase records reproduction, implementation, tests
 |---|---|---|---|
 | 01 | Inventory, baseline, urgent hardening | Map, PR, CI, visual comparison and risk register below | Audited, release gated |
 | 02 | Spacing, sizing and alignment | Responsive measurements, screenshots and browser regression checks below | Complete |
-| 03 | Security, integrity, API and session boundaries | Reconcile P0 alerts, asset visibility, auth, origin, quota, input and error regressions | Pending |
+| 03 | Design consistency and usability | Navigation, feedback, matte surfaces, both themes | Implemented · manual coverage partial |
 | 04 | Supabase and recovery | Disposable migration, competing writes, recovery drills | Pending |
 | 05 | Components and TypeScript | Dependency diff, type checks and contract tests | Pending |
 | 06 | Layout and spacing | Short, wide and zoomed screenshots | Pending |
@@ -46,6 +46,23 @@ The browser sweep covered header, eight home sections and footer at 320, 390, 76
 
 **Limits.** Chromium emulation only. No physical device, exhaustive authenticated editor state review or production writes. The Vercel preview returned a host 404 on direct /admin and displayed a cached-data warning. Secondary-route checks used the Express build. A floating preview control was outside the app's fixed elements and was left unchanged. Revert the Phase 2 diff after be719487 on this branch to roll back. Keep the screenshot workflow from Phase 1.
 
+## Phase 3 · UI consistency and interaction feedback · 13 December 2026
+
+The owner specified design and usability for this phase. The provisional security review (alerts, asset visibility, auth, origin, quota, input and error handling) remains a release gate. No P0 is closed by visual testing.
+
+- **P2-04** — Opening /#work could leave the introduction visible. Home now focuses the destination after the route mounts, clears the fixed header by 76px and respects reduced motion. Hero, index and search share router navigation. Test direct entry, Privacy → Contact and browser Back.
+- **P2** — Work could suggest that a failed refresh succeeded. Public refresh reads published content only. A failed request keeps the saved list and offers Retry. Admin sync stays separate. Removed the stale grade from search. The preview showed the fallback in both themes, so fresh production data remains unverified.
+- **P2** — Search was easy to miss without a keyboard. Added Search to the index and footer, improved selection and focus visibility, trimmed mobile metadata and added examples plus a clear action that restores focus. Resume modes expose selection and compact PDF controls. Unavailable actions are hidden in the resume section.
+- **P3** — Replaced prominent blur and heavy overlay shadows with matte surfaces and existing theme borders. Preserved display type, mono labels, Lucide icons, intentional radii, spiral, particles, posters and contact artwork. Kept existing page-specific proportions and form styles. Admin notices announce outcomes, have named dismiss controls and share one cleanup timer. The error boundary offers reload.
+
+### Evidence and limits
+
+Manual mobile preview checks included the Work destination, day/night fallback, index, empty search and structured resume. Automated browser coverage includes landing sections, contact, footer, dialogs, project details, case-study routing, legal pages, missing route and admin. Authenticated editor checks use disposable data. Screenshots are samples. Individual hover, disabled, transient error and authenticated editing states were not all visually inspected. No physical-device or production write tests.
+
+Rollback by reverting Phase 3 changes after fd16d7f on the audit branch. No migration or new dependency.
+
+[CI cce360fa](https://github.com/sainithinreddy06/Portfolio/actions/runs/49144191332) passed 62 tests, 56 theme/viewport/route checks, five case studies, editor and accessibility checks. CodeQL passed. [122 screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49144191332/artifacts/16688469185) have limited retention. Initial network-idle timeout resolved by waiting for the destination itself. Mobile lab sample measured FCP 0.91s, LCP 3.47s, CLS 0 and blocking time 644ms. Carry loading and main-thread performance forward.
+
 ## Findings and decisions
 
 P0 Critical blocks release pending triage. P1 High needs correction before release. P2 Medium affects reliability, access or speed. P3 Low covers maintainability. Scanner severity indicates review priority, not proof of exploitation.
@@ -60,7 +77,7 @@ P0 Critical blocks release pending triage. P1 High needs correction before relea
 | P2-01 | Production 1280×720 clipped the wrapped GitHub Repo action below the Work stage. Fixed percentage top competed with variable copy height. | Bottom-anchor the details with 1rem clearance, preserving artwork and action order. Preview screenshot showed all three actions. Added bounds check in both themes. |
 | P2-02 | Mobile LCP above 2.5 s in both lab runs. Blocking time varied substantially. Render presented its wake screen first. | Measure cold start independently, profile homepage work and repeat runs before attributing a regression. |
 | P2-03 | Three Medium redirect findings #11, #15, #16. Dependabot alerts disabled despite update config. | Review signed redirect destinations, enable alert monitoring only with approval. Secret scanning showed 0 open and 0 closed. |
-| P2-04 | Direct preview /#work retained the hash but showed Hero in the captured frame. | Verify after lazy mount and back/forward navigation. Button navigation worked on Render. |
+| P2-04 | Direct preview /#work retained the hash but showed Hero in the captured frame. | Fixed on audit branch in Phase 3. Direct entry and return navigation tested. |
 | P3-01 | server.ts combines middleware, endpoints, metadata and startup. AdminPage combines editing and asset flows. Work rules override earlier declarations. | Separate only when changing a tested boundary. Avoid wholesale rewrites. |
 | P3-02 | Optional pdf-parse import is absent from manifest. Static public sitemap overlaps Express generation. README tree omits current scene modules. | Check extraction fidelity and sitemap parity before removing fallback paths. No runtime dependency proved unused. |
 
