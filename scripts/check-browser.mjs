@@ -264,6 +264,43 @@ try {
       contained: buttons.every(b => b.getBoundingClientRect().right <= rect.right + 1) };
   });
   assert.deepEqual(controls, { width: 576, height: 324, rows: 1, contained: true });
+  const sizes = [
+    [320,568],[360,800],[375,667],[390,844],[414,896],[480,854],[600,960],[768,1024],
+    [820,1180],[1024,1366],[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080],[2560,1080],
+    [568,320],[667,375],[844,390],[1024,768],[1180,820],[390,640],[390,360],
+  ];
+  const issues = new Map();
+  async function sweep(tab, label, selector = 'header,main,footer') {
+    await tab.evaluate(() => document.fonts.ready.then(() => undefined));
+    for (const [width,height] of sizes) {
+      await tab.setViewport({ width, height });
+      const problems = await tab.evaluate(selector => {
+        const found = new Set();
+        if (document.documentElement.scrollWidth > innerWidth) found.add('page');
+        for (const root of document.querySelectorAll(selector)) {
+          if (root.scrollWidth > root.clientWidth + 2) found.add(root.tagName);
+          for (const el of root.querySelectorAll('h1,h2,h3,p,a,button,input,textarea,select,video')) {
+            if (!el.offsetWidth || el.closest('[aria-hidden="true"],.work-spiral-tile,.sr-only')) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.right > innerWidth + 2 || rect.left < -2)
+              found.add(el.tagName + '.' + String(el.className).slice(0,22));
+          }
+        }
+        return [...found];
+      }, selector);
+      for (const problem of problems) {
+        const key = label + ' ' + problem;
+        if (!issues.has(key)) issues.set(key, new Set());
+        issues.get(key).add(width);
+      }
+      if (process.env.PORTFOLIO_SCREENSHOTS && ['day/','night/'].includes(label) && [320,844,2560].includes(width))
+        await tab.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, label.slice(0,-1) + '-' + width + '-intro.png') });
+    }
+    console.log('Responsive', label, sizes.length);
+  }
+  await mediaPage.$eval('.project-video-controls', bar => bar.parentElement.style.removeProperty('width'));
+  assert.ok(await mediaPage.$eval('video', video => video.playsInline));
+  await sweep(mediaPage, 'video', 'dialog[open]');
   await mediaPage.close();
 
   const sitemap = await (await fetch(origin + '/sitemap.xml')).text();
@@ -296,6 +333,17 @@ try {
   assert.equal(await page.$eval('meta[name="robots"]', el => el.content), 'noindex');
   console.log(studies.length, 'sitemap case studies, return navigation and social preview passed');
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const mode of ['day','night']) {
+    await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
+    for (const route of ['/', ...legalPaths, ...studies.map(url => url.pathname), '/admin', '/missing']) {
+      await page.goto(origin + route, { waitUntil: 'load' });
+      await page.waitForSelector('main h1');
+      if (route === '/') await page.waitForSelector('.work-feature-actions a');
+      await sweep(page, mode + route);
+    }
+  }
+  await page.setViewport({ width: 1365, height: 820 });
   await page.goto(origin + '/admin', { waitUntil: 'networkidle2' });
   await page.type('#admin-email', 'editor@example.invalid');
   await page.type('#admin-password', 'fixture-password');
@@ -316,9 +364,12 @@ try {
       await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
       await page.reload({ waitUntil: 'networkidle2' });
       await page.waitForSelector('a[href="/resume.pdf"]');
+      await sweep(page, mode + '-editor');
+      await page.setViewport({ width: 1365, height: 820 });
       await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, mode + '-fixture-editor.png') });
     }
   }
+  for (const [key,widths] of issues) console.log('Bounds', key, [...widths].join(','));
   console.log('Authenticated resume editor passed');
   assert.deepEqual(errors, []);
   const { lhr } = await lighthouse(origin, {
