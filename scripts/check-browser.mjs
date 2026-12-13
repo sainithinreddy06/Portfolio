@@ -169,7 +169,7 @@ try {
       console.log(theme, width, route, 'passed');
     }
   }
-  await page.goto(origin + '/#work', { waitUntil: 'networkidle2' });
+  await page.goto(origin + '/#work', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.activeElement?.id === 'work', { timeout: 5000 });
   assert.ok(await page.$eval('#work', el => Math.abs(el.getBoundingClientRect().top - 76) < 8));
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
@@ -177,7 +177,7 @@ try {
   await page.click('[aria-label="Open index menu"]');
   await page.click('[aria-label="Site Index Navigation"] nav button:last-child');
   await page.waitForFunction(() => location.hash === '#contact' && document.activeElement?.id === 'contact', { timeout: 5000 });
-  await page.goBack({ waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => history.back());
   await page.waitForSelector('#legal-heading');
   // Exercise the production cursor CSS across actual overlays and native controls.
   await page.setViewport({ width: 1365, height: 820 });
