@@ -54,10 +54,16 @@ try {
   await page.waitForSelector('html.light');
   await page.reload({ waitUntil: 'networkidle2' });
   assert.ok(await page.$eval('html', el => el.classList.contains('light')), 'Day preference must persist');
+  const legalPaths = await page.$eval('footer nav a', links => links.map(link => link.pathname));
+  assert.ok(legalPaths.length);
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => localStorage.setItem('sai_nithin_theme_pref', theme === 'light' ? 'day' : 'night'), theme);
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
-    for (const [route, width] of [['/', 390], ['/', 820], ['/', 1280], ['/', 1365], ['/work/pravaah', 390], ['/admin', 390], ['/missing', 390]]) {
+    const layouts = [390, 820, 1280, 1365].map(width => ['/', width]);
+    for (const path of ['/work/pravaah', '/admin', '/missing', ...legalPaths]) {
+      for (const width of [390, 820, 1280]) layouts.push([path, width]);
+    }
+    for (const [route, width] of layouts) {
       await page.setViewport({ width, height: width === 1280 ? 720 : width === 820 ? 1024 : 820 });
       const capture = async label => {
         const folder = process.env.PORTFOLIO_SCREENSHOTS;
@@ -95,8 +101,18 @@ try {
           });
         });
         assert.ok(fits, 'Work actions clipped at ' + width);
+        const bounds = await page.evaluate(() => {
+          const rect = selector => document.querySelector(selector).getBoundingClientRect();
+          return {
+            portrait: rect('#hero picture img').right <= document.documentElement.clientWidth,
+            separated: innerWidth >= 1024 || rect('.work-spiral-viewport').bottom <= rect('.work-feature-details').top,
+            footer: [...document.querySelectorAll('footer a, footer button')].every(el =>
+              !el.getClientRects().length || el.getBoundingClientRect().height >= 44),
+          };
+        });
+        assert.deepEqual(bounds, { portrait: true, separated: true, footer: true }, theme + ' ' + width);
       }
-      await checkAccessibility(page, [theme, width, route].join(' '));
+      if (route === '/' || width === 390) await checkAccessibility(page, [theme, width, route].join(' '));
       if (route === '/') {
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#main-content');
