@@ -54,7 +54,7 @@ try {
   await page.waitForSelector('html.light');
   await page.reload({ waitUntil: 'networkidle2' });
   assert.ok(await page.$eval('html', el => el.classList.contains('light')), 'Day preference must persist');
-  const legalPaths = await page.$eval('footer nav a', links => links.map(link => link.pathname));
+  const legalPaths = await page.$$eval('footer nav a', links => links.map(link => link.pathname));
   assert.ok(legalPaths.length);
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => localStorage.setItem('sai_nithin_theme_pref', theme === 'light' ? 'day' : 'night'), theme);
@@ -72,7 +72,7 @@ try {
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
       };
-      const navigation = await page.goto(origin + route, { waitUntil: 'networkidle2' });
+      const navigation = await page.goto(origin + route, { waitUntil: route === '/' ? 'networkidle2' : 'load' });
       assert.equal(navigation.status(), route === '/missing' ? 404 : 200);
       await page.waitForSelector('main h1');
       assert.ok(await page.$eval('html', (el, theme) => el.classList.contains(theme), theme), 'Requested theme must be active');
@@ -105,7 +105,9 @@ try {
           const rect = selector => document.querySelector(selector).getBoundingClientRect();
           return {
             portrait: rect('#hero picture img').right <= document.documentElement.clientWidth,
-            separated: innerWidth >= 1024 || rect('.work-spiral-viewport').bottom <= rect('.work-feature-details').top,
+            separated: innerWidth >= 1024
+              ? rect('.work-spiral-viewport').left >= rect('.work-feature-details').right + 15
+              : rect('.work-spiral-viewport').bottom <= rect('.work-feature-details').top + 0.5,
             footer: [...document.querySelectorAll('footer a, footer button')].every(el =>
               !el.getClientRects().length || el.getBoundingClientRect().height >= 44),
           };
