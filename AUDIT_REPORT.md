@@ -11,8 +11,8 @@ Use AGENTS.md throughout. Each phase records reproduction, implementation, tests
 | Phase | Scope | Exit evidence | State |
 |---|---|---|---|
 | 01 | Inventory, baseline, urgent hardening | Map, PR, CI, visual comparison and risk register below | Audited, release gated |
-| 02 | Security and integrity | Reconcile P0 alerts against fresh scan and verify private asset ownership | Pending |
-| 03 | API and session boundaries | Auth, origin, quota, input and error regressions | Pending |
+| 02 | Spacing, sizing and alignment | Responsive measurements, screenshots and browser regression checks below | Complete |
+| 03 | Security, integrity, API and session boundaries | Reconcile P0 alerts, asset visibility, auth, origin, quota, input and error regressions | Pending |
 | 04 | Supabase and recovery | Disposable migration, competing writes, recovery drills | Pending |
 | 05 | Components and TypeScript | Dependency diff, type checks and contract tests | Pending |
 | 06 | Layout and spacing | Short, wide and zoomed screenshots | Pending |
@@ -26,6 +26,25 @@ Use AGENTS.md throughout. Each phase records reproduction, implementation, tests
 | 14 | Discovery and privacy | Metadata, sitemap, policies, consent and embeds | Pending |
 | 15 | CI and deployment parity | Fresh checks and preview API verification | Pending |
 | 16 | Release review | Re-test all findings, record remaining risk and await owner approval | Pending |
+
+## Phase 2 · Visual spacing and proportions · 13 December 2026
+
+The owner's Phase 2 brief supersedes the provisional sequence. Security issues P0-01 and P0-02 remain release gates. All work stays on PR #55. No production edits.
+
+| Observed before | Adjustment | Verification |
+|---|---|---|
+| P2-05 · At 820px the 340px portrait reached x830 in an 814px content area. Hero and nav gutters differed from later sections. | Constrain picture and image by their parent, retain the original aspect ratio and size caps. Share the 16–32px responsive inset. | Portrait measured 300×366 ending at x790. Hero CTA heights match at 44px. |
+| P2-06 · Poster edges crossed the copy and Case Study link on desktop and tablet. | Give the rotating scene its own clipped viewport. Keep a 16px gap beside the details on desktop and a 12px gap above them below 1024px. Scale the active poster using both available width and height. | At 1280×720 the details end at x330 and the scene starts at x346. At 820×1024 the scene ends at y738 and copy starts at y750. Verified mobile dialog, wrapping and close control. Only the decorative orbit can crop at the edges. |
+| P2-07 · Index header and engineering switch wrapped awkwardly at 320px. Footer icons measured 16px. | Compact header spacing, allow separate header rows and multiline labels, bound the palette by dynamic viewport height. Stack the footer through tablet and expand action targets. | Checked 320px index, keyboard dismissal, focus return and footer control heights. |
+| P2-08 · Tablet handshake intersected body copy and contact rows. | Reposition and cap the artwork in the 768–1023px range. | Day preview at 820px shows the illustration above the description. Contact action rows remain aligned. |
+| P2-09 · At 1365×820 the published PRAVAAH player was 576×324 with desktop controls wrapped onto two lines. | Size the control row by available player width. Remove redundant project title in compact controls and reduce gaps while retaining the buttons. | Live baseline playback confirmed on desktop and at 390px (331×186 video). Updated control layout tested in the compiled dialog with media requests blocked. |
+| P3-03 · Login input, password reveal and submit had different heights. | Use 44px minimum targets and reserve 48px for password visibility. | Sign-in layout captured in both themes. Existing disposable admin session test retained. |
+
+**Evidence.** [Before screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49142135624/artifacts/16687139089) use the Phase 1 application and expanded capture script. [After screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49142859860/artifacts/16688805809) include 104 images. [CI on 845c4785](https://github.com/sainithinreddy06/Portfolio/actions/runs/49142859860) passed 62 tests, typecheck, lint, audit, build, database and browser checks. [CodeQL](https://github.com/sainithinreddy06/Portfolio/actions/runs/49142859834) passed. Mobile lab CLS was 0 and LCP 3.27 s. Both archives are fixture renders retained for seven days. Compare matching theme, width and view filenames. Motion phase and selected items can differ.
+
+The browser sweep covered header, eight home sections and footer at 320, 390, 768, 820, 1024, 1280 and approximately 1365 CSS pixels in both themes. No offscreen or intersecting control boxes among 46–51 visible links, buttons and fields per layout, excluding rotated posters checked separately. CI checks 56 route/theme/viewport combinations, including all five legal paths, sign-in, missing page and PRAVAAH. It also navigates all five sitemap studies. Axe runs on all home widths and the 390px secondary routes. Tests check the portrait, gallery separation, action bounds, footer and player geometry. Editorial spacing in About, Engineering, Architecture, Experience and Resume was retained.
+
+**Limits.** Chromium emulation only. No physical device, exhaustive authenticated editor state review or production writes. The Vercel preview returned a host 404 on direct /admin and displayed a cached-data warning. Secondary-route checks used the Express build. A floating preview control was outside the app's fixed elements and was left unchanged. Revert the Phase 2 diff after be719487 on this branch to roll back. Keep the screenshot workflow from Phase 1.
 
 ## Findings and decisions
 
