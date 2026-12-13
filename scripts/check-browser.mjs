@@ -276,6 +276,14 @@ try {
       await tab.setViewport({ width, height });
       const problems = await tab.evaluate(selector => {
         const found = new Set();
+        const stage = document.querySelector('.work-spiral-stage');
+        if (stage && selector === 'header,main,footer') {
+          const frame = stage.getBoundingClientRect();
+          const gallery = stage.querySelector('.work-spiral-viewport').getBoundingClientRect();
+          const info = stage.querySelector('.work-feature-details').getBoundingClientRect();
+          if (info.bottom > frame.bottom + 1 || info.top < frame.top ||
+              (gallery.bottom > info.top + 1 && gallery.left < info.right - 1)) found.add('gallery');
+        }
         if (document.documentElement.scrollWidth > innerWidth) found.add('page');
         for (const root of document.querySelectorAll(selector)) {
           if (root.scrollWidth > root.clientWidth + 2) found.add(root.tagName);
@@ -333,7 +341,6 @@ try {
   assert.equal(await page.$eval('meta[name="robots"]', el => el.content), 'noindex');
   console.log(studies.length, 'sitemap case studies, return navigation and social preview passed');
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   for (const mode of ['day','night']) {
     await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
     for (const route of ['/', ...legalPaths, ...studies.map(url => url.pathname), '/admin', '/missing']) {
@@ -341,6 +348,11 @@ try {
       await page.waitForSelector('main h1');
       if (route === '/') await page.waitForSelector('.work-feature-actions a');
       await sweep(page, mode + route);
+      if (route === '/') {
+        await page.click('[aria-label="Open index menu"]');
+        await page.waitForSelector('[aria-label="Site Index Navigation"] nav');
+        await sweep(page, mode + '-index', '[aria-label="Site Index Navigation"]');
+      }
     }
   }
   await page.setViewport({ width: 1365, height: 820 });
