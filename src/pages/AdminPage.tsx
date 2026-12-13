@@ -881,7 +881,7 @@ export const AdminPage: React.FC = () => {
                 autoComplete="username"
                 aria-invalid={Boolean(authError)}
                 aria-describedby={authError ? 'admin-auth-error' : undefined}
-                className="w-full px-3 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="min-h-11 w-full px-3 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
               />
             </div>
             <div>
@@ -902,13 +902,13 @@ export const AdminPage: React.FC = () => {
                   autoComplete="current-password"
                   aria-invalid={Boolean(authError)}
                   aria-describedby={authError ? 'admin-auth-error' : undefined}
-                  className="w-full px-3 py-2.5 pr-10 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                  className="min-h-11 w-full px-3 py-2.5 pr-12 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 grid size-11 place-items-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -918,7 +918,7 @@ export const AdminPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoggingIn || !emailInput.trim() || !passwordInput}
-                className="w-full py-2.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] font-mono text-xs tracking-wider uppercase font-semibold transition-opacity hover:opacity-90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs"
+                className="min-h-11 w-full py-2.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] font-mono text-xs tracking-wider uppercase font-semibold transition-opacity hover:opacity-90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs"
               >
                 {isLoggingIn ? (
                   <>
