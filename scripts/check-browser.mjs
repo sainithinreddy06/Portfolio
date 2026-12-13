@@ -301,6 +301,8 @@ try {
         if (!issues.has(key)) issues.set(key, new Set());
         issues.get(key).add(width);
       }
+      if (process.env.PORTFOLIO_SCREENSHOTS && label.endsWith('-editor') && width === 320)
+        await tab.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, label + '-320.png') });
       if (process.env.PORTFOLIO_SCREENSHOTS && ['day/','night/'].includes(label) && [320,844,2560].includes(width))
         await tab.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, label.slice(0,-1) + '-' + width + '-intro.png') });
     }
@@ -391,9 +393,17 @@ try {
       await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
       await page.reload({ waitUntil: 'networkidle2' });
       await page.waitForSelector('a[href="/resume.pdf"]');
-      await sweep(page, mode + '-editor');
-      await page.setViewport({ width: 1365, height: 820 });
       await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, mode + '-fixture-editor.png') });
+      await sweep(page, mode + '-editor');
+      for (const name of ['Profile Photo', 'Projects Archive', 'GitHub Sync', 'Profile Data', 'Backup & Export']) {
+        await page.evaluate(name => {
+          const tab = [...document.querySelectorAll('main button')].find(el => el.textContent.trim() === name);
+          tab.click();
+        }, name);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+        await sweep(page, mode + '-' + name);
+      }
+      await page.setViewport({ width: 1365, height: 820 });
     }
   }
   for (const [key,widths] of issues) console.log('Bounds', key, [...widths].join(','));
