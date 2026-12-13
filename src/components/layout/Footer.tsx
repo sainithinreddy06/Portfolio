@@ -13,8 +13,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
   const { content, lastSyncedTimestamp } = usePortfolio();
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-12 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-[var(--text-secondary)]">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-8 sm:py-12">
+      <div className="max-w-6xl mx-auto px-[clamp(1rem,3vw,2rem)] flex flex-col xl:flex-row items-center justify-between gap-4 text-xs text-[var(--text-secondary)]">
         {/* Left: Identity & Degree */}
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
           <span className="font-semibold text-[var(--text-primary)]">{content.profile.name}</span>
@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
         </div>
 
         {/* Social links and admin shortcut */}
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-1 [&>*]:inline-flex [&>*]:min-h-11 [&>*]:min-w-11 [&>*]:items-center [&>*]:justify-center">
           <a
             href={content.profile.githubUrl}
             target="_blank"
@@ -76,7 +76,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
           <button
             onClick={onOpenCommandPalette}
             aria-label="Open command palette"
-            className="text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors ml-2 cursor-pointer"
+            className="text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             [CMD+K]
           </button>
@@ -90,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
           </Link>
         </div>
       </div>
-      <nav aria-label="Privacy and legal" className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-1 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-secondary)]">
+      <nav aria-label="Privacy and legal" className="mx-auto mt-4 px-[clamp(1rem,3vw,2rem)] flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-1 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-secondary)]">
         {legalRoutes.map(route => <Link key={route.path} to={route.path} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--text-primary)]">{route.title}</Link>)}
       </nav>
     </footer>
