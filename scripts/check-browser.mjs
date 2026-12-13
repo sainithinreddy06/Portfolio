@@ -118,11 +118,17 @@ try {
         await page.keyboard.press('k');
         await page.keyboard.up('Control');
         await capture('index');
-        assert.equal(await page.$eval('[aria-modal="true"]', nodes => nodes.length), 1);
+        assert.equal(await page.$$eval('[aria-modal="true"]', nodes => nodes.length), 1);
         await page.keyboard.press('Escape');
         await page.waitForFunction(selector => document.activeElement.matches(selector), {}, index);
         const email = await page.$eval('#contact a[href^="mailto:"]', link => link.getAttribute('href'));
         assert.match(email, /^mailto:[^@\s]+@[^@\s]+$/);
+      }
+      if (route === '/' && process.env.PORTFOLIO_SCREENSHOTS) {
+        await page.click('.work-feature-actions button');
+        await page.waitForSelector('.work-spiral-dialog[open]');
+        await capture('project');
+        await page.keyboard.press('Escape');
       }
       if (route !== '/') await capture(route.split('/').pop());
       console.log(theme, width, route, 'passed');
