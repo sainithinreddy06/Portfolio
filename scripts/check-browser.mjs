@@ -388,25 +388,24 @@ try {
   await page.reload({ waitUntil: 'networkidle2' });
   await page.waitForSelector('a[href="/resume.pdf"]');
   await checkAccessibility(page, 'Authenticated resume editor');
-  if (process.env.PORTFOLIO_SCREENSHOTS) {
-    for (const mode of ['day', 'night']) {
-      await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
-      await page.reload({ waitUntil: 'networkidle2' });
-      await page.waitForSelector('a[href="/resume.pdf"]');
-      await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, mode + '-fixture-editor.png') });
-      await sweep(page, mode + '-editor');
-      for (const name of ['Profile Photo', 'Projects Archive', 'GitHub Sync', 'Profile Data', 'Backup & Export']) {
-        await page.evaluate(name => {
-          const tab = [...document.querySelectorAll('main button')].find(el => el.textContent.trim() === name);
-          tab.click();
-        }, name);
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
-        await sweep(page, mode + '-' + name);
-      }
-      await page.setViewport({ width: 1365, height: 820 });
+  for (const mode of ['day', 'night']) {
+    await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
+    await page.reload({ waitUntil: 'networkidle2' });
+    await page.waitForSelector('a[href="/resume.pdf"]');
+    if (process.env.PORTFOLIO_SCREENSHOTS) await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, mode + '-fixture-editor.png') });
+    await sweep(page, mode + '-editor');
+    for (const name of ['Profile Photo', 'Projects Archive', 'GitHub Sync', 'Profile Data', 'Backup & Export']) {
+      await page.evaluate(name => {
+        const tab = [...document.querySelectorAll('main button')].find(el => el.textContent.trim() === name);
+        tab.click();
+      }, name);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+      await sweep(page, mode + '-' + name);
     }
+    await page.setViewport({ width: 1365, height: 820 });
   }
   for (const [key,widths] of issues) console.log('Bounds', key, [...widths].join(','));
+  assert.equal(issues.size, 0, 'Responsive bounds failures are listed above');
   console.log('Authenticated resume editor passed');
   await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
   await page.goto(origin + '/', { waitUntil: 'load' });
@@ -432,10 +431,10 @@ try {
   await page.$eval('#admin-email', el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   assert.ok(await page.$eval('#admin-email', el => el === document.activeElement &&
     el.getBoundingClientRect().bottom <= innerHeight && parseFloat(getComputedStyle(el).fontSize) >= 16));
-  const session4 = await page.createCDPSession();
-  await session4.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  const zoomSession = await page.createCDPSession();
+  await zoomSession.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
   await page.waitForFunction(() => visualViewport.scale >= 1.9);
-  await session4.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+  await zoomSession.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
   console.log('Touch, rotation, reduced keyboard space and pinch zoom passed');
   assert.deepEqual(errors, []);
   const { lhr } = await lighthouse(origin, {

@@ -13,7 +13,7 @@ Use AGENTS.md throughout. Each phase records reproduction, implementation, tests
 | 01 | Inventory, baseline, urgent hardening | Map, PR, CI, visual comparison and risk register below | Audited, release gated |
 | 02 | Spacing, sizing and alignment | Responsive measurements, screenshots and browser regression checks below | Complete |
 | 03 | Design consistency and usability | Navigation, feedback, matte surfaces, both themes | Implemented · manual coverage partial |
-| 04 | Supabase and recovery | Disposable migration, competing writes, recovery drills | Pending |
+| 04 | Responsive layout | 23 emulated sizes, both themes, touch and reflow | Browser checks passed · physical devices open |
 | 05 | Components and TypeScript | Dependency diff, type checks and contract tests | Pending |
 | 06 | Layout and spacing | Short, wide and zoomed screenshots | Pending |
 | 07 | Mobile and touch | Navigation, gestures and rotation on phones | Pending |
@@ -62,6 +62,29 @@ Manual mobile preview checks included the Work destination, day/night fallback, 
 Rollback by reverting Phase 3 changes after fd16d7f on the audit branch. No migration or new dependency.
 
 [CI cce360fa](https://github.com/sainithinreddy06/Portfolio/actions/runs/49144191332) passed 62 tests, 56 theme/viewport/route checks, five case studies, editor and accessibility checks. CodeQL passed. [122 screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49144191332/artifacts/16688469185) have limited retention. Initial network-idle timeout resolved by waiting for the destination itself. Mobile lab sample measured FCP 0.91s, LCP 3.47s, CLS 0 and blocking time 644ms. Carry loading and main-thread performance forward.
+
+## Phase 4 · Responsive layout · 13 December 2026
+
+The owner set Phase 4 to responsive design. The proposed Supabase migration, concurrent-write and recovery drills remain open before release.
+
+| CSS viewport (width × height) | Both themes | Coverage |
+| --- | --- | --- |
+| 320×568, 360×800, 375×667, 390×844, 414×896, 480×854 | PASS | Narrow phones including editor regression |
+| 600×960, 768×1024, 820×1180, 1024×1366 | PASS | Portrait and tablet breakpoints |
+| 568×320, 667×375, 844×390, 1024×768, 1180×820 | PASS | Landscape and short index |
+| 1280×720, 1366×768, 1440×900, 1536×864, 1920×1080, 2560×1080 | PASS | Laptop through ultrawide |
+| 390×640, 390×360 | PASS | Reduced available height |
+| 320×568, 768×1024, 1280×720 | PASS | 125% root font size on public routes and sign-in |
+
+Each standard size checks document and container overflow and visible control/text bounds on Home, five legal routes, five sitemap case studies, admin login and 404. Also measured the index, search, resume and six authenticated tabs with a disposable account. Gallery checks compare poster viewport and caption geometry. One inline video fixture covers 23 sizes and playsInline, with a separate 576×324 control test. No external stream or codec playback claim.
+
+- **P2** — At 320px both themes pushed the editor outside the page. Wrap PDF actions, stack URL fields with Apply on phones and enlarge admin targets.
+- **P2** — Below 601px tall the unpinned spiral retained an empty scroll track. Use the gallery height to drive rotation there. Keep drag, poster selection and the motion control. The short index scrolls as a single panel. Its social links now have 44px minimum height.
+- **P3** — Request keyboard-aware layout resizing in supporting browsers and keep coarse-pointer text inputs at least 16px. Retain the browser's default safe viewport and user zoom.
+
+[Browser run](https://github.com/sainithinreddy06/Portfolio/actions/runs/49145567602) · [130 screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49145567602/artifacts/16690035371) (limited retention). No reported bounds failures. The check now rejects regressions. The initial reduced-motion probe expected rotating actions in the static list. The rotation sweep now uses normal motion and the separate reduced-motion check remains.
+
+Chromium emulation only. Touch checks covered cursor fallback, index, project opening and rotation, a focused email input after reducing height and 2× pinch scale. Manual preview samples included 320px Work, landscape navigation and both contact themes. Contact uses email links. Representative screenshots do not prove every animation frame, text truncation or hit area. Physical phones, Safari/Firefox, nonzero notch insets, actual browser chrome and virtual keyboards, desktop zoom UI and live admin edits remain unverified. No changes to the artwork or production data. Roll back Phase 4 commits after 3722f3eb and rerun CI.
 
 ## Findings and decisions
 
