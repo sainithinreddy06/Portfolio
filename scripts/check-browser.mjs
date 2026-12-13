@@ -57,8 +57,15 @@ try {
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => localStorage.setItem('sai_nithin_theme_pref', theme === 'light' ? 'day' : 'night'), theme);
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
-    for (const [route, width] of [['/', 390], ['/', 1365], ['/work/pravaah', 390], ['/admin', 390], ['/missing', 390]]) {
-      await page.setViewport({ width, height: 820 });
+    for (const [route, width] of [['/', 390], ['/', 820], ['/', 1280], ['/', 1365], ['/work/pravaah', 390], ['/admin', 390], ['/missing', 390]]) {
+      await page.setViewport({ width, height: width === 1280 ? 720 : width === 820 ? 1024 : 820 });
+      const capture = async label => {
+        const folder = process.env.PORTFOLIO_SCREENSHOTS;
+        if (!folder) return;
+        await mkdir(folder, { recursive: true });
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
+      };
       const navigation = await page.goto(origin + route, { waitUntil: 'networkidle2' });
       assert.equal(navigation.status(), route === '/missing' ? 404 : 200);
       await page.waitForSelector('main h1');
@@ -72,12 +79,11 @@ try {
       if (route === '/') {
         await page.waitForSelector('.work-feature-actions a');
         if (process.env.PORTFOLIO_SCREENSHOTS) {
-          const folder = process.env.PORTFOLIO_SCREENSHOTS;
-          await mkdir(folder, { recursive: true });
-          await page.evaluate(() => document.fonts.ready.then(() => undefined));
-          await page.screenshot({ path: path.join(folder, theme + '-' + width + '-home.png') });
-          await page.$eval('.work-spiral-stage', stage => stage.scrollIntoView({ block: 'center', behavior: 'instant' }));
-          await page.screenshot({ path: path.join(folder, theme + '-' + width + '-work.png') });
+          await capture('home');
+          for (const [label, selector] of [['work', '.work-spiral-stage'], ['contact', '#contact'], ['footer', 'footer']]) {
+            await page.$eval(selector, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await capture(label);
+          }
           await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         }
         const fits = await page.$eval('.work-feature-actions', actions => {
@@ -101,6 +107,7 @@ try {
         await page.keyboard.press('k');
         await page.keyboard.up('Control');
         await page.waitForSelector('[aria-label="Command Palette"]');
+        await capture('palette');
         await page.focus('[aria-label="Close command palette"]');
         await page.keyboard.press('Enter');
         await page.waitForSelector('[aria-label="Command Palette"]', { hidden: true });
@@ -110,12 +117,14 @@ try {
         await page.keyboard.down('Control');
         await page.keyboard.press('k');
         await page.keyboard.up('Control');
-        assert.equal(await page.$$eval('[aria-modal="true"]', nodes => nodes.length), 1);
+        await capture('index');
+        assert.equal(await page.$eval('[aria-modal="true"]', nodes => nodes.length), 1);
         await page.keyboard.press('Escape');
         await page.waitForFunction(selector => document.activeElement.matches(selector), {}, index);
         const email = await page.$eval('#contact a[href^="mailto:"]', link => link.getAttribute('href'));
         assert.match(email, /^mailto:[^@\s]+@[^@\s]+$/);
       }
+      if (route !== '/') await capture(route.split('/').pop());
       console.log(theme, width, route, 'passed');
     }
   }
