@@ -210,6 +210,35 @@ try {
     console.log('Native cursor fallback passed; fine-pointer checks unavailable');
   }
 
+  // Exercise the real dialog using only an isolated public snapshot and a blocked media URL.
+  const mediaPage = await browser.newPage();
+  const snapshot = await (await fetch(origin + '/api/portfolio')).json();
+  const demo = snapshot.content.projects.find(p => p.id.toLowerCase() === 'pravaah');
+  Object.assign(demo, { videoUrl: 'https://media.example.invalid/demo.webm', videoMimeType: 'video/webm' });
+  await mediaPage.setRequestInterception(true);
+  mediaPage.on('request', request => {
+    if (request.url() === origin + '/api/portfolio') return request.respond({
+      contentType: 'application/json', body: JSON.stringify(snapshot),
+    });
+    return request.url().startsWith(origin + '/') ? request.continue() : request.abort();
+  });
+  await mediaPage.setViewport({ width: 1365, height: 820 });
+  await mediaPage.goto(origin, { waitUntil: 'networkidle2' });
+  await mediaPage.$eval('[data-project-id="pravaah"]', button => button.click());
+  await mediaPage.waitForSelector('dialog[open] video');
+  await mediaPage.click('dialog[open] button[aria-label^="Play demonstration"]');
+  await mediaPage.waitForSelector('.project-video-controls');
+  const controls = await mediaPage.$eval('.project-video-controls', bar => {
+    const player = bar.parentElement;
+    player.style.width = '576px';
+    const rect = player.getBoundingClientRect();
+    const buttons = [...bar.querySelectorAll('button')].filter(b => b.offsetWidth);
+    return { width: rect.width, height: rect.height, rows: new Set(buttons.map(b => b.offsetTop)).size,
+      contained: buttons.every(b => b.getBoundingClientRect().right <= rect.right + 1) };
+  });
+  assert.deepEqual(controls, { width: 576, height: 324, rows: 1, contained: true });
+  await mediaPage.close();
+
   const sitemap = await (await fetch(origin + '/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
   const home = urls.find(url => url.pathname === '/');
