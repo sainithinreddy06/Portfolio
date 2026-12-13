@@ -284,6 +284,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
           onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
           onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
+          <div className="work-spiral-viewport">
           <div className="work-spiral-world">
             <div className="work-spiral-rotor" style={{ transform: 'translateY(calc(' + getSpiralRollOffset(position, count) + ' * var(--spiral-pitch))) rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
             {getSpiralSlots(count).map((slot) => {
@@ -308,6 +309,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
               </div>;
             })}
             </div>
+          </div>
           </div>
         <div className="work-feature-details" aria-label="Featured project" onPointerDown={(event) => event.stopPropagation()}>
           <div key={projects[active].id} className="work-feature-copy">
