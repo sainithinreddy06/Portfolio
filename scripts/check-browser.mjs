@@ -71,6 +71,15 @@ try {
       if (route === '/missing') assert.match(await page.title(), /Page Not Found/);
       if (route === '/') {
         await page.waitForSelector('.work-feature-actions a');
+        if (process.env.PORTFOLIO_SCREENSHOTS) {
+          const folder = process.env.PORTFOLIO_SCREENSHOTS;
+          await mkdir(folder, { recursive: true });
+          await page.evaluate(() => document.fonts.ready.then(() => undefined));
+          await page.screenshot({ path: path.join(folder, theme + '-' + width + '-home.png') });
+          await page.$eval('.work-spiral-stage', stage => stage.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.screenshot({ path: path.join(folder, theme + '-' + width + '-work.png') });
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        }
         const fits = await page.$eval('.work-feature-actions', actions => {
           const stage = actions.closest('.work-spiral-stage').getBoundingClientRect();
           return [...actions.children].every(link => {
