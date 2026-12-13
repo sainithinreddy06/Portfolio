@@ -91,24 +91,24 @@ export const ResumeModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="Curriculum Vitae of Tadugam Sai Nithin Reddy"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto print:p-0 print:bg-white"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 overflow-y-auto print:p-0 print:bg-white"
       onClick={() => setIsResumeModalOpen(false)}
     >
       <div
         ref={modalRef}
-        className="w-full max-w-4xl bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-card)] rounded-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col print:border-none print:shadow-none print:max-h-none print:text-black print:bg-white"
+        className="w-full max-w-4xl bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-card)] rounded-lg shadow-sm overflow-hidden my-auto max-h-[92dvh] flex flex-col print:border-none print:shadow-none print:max-h-none print:text-black print:bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] print:hidden">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-semibold tracking-wider text-[var(--accent-primary)] uppercase">
+            <span className="hidden sm:inline font-mono text-xs font-semibold tracking-wider text-[var(--accent-primary)] uppercase">
               {isAvailable ? 'RESUME DOCUMENT' : 'DOCUMENT STATUS'}
             </span>
             <div className="flex items-center gap-1 bg-[var(--surface-elevated)] p-0.5 rounded border border-[var(--border-subtle)] text-[11px] font-mono">
               <button
                 type="button"
-                onClick={() => setViewMode('pdf')}
-                className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${viewMode === 'pdf'
+                aria-pressed={viewMode === 'pdf'} onClick={() => setViewMode('pdf')}
+                className={`min-h-11 px-3 py-1 rounded transition-colors cursor-pointer ${viewMode === 'pdf'
                     ? 'bg-[var(--bg-primary)] text-[var(--accent-primary)] font-bold shadow-xs'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
@@ -117,8 +117,8 @@ export const ResumeModal: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode('transcript')}
-                className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${viewMode === 'transcript'
+                aria-pressed={viewMode === 'transcript'} onClick={() => setViewMode('transcript')}
+                className={`min-h-11 px-3 py-1 rounded transition-colors cursor-pointer ${viewMode === 'transcript'
                     ? 'bg-[var(--bg-primary)] text-[var(--accent-primary)] font-bold shadow-xs'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
@@ -127,14 +127,14 @@ export const ResumeModal: React.FC = () => {
               </button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {isAvailable ? (
               <a
                 href={resumeFileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open original resume PDF in new tab"
-                className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--text-primary)] text-xs font-mono tracking-wider text-[var(--text-primary)] flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                className="min-h-11 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--text-primary)] text-xs font-mono tracking-wider text-[var(--text-primary)] flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                 <span>OPEN PDF</span>
@@ -142,7 +142,7 @@ export const ResumeModal: React.FC = () => {
             ) : (
               <span
                 aria-disabled="true"
-                className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/40 text-[var(--text-muted)] text-xs font-mono tracking-wider flex items-center gap-1.5 opacity-50 cursor-not-allowed select-none"
+                className="min-h-11 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/40 text-[var(--text-muted)] text-xs font-mono tracking-wider flex items-center gap-1.5 opacity-50 cursor-not-allowed select-none"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>OPEN PDF</span>
@@ -152,10 +152,10 @@ export const ResumeModal: React.FC = () => {
               onClick={handleDownload}
               disabled={isDownloading || !isAvailable}
               aria-label="Download original resume"
-              className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--text-primary)] text-xs font-mono tracking-wider text-[var(--text-primary)] flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="min-h-11 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--text-primary)] text-xs font-mono tracking-wider text-[var(--text-primary)] flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download className="w-3.5 h-3.5 text-[var(--color-success)]" />
-              <span>{isDownloading ? 'DOWNLOADING...' : 'DOWNLOAD ORIGINAL RESUME'}</span>
+              <span>{isDownloading ? 'DOWNLOADING...' : 'DOWNLOAD PDF'}</span>
             </button>
             <button
               onClick={handlePrint}

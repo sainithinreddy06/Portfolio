@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { legalRoutes } from '../../content/legalRoutes';
 import { usePortfolio } from '../../content';
 import { Github, Linkedin } from '../common/SocialIcons';
-import { Mail, Code2, ShieldCheck } from 'lucide-react';
+import { Mail, Code2, ShieldCheck, Search } from 'lucide-react';
 
 interface FooterProps {
   onOpenCommandPalette: () => void;
@@ -75,10 +75,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
           </a>
           <button
             onClick={onOpenCommandPalette}
-            aria-label="Open command palette"
+            aria-label="Search pages and actions" aria-keyshortcuts="Control+k Meta+k" title="Search pages and actions (Ctrl or Cmd + K)"
             className="text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            [CMD+K]
+            <Search className="mr-1 size-4" aria-hidden="true" /> Search
           </button>
           <Link
             to="/admin"

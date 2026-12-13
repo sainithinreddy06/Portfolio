@@ -95,11 +95,20 @@
     background: var(--text-secondary);
   }
 
-  /* Accessible focus states */
-  :focus-visible {
-    outline: 2px solid var(--color-brand-primary);
-    outline-offset: 2px;
-  }
+  :focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+}
+
+/* Keep keyboard focus visible even on controls with outline-hidden utilities. */
+:where(a, button, input, textarea, select, [role="button"]):focus-visible {
+  outline: 2px solid var(--chapter-accent, var(--accent-primary));
+  outline-offset: 3px;
+}
+:where(button, input, select, textarea):disabled { cursor: not-allowed; }
+button:disabled { opacity: .55; }
+main section[id] { scroll-margin-top: 76px; }
+main section[tabindex="-1"]:focus { outline: none; }
+@media (forced-colors: active) {
+  :where(a, button, input, textarea, select):focus-visible { outline-color: Highlight; }
 }
 
 /* The browser owns pointer position and fallback; no floating DOM cursor. */

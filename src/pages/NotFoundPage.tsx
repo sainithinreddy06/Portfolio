@@ -11,7 +11,7 @@ export const NotFoundPage: React.FC = () => {
 
   return (
     <div className="min-h-screen pt-32 pb-20 px-4 flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <div className="max-w-md w-full p-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-center shadow-xl">
+      <div className="max-w-md w-full p-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-center shadow-sm">
         <div className="w-12 h-12 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--accent-primary)] flex items-center justify-center mx-auto mb-4">
           <Terminal className="w-6 h-6" />
         </div>

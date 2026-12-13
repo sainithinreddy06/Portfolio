@@ -28,7 +28,11 @@ export default function App() {
             onClose={() => setIsCommandPaletteOpen(false)}
           />
           <ResumeModal />
-          <ErrorBoundary fallback={<div className="p-8 text-center text-[var(--text-secondary)]">Something went wrong. Please try again.</div>}>
+          <ErrorBoundary fallback={<div role="alert" className="mx-auto max-w-lg px-4 py-32 text-center">
+            <h1 className="text-2xl font-semibold">This page couldn’t load</h1>
+            <p className="mt-3 text-[var(--text-secondary)]">Check your connection and try again.</p>
+            <button type="button" className="mt-6 min-h-11 rounded-md border border-[var(--border-card)] px-4" onClick={() => window.location.reload()}>Reload page</button>
+          </div>}>
             <main id="main-content" tabIndex={-1} className="flex-1">
               <Suspense
                 fallback={

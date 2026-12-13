@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../../content';
 import { PhotoFrame } from '../common/PhotoFrame';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
@@ -10,10 +11,7 @@ export const Hero: React.FC = () => {
   const { content } = usePortfolio();
   const { profile } = content;
 
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const navigate = useNavigate();
 
   const showHeroPhoto = profile.photo.showInHero !== false;
 
@@ -70,7 +68,7 @@ export const Hero: React.FC = () => {
 
             <div className="pt-4 flex flex-wrap items-center gap-3 sm:gap-4">
               <button
-                onClick={() => scrollTo('work')}
+                onClick={() => navigate('/#work')}
                 className="min-h-11 px-5 py-2.5 rounded-sm bg-[#17191d] text-white font-mono text-xs tracking-wider uppercase font-semibold hover:bg-[#30343b] transition-colors flex items-center gap-2 shadow-sm focus-visible:outline-hidden cursor-pointer"
               >
                 <span>VIEW WORK</span>

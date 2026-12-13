@@ -14,7 +14,6 @@ import {
   Sun,
   Moon,
   X,
-  RefreshCw,
 } from 'lucide-react';
 
 interface CommandItem {
@@ -47,21 +46,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     theme,
     toggleTheme,
     setIsResumeModalOpen,
-    syncWithGitHubNow,
   } = usePortfolio();
 
   const scrollToSection = (id: string) => {
     onClose();
-    if (window.location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigate('/#' + id);
   };
 
   const commands: CommandItem[] = [
@@ -84,21 +73,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     {
       id: 'nav-work',
       label: 'Go to Selected Work',
-      description: '03 / SELECTED WORK – Dynamic GitHub repositories',
+      description: '03 / SELECTED WORK – Projects, demos and case studies',
       icon: <Layers className="w-4 h-4 text-[var(--accent-primary)]" />,
       category: 'Navigation',
       action: () => scrollToSection('work'),
-    },
-    {
-      id: 'action-sync-github',
-      label: 'Synchronize Repositories from GitHub',
-      description: 'Fetch latest descriptions, live demos, and topics from @sainithinreddy06',
-      icon: <RefreshCw className="w-4 h-4 text-[var(--color-success)]" />,
-      category: 'Actions',
-      action: () => {
-        onClose();
-        syncWithGitHubNow();
-      },
     },
     {
       id: 'nav-engineering',
@@ -119,15 +97,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     {
       id: 'nav-experience',
       label: 'Go to Experience & Education',
-      description: '06 / EXPERIENCE & EDUCATION – CBIT Hyderabad (CGPA 9.06)',
+      description: '06 / EXPERIENCE & EDUCATION – CBIT Hyderabad',
       icon: <GraduationCap className="w-4 h-4 text-[var(--color-success)]" />,
       category: 'Navigation',
       action: () => scrollToSection('experience'),
     },
     {
       id: 'nav-resume',
-      label: 'View Curriculum Vitae',
-      description: '07 / RESUME – Resume viewer & download',
+      label: 'View resume',
+      description: '07 / RESUME – Curriculum vitae and PDF',
       icon: <FileText className="w-4 h-4 text-[var(--color-warning)]" />,
       category: 'Navigation',
       action: () => {
@@ -271,7 +249,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        if (!isOpen && document.querySelector('[aria-modal="true"]')) return;
+        if (!isOpen && document.querySelector('[aria-modal="true"], dialog[open]')) return;
         e.preventDefault();
         onToggle();
         return;
@@ -285,7 +263,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         setSelectedIndex((prev) => (prev < filteredCommands.length - 1 ? prev + 1 : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : filteredCommands.length - 1));
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : Math.max(0, filteredCommands.length - 1)));
       } else if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
         e.preventDefault();
         if (filteredCommands[selectedIndex]) {
@@ -304,12 +282,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[min(10dvh,6rem)] pb-4 px-4 bg-black/75 backdrop-blur-sm transition-opacity"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[min(10dvh,6rem)] pb-4 px-4 bg-black/65"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
-        className="flex max-h-full w-full max-w-xl flex-col rounded-xl border border-[var(--border-card)] bg-[var(--bg-primary)] shadow-2xl overflow-hidden text-[var(--text-primary)]"
+        className="flex max-h-full w-full max-w-xl flex-col rounded-lg border border-[var(--border-card)] bg-[var(--bg-primary)] shadow-sm overflow-hidden text-[var(--text-primary)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
@@ -319,7 +297,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command or jump to section..."
+            placeholder="Search pages and actions"
             role="combobox"
             aria-label="Search commands"
             aria-autocomplete="list"
@@ -330,8 +308,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono"
+              onClick={() => { setQuery(''); inputRef.current?.focus(); }}
+              className="min-h-11 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-mono"
             >
               CLEAR
             </button>
@@ -347,8 +325,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 
         <div id="command-palette-options" role="listbox" aria-label="Available commands" className="min-h-0 max-h-80 overflow-y-auto p-2 space-y-1">
           {filteredCommands.length === 0 ? (
-            <div className="py-8 text-center text-xs font-mono text-[var(--text-muted)]">
-              NO MATCHING COMMANDS FOUND
+            <div className="py-8 text-center text-sm text-[var(--text-secondary)]">
+              No matches. Try “Work” or “Resume”.
             </div>
           ) : (
             filteredCommands.map((cmd, index) => {
@@ -362,7 +340,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                   onClick={() => cmd.action()}
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-colors text-xs ${
-                    isSelected ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)]' : 'hover:bg-[var(--surface-elevated)]/50 border border-transparent'
+                    isSelected ? 'bg-[var(--surface-elevated)] border border-[var(--accent-primary)]' : 'hover:bg-[var(--surface-elevated)]/50 border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -370,11 +348,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                       {cmd.icon}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-medium text-[var(--text-primary)] truncate">{cmd.label}</div>
-                      <div className="text-[11px] text-[var(--text-secondary)] truncate">{cmd.description}</div>
+                      <div className="text-sm font-medium text-[var(--text-primary)]">{cmd.label}</div>
+                      <div className="text-xs text-[var(--text-secondary)] truncate">{cmd.description}</div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono text-[var(--text-muted)] shrink-0 uppercase ml-2">
+                  <span className="hidden sm:inline text-[11px] font-mono text-[var(--text-muted)] shrink-0 uppercase ml-2">
                     {cmd.category}
                   </span>
                 </div>

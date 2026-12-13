@@ -340,7 +340,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
 }
 
 export const SelectedWork: React.FC = () => {
-  const { content, projects, isLoadingProjects, projectsError, lastSyncedTimestamp, syncWithGitHubNow } = usePortfolio();
+  const { content, projects, isLoadingProjects, projectsError, lastSyncedTimestamp, refreshServerPortfolio } = usePortfolio();
   const [isSyncing, setIsSyncing] = useState(false);
   const [ambientRunning, setAmbientRunning] = useState(true);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
@@ -355,10 +355,7 @@ export const SelectedWork: React.FC = () => {
     setIsSyncing(true);
     setSyncFeedback(null);
     try {
-      await syncWithGitHubNow();
-      setSyncFeedback('Projects updated with latest repository metadata.');
-    } catch (err) {
-      setSyncFeedback(err instanceof Error ? err.message : 'GitHub sync failed. Showing the last saved project data.');
+      if (await refreshServerPortfolio()) setSyncFeedback('Project list refreshed.');
     } finally {
       setIsSyncing(false);
     }
@@ -375,12 +372,12 @@ export const SelectedWork: React.FC = () => {
         <div className="work-spiral-heading">
           <h2 className="font-mono font-semibold tracking-widest uppercase">03 / WORK</h2>
         </div>
-        {syncFeedback && <p role="status" className="mb-3 text-sm text-[var(--text-secondary)]">{syncFeedback}</p>}
-        {projectsError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 text-sm text-[var(--color-warning)]"><span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> Offline or network notice: displaying cached repository snapshot.</span><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Retry</button></div>}
-        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} onAmbientChange={setAmbientRunning} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : <div className="py-16 text-center"><p>No eligible repositories found.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Sync GitHub repositories</button></div>}
+        {syncFeedback && !projectsError && <p role="status" className="mb-3 text-sm text-[var(--text-secondary)]">{syncFeedback}</p>}
+        {projectsError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-md border border-[var(--border-card)] bg-[var(--surface-card)] px-4 text-sm text-[var(--text-primary)]"><span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {orderedProjects.length ? 'Couldn’t refresh projects. Showing the saved list.' : 'Couldn’t load projects.'}</span><button type="button" className="min-h-11 shrink-0 underline underline-offset-4" disabled={isSyncing} onClick={handleManualSync}>Retry</button></div>}
+        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} onAmbientChange={setAmbientRunning} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : !projectsError && <div className="py-16 text-center"><p>No projects are published yet.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Refresh projects</button></div>}
         <div className="work-spiral-footer">
           <span className="text-[var(--text-muted)]">GitHub {lastSyncedTimestamp ? '· ' + new Date(lastSyncedTimestamp).toLocaleDateString() : ''}</span>
-          <button type="button" aria-label="Refresh GitHub repositories" title="Refresh GitHub repositories" disabled={isSyncing} onClick={handleManualSync}><RefreshCw className={isSyncing ? 'animate-spin' : ''} size={16} /></button>
+          <button type="button" aria-label="Refresh projects" title="Refresh projects" disabled={isSyncing || isLoadingProjects} onClick={handleManualSync}><RefreshCw className={isSyncing ? 'animate-spin' : ''} size={16} /></button>
           <a href="https://github.com/sainithinreddy06" target="_blank" rel="noopener noreferrer"><Github className="w-4 h-4" /> All repositories <ArrowRight size={14} /></a>
         </div>
       </div>

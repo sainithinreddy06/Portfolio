@@ -58,6 +58,12 @@ export const AdminPage: React.FC = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = window.setTimeout(() => setSuccessMessage(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [successMessage]);
+
   // Draft Content
   const [draft, setDraft] = useState(content);
 
@@ -334,7 +340,7 @@ export const AdminPage: React.FC = () => {
           await refreshServerPortfolio();
 
           setSuccessMessage(`Resume "${file.name}" uploaded and set as active published resume!`);
-          setTimeout(() => setSuccessMessage(''), 5000);
+
         } catch (err: any) {
           setErrorMessage(err.message || 'Failed to process resume upload.');
         } finally {
@@ -401,7 +407,7 @@ export const AdminPage: React.FC = () => {
       setDraft(updated);
       await refreshServerPortfolio();
       setSuccessMessage('Resume URL saved and active across all views!');
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to save resume URL.');
     } finally {
@@ -433,7 +439,7 @@ export const AdminPage: React.FC = () => {
       setDraft(updated);
       await refreshServerPortfolio();
       setSuccessMessage(`Rolled back to resume version from ${version.uploadedAt}!`);
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to rollback resume.');
     } finally {
@@ -467,7 +473,7 @@ export const AdminPage: React.FC = () => {
       setDraft(updated);
       await refreshServerPortfolio();
       setSuccessMessage('Resume version removed from history.');
-      setTimeout(() => setSuccessMessage(''), 3000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to delete resume version.');
     } finally {
@@ -497,7 +503,7 @@ export const AdminPage: React.FC = () => {
       setResumeUrlInput('');
       await refreshServerPortfolio();
       setSuccessMessage('Resume reset to built-in curriculum vitae viewer.');
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to reset resume.');
     } finally {
@@ -566,7 +572,7 @@ export const AdminPage: React.FC = () => {
           setPhotoUrlInput(data.photo.url);
           await refreshServerPortfolio();
           setSuccessMessage('Portrait photograph uploaded, optimized, and active!');
-          setTimeout(() => setSuccessMessage(''), 4000);
+
         } catch (err: any) {
           setErrorMessage(err.message || 'Failed to upload photo.');
         } finally {
@@ -628,7 +634,7 @@ export const AdminPage: React.FC = () => {
       setDraft(updated);
       await refreshServerPortfolio();
       setSuccessMessage('Photograph URL applied and synchronized across all views!');
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to save photograph URL.');
     } finally {
@@ -660,7 +666,7 @@ export const AdminPage: React.FC = () => {
       setDraft(updated);
       await refreshServerPortfolio();
       setSuccessMessage(`Restored portrait from ${version.uploadedAt}!`);
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to restore portrait.');
     } finally {
@@ -693,7 +699,7 @@ export const AdminPage: React.FC = () => {
       setDraft(updated);
       await refreshServerPortfolio();
       setSuccessMessage('Photo version removed from gallery.');
-      setTimeout(() => setSuccessMessage(''), 3000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to delete photo version.');
     } finally {
@@ -723,7 +729,7 @@ export const AdminPage: React.FC = () => {
       setPhotoUrlInput('');
       await refreshServerPortfolio();
       setSuccessMessage('Default portrait restored.');
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to reset photo.');
     } finally {
@@ -741,7 +747,7 @@ export const AdminPage: React.FC = () => {
       });
       await refreshServerPortfolio();
       setSuccessMessage('Settings persisted successfully.');
-      setTimeout(() => setSuccessMessage(''), 3000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to persist settings.');
     }
@@ -757,7 +763,7 @@ export const AdminPage: React.FC = () => {
       setDraft(newContent);
       await refreshServerPortfolio();
       setSuccessMessage(message);
-      setTimeout(() => setSuccessMessage(''), 4000);
+
       return true;
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to persist changes.');
@@ -817,7 +823,7 @@ export const AdminPage: React.FC = () => {
       resetContent();
       await refreshServerPortfolio();
       setSuccessMessage('Portfolio reset to baseline verified configuration.');
-      setTimeout(() => setSuccessMessage(''), 4000);
+
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to reset store.');
     }
@@ -840,7 +846,7 @@ export const AdminPage: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg-primary)] text-[var(--text-primary)]">
-        <div className="w-full max-w-md p-6 sm:p-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-2xl">
+        <div className="w-full max-w-md p-6 sm:p-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm">
           <div className="flex items-center gap-2 mb-2 font-mono text-xs text-[var(--accent-primary)]">
             <ShieldCheck className="w-4 h-4" />
             <span>PORTFOLIO ADMIN CONSOLE</span>
@@ -998,14 +1004,14 @@ export const AdminPage: React.FC = () => {
 
         {/* Global Success / Error Banners */}
         {successMessage && (
-          <div className="mb-6 p-3.5 rounded-lg bg-[var(--color-success)]/10 border border-[var(--color-success)]/30 text-xs text-[var(--color-success)] flex items-center justify-between gap-2 shadow-xs">
+          <div className="mb-6 px-4 py-2 rounded-md bg-[var(--color-success)]/10 border border-[var(--color-success)]/30 text-sm text-[var(--text-primary)] flex items-center justify-between gap-2 shadow-xs">
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 shrink-0" />
-              <span>{successMessage}</span>
+              <span role="status">{successMessage}</span>
             </div>
             <button
-              onClick={() => setSuccessMessage('')}
-              className="text-[var(--color-success)] hover:opacity-75 cursor-pointer"
+              aria-label="Dismiss confirmation" onClick={() => setSuccessMessage('')}
+              className="text-[var(--color-success)] grid size-11 shrink-0 place-items-center hover:opacity-75 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1013,14 +1019,14 @@ export const AdminPage: React.FC = () => {
         )}
 
         {errorMessage && (
-          <div className="mb-6 p-3.5 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/30 text-xs text-[var(--color-danger)] flex items-center justify-between gap-2 shadow-xs">
+          <div className="mb-6 px-4 py-2 rounded-md bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/30 text-sm text-[var(--text-primary)] flex items-center justify-between gap-2 shadow-xs">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMessage}</span>
+              <span role="alert">{errorMessage}</span>
             </div>
             <button
-              onClick={() => setErrorMessage('')}
-              className="text-[var(--color-danger)] hover:opacity-75 cursor-pointer"
+              aria-label="Dismiss error" onClick={() => setErrorMessage('')}
+              className="text-[var(--color-danger)] grid size-11 shrink-0 place-items-center hover:opacity-75 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -2055,11 +2061,11 @@ export const AdminPage: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Resume PDF Preview"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"
             onClick={() => setResumePreviewOpen(false)}
           >
             <div
-              className="w-full max-w-4xl h-[85vh] bg-[var(--bg-primary)] border border-[var(--border-card)] rounded-xl shadow-2xl overflow-hidden flex flex-col"
+              className="w-full max-w-4xl h-[85vh] bg-[var(--bg-primary)] border border-[var(--border-card)] rounded-xl shadow-sm overflow-hidden flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">

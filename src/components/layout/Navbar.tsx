@@ -86,16 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
 
   const handleNavClick = (sectionId: string) => {
     setIndexOpen(false);
-    if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        const el = document.getElementById(sectionId);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
-      const el = document.getElementById(sectionId);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigate('/#' + sectionId);
   };
 
   const allSections = [
@@ -125,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 border-b ${
           isScrolled
-            ? 'bg-[var(--bg-primary)]/90 backdrop-blur-md border-[var(--border-subtle)] py-3 shadow-md'
+            ? 'bg-[var(--bg-primary)] border-[var(--border-subtle)] py-3'
             : 'bg-transparent border-transparent py-4'
         }`}
       >
@@ -135,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
             className="inline-flex min-h-11 items-center max-[360px]:text-xs text-sm sm:text-base font-bold font-mono tracking-widest uppercase text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors focus-visible:outline-hidden"
             onClick={() => {
               if (location.pathname === '/') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
               }
             }}
           >
@@ -216,13 +207,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
           role="dialog"
           aria-modal="true"
           aria-label="Site Index Navigation"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/65"
           onClick={() => setIndexOpen(false)}
         >
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="w-full max-w-2xl rounded-xl border border-[var(--border-card)] bg-[var(--bg-primary)] p-4 sm:p-8 shadow-2xl text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[90dvh]"
+            className="w-full max-w-2xl rounded-lg border border-[var(--border-card)] bg-[var(--bg-primary)] p-4 sm:p-8 shadow-sm text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[90dvh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 max-[380px]:flex-wrap pb-4 border-b border-[var(--border-subtle)] mb-4 sm:mb-6">
@@ -311,7 +302,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                   EMAIL ↗
                 </a>
               </div>
-              <div className="text-[10px]">
+              <button type="button" className="min-h-11 text-xs hover:text-[var(--text-primary)]" onClick={() => { setIndexOpen(false); onOpenCommandPalette(); }}>Search pages and actions</button>
+              <div className="hidden text-[10px] lg:block">
                 PRESS <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-elevated)] border border-[var(--border-subtle)]">ESC</kbd> TO CLOSE
               </div>
             </div>

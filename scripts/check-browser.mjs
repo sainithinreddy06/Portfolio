@@ -126,6 +126,12 @@ try {
         await page.keyboard.up('Control');
         await page.waitForSelector('[aria-label="Command Palette"]');
         await capture('palette');
+        const search = '[aria-label="Search commands"]';
+        await page.type(search, 'no-match-xyz');
+        await page.waitForSelector('[role="listbox"] :not([role="option"])');
+        await capture('empty-search');
+        await page.click('[aria-label="Command Palette"] button:not([aria-label])');
+        assert.ok(await page.$eval(search, el => el === document.activeElement && !el.value));
         await page.focus('[aria-label="Close command palette"]');
         await page.keyboard.press('Enter');
         await page.waitForSelector('[aria-label="Command Palette"]', { hidden: true });
@@ -139,6 +145,17 @@ try {
         assert.equal(await page.$$eval('[aria-modal="true"]', nodes => nodes.length), 1);
         await page.keyboard.press('Escape');
         await page.waitForFunction(selector => document.activeElement.matches(selector), {}, index);
+        await page.keyboard.down('Control');
+        await page.keyboard.press('k');
+        await page.keyboard.up('Control');
+        await page.waitForSelector(search);
+        await page.type(search, 'curriculum');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[aria-label="Close resume viewer"]');
+        assert.ok(await page.$eval('[role="dialog"]', el => el.scrollWidth <= el.clientWidth));
+        await capture('resume');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[aria-label="Close resume viewer"]', { hidden: true });
         const email = await page.$eval('#contact a[href^="mailto:"]', link => link.getAttribute('href'));
         assert.match(email, /^mailto:[^@\s]+@[^@\s]+$/);
       }
@@ -152,6 +169,16 @@ try {
       console.log(theme, width, route, 'passed');
     }
   }
+  await page.goto(origin + '/#work', { waitUntil: 'networkidle2' });
+  await page.waitForFunction(() => document.activeElement?.id === 'work', { timeout: 5000 });
+  assert.ok(await page.$eval('#work', el => Math.abs(el.getBoundingClientRect().top - 76) < 8));
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin + '/privacy-policy', { waitUntil: 'networkidle2' });
+  await page.click('[aria-label="Open index menu"]');
+  await page.click('[aria-label="Site Index Navigation"] nav button:last-child');
+  await page.waitForFunction(() => location.hash === '#contact' && document.activeElement?.id === 'contact', { timeout: 5000 });
+  await page.goBack({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#legal-heading');
   // Exercise the production cursor CSS across actual overlays and native controls.
   await page.setViewport({ width: 1365, height: 820 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
@@ -284,6 +311,14 @@ try {
   await page.reload({ waitUntil: 'networkidle2' });
   await page.waitForSelector('a[href="/resume.pdf"]');
   await checkAccessibility(page, 'Authenticated resume editor');
+  if (process.env.PORTFOLIO_SCREENSHOTS) {
+    for (const mode of ['day', 'night']) {
+      await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
+      await page.reload({ waitUntil: 'networkidle2' });
+      await page.waitForSelector('a[href="/resume.pdf"]');
+      await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, mode + '-fixture-editor.png') });
+    }
+  }
   console.log('Authenticated resume editor passed');
   assert.deepEqual(errors, []);
   const { lhr } = await lighthouse(origin, {
