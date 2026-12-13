@@ -1557,11 +1557,22 @@ html.light #work .work-spiral-sculpture { filter: none; }
 #work .work-feature-copy p { text-shadow: 0 1px 5px #090b1c; }
 #work .work-feature-actions button { border: 1px solid #a99bd9; border-radius: 4px; padding-inline: .65rem; text-decoration: none; }
 #work .work-spiral-dialog { --text-primary: #f7f3ff; --text-secondary: #d6cfea; background: var(--bg-primary); color: var(--text-primary); }
-@media (min-width: 768px) {
-  #work .work-spiral-stage { --spiral-tile-width: clamp(160px, min(29vw, 43svh), 380px); }
+/* Reserve the text column without changing the spiral's rotation or drag surface. */
+.work-spiral-viewport {
+  position: relative;
+  overflow: clip;
+  perspective: inherit;
 }
-/* Keep the 3D scene and its controls in separate rows on narrow screens. */
-.work-spiral-viewport { display: contents; }
+#work .work-spiral-viewport .work-spiral-world { top: 46%; }
+@media (min-width: 1024px) {
+  #work .work-spiral-stage { --spiral-tile-width: clamp(160px, min(22vw, 34svh), 340px); }
+  .work-spiral-viewport {
+    position: absolute;
+    inset: 0 0 0 calc(clamp(1rem, 3vw, 3rem) + min(23vw, 300px) + 16px);
+    perspective-origin: 42% 50%;
+  }
+  #work .work-spiral-viewport .work-spiral-world { left: 42%; }
+}
 @media (max-width: 1023px) {
   #work .work-spiral-stage {
     display: grid;
@@ -1570,13 +1581,6 @@ html.light #work .work-spiral-sculpture { filter: none; }
     padding-bottom: 12px;
     --spiral-tile-width: clamp(96px, min(32vw, 30svh), 220px);
   }
-  .work-spiral-viewport {
-    display: block;
-    position: relative;
-    overflow: clip;
-    perspective: inherit;
-  }
-  #work .work-spiral-viewport .work-spiral-world { top: 46%; }
   #work .work-feature-details {
     position: static;
     width: min(32rem, 100% - 2rem);
