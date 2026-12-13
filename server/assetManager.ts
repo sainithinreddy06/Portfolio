@@ -218,7 +218,7 @@ export function getActiveResumeFile(): {
  * Validates image buffer signatures (JPEG, PNG, WEBP)
  */
 export function validateImageSignature(buffer: Buffer): { valid: boolean; ext: 'png' | 'jpg' | 'webp'; mime: string } {
-  if (buffer.length < 12) {
+  if (!Buffer.isBuffer(buffer) || buffer.byteLength < 12) {
     throw new StoreError(400, 'File buffer is too small to be a valid image.');
   }
 
