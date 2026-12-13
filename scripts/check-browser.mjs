@@ -69,6 +69,18 @@ try {
         assert.match(await page.title(), /Portfolio Admin/);
       }
       if (route === '/missing') assert.match(await page.title(), /Page Not Found/);
+      if (route === '/') {
+        await page.waitForSelector('.work-feature-actions a');
+        const fits = await page.$eval('.work-feature-actions', actions => {
+          const stage = actions.closest('.work-spiral-stage').getBoundingClientRect();
+          return [...actions.children].every(link => {
+            const rect = link.getBoundingClientRect();
+            return rect.top >= stage.top && rect.bottom <= stage.bottom &&
+              rect.left >= stage.left && rect.right <= stage.right;
+          });
+        });
+        assert.ok(fits, 'Work actions clipped at ' + width);
+      }
       await checkAccessibility(page, [theme, width, route].join(' '));
       if (route === '/') {
         await page.keyboard.press('Tab');
