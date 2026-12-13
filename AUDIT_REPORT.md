@@ -1,0 +1,153 @@
+# Portfolio audit · 13 December 2026
+
+[Draft PR 55](https://github.com/sainithinreddy06/Portfolio/pull/55) · audit/post-design → main · base 77527ef8 · no release authorized
+
+Phase 1 established the baseline and addressed the highest-priority request boundaries. Keep the PR in draft. The production security backlog remains open until verified on the relevant revision. This tracker governs the new 16-phase audit. Earlier work remains in [READINESS](docs/READINESS.md) and [SECURITY_AUDIT](SECURITY_AUDIT.md).
+
+## Tracker
+
+Use AGENTS.md throughout. Each phase records reproduction, implementation, tests, observed outcome, rollback and residual issues here. The later phase names are a working sequence pending the owner's detailed prompts.
+
+| Phase | Scope | Exit evidence | State |
+|---|---|---|---|
+| 01 | Inventory, baseline, urgent hardening | Map, PR, CI, visual comparison and risk register below | Audited, release gated |
+| 02 | Security and integrity | Reconcile P0 alerts against fresh scan and verify private asset ownership | Pending |
+| 03 | API and session boundaries | Auth, origin, quota, input and error regressions | Pending |
+| 04 | Supabase and recovery | Disposable migration, competing writes, recovery drills | Pending |
+| 05 | Components and TypeScript | Dependency diff, type checks and contract tests | Pending |
+| 06 | Layout and spacing | Short, wide and zoomed screenshots | Pending |
+| 07 | Mobile and touch | Navigation, gestures and rotation on phones | Pending |
+| 08 | Themes and typography | Day/night comparison and contrast checks | Pending |
+| 09 | Accessibility | Keyboard, screen reader, reduced motion and axe | Pending |
+| 10 | Motion and rendering | Frame traces, idle and cleanup checks | Pending |
+| 11 | Work and media | Project links, dialogs, streaming and fallbacks | Pending |
+| 12 | Admin and publishing | Fixture-based edit, sync, upload, rollback | Pending |
+| 13 | Performance | Repeated mobile lab runs, cold/warm and field data where available | Pending |
+| 14 | Discovery and privacy | Metadata, sitemap, policies, consent and embeds | Pending |
+| 15 | CI and deployment parity | Fresh checks and preview API verification | Pending |
+| 16 | Release review | Re-test all findings, record remaining risk and await owner approval | Pending |
+
+## Findings and decisions
+
+P0 Critical blocks release pending triage. P1 High needs correction before release. P2 Medium affects reliability, access or speed. P3 Low covers maintainability. Scanner severity indicates review priority, not proof of exploitation.
+
+| ID | Evidence and impact | Action and verification |
+|---|---|---|
+| P0-01 | [Code scanning on main](https://github.com/sainithinreddy06/Portfolio/security/code-scanning) showed nine critical outbound-request findings in githubService (#10, #17–18, #21–24, #81–82). Hosts were fixed, but redirect handling differed across requests. | Added repository segment checks, encoded branch components and rejected redirects on GitHub metadata and raw reads. Existing positive integer deployment checks retained. Offline mocks and publication tests passed. Reconcile scanner paths before release. |
+| P0-02 | #63–64 flag poster request type confusion. Existing route already checked Buffer and MIME. | Narrow unknown body before reading byteLength, repeat Buffer check inside signature validator. Existing HTTP tests cover unauthorized, malformed, oversized and mismatched media. No confirmed bypass. |
+| P1-01 | 18 High on main. README host substring checks #25–35, DOM handling #68–69, file paths #12–14 and #50–51. | README now uses the same parsed HTTPS host policy as verification, including Netlify. No alerts dismissed. Validate remaining DOM and path flows with isolated fixtures. |
+| P1-02 | Three legacy public buckets still contain objects. Public media may be intentional. No evidence here establishes that all are approved for publication. | Review intended visibility and references before any migration. Do not delete or change bucket visibility automatically. |
+| P1-03 | Audit Vercel preview showed cached repository notice at Work while Render displayed live content without that notice. | Treat preview as visual only until API origin, CORS and response contract are verified. Never point a preview editor at production for tests. |
+| P2-01 | Production 1280×720 clipped the wrapped GitHub Repo action below the Work stage. Fixed percentage top competed with variable copy height. | Bottom-anchor the details with 1rem clearance, preserving artwork and action order. Preview screenshot showed all three actions. Added bounds check in both themes. |
+| P2-02 | Mobile LCP above 2.5 s in both lab runs. Blocking time varied substantially. Render presented its wake screen first. | Measure cold start independently, profile homepage work and repeat runs before attributing a regression. |
+| P2-03 | Three Medium redirect findings #11, #15, #16. Dependabot alerts disabled despite update config. | Review signed redirect destinations, enable alert monitoring only with approval. Secret scanning showed 0 open and 0 closed. |
+| P2-04 | Direct preview /#work retained the hash but showed Hero in the captured frame. | Verify after lazy mount and back/forward navigation. Button navigation worked on Render. |
+| P3-01 | server.ts combines middleware, endpoints, metadata and startup. AdminPage combines editing and asset flows. Work rules override earlier declarations. | Separate only when changing a tested boundary. Avoid wholesale rewrites. |
+| P3-02 | Optional pdf-parse import is absent from manifest. Static public sitemap overlaps Express generation. README tree omits current scene modules. | Check extraction fidelity and sitemap parity before removing fallback paths. No runtime dependency proved unused. |
+
+## Verification
+
+[CI 49140720713](https://github.com/sainithinreddy06/Portfolio/actions/runs/49140720713) on 745deda8 passed typecheck, lint, npm audit, 62/62 tests (0 skipped), production build, client leakage check, Gitleaks, disposable PostgreSQL permissions, and browser tests. [CodeQL 49140720709](https://github.com/sainithinreddy06/Portfolio/actions/runs/49140720709) completed successfully. Workflow success does not close the 32 open main alerts. Two new tests also passed locally with Node 26.13.1. Full suite ran on Actions Node 22 because local Git DNS was unavailable.
+
+| Mobile Lighthouse lab | [Prior PR 54](https://github.com/sainithinreddy06/Portfolio/actions/runs/49021768253) | PR 55 first passing run |
+|---|---:|---:|
+| FCP | 1,044 ms | 981 ms |
+| LCP | 3,180 ms | 3,192 ms |
+| CLS | 0 | 0 |
+| Total blocking time | 271 ms | 540 ms |
+| Transfer | 322,013 B | 322,017 B |
+| Requests | 15 | 15 |
+
+Single runs against compiled Express with disposable data, not field measurements. No INP or Render latency percentile inferred. Current transfer gate is 450,000 bytes. Entry JS 92.95 kB gzip, HomePage 35.35 kB gzip. Check repeatability before changing budgets.
+
+Browser evidence includes production Work and preview Hero/Work at 1280×720, eight sections and four canvases. CI checked light and dark home at 390 and 1365 × 820, mobile case study, admin and 404, axe, skip link, palette, five case studies and authenticated resume editor using fixtures. No real phone or live admin writes.
+
+[Repeat CI on eebd84c4](https://github.com/sainithinreddy06/Portfolio/actions/runs/49141097678) passed all jobs with screenshot capture enabled. [Download the visual baseline](https://github.com/sainithinreddy06/Portfolio/actions/runs/49141097678/artifacts/16687269136) within seven days. CI captures only public fixture Home and Work views at both widths and themes. Run the browser step with PORTFOLIO_SCREENSHOTS set to a dedicated output folder to regenerate. Repeat LCP 3,249 ms, FCP 906 ms, CLS 0, TBT 571 ms, 322,017 bytes over 15 requests. [Repeat CodeQL](https://github.com/sainithinreddy06/Portfolio/actions/runs/49141097662) passed. Treat the two higher blocking-time samples as a follow-up, not a causal diagnosis.
+
+## Architecture and repository coverage
+
+Compared the GitHub tree with the main-revision graph and source imports. All 49 src files, 11 server modules and server.ts were included. Reviewed code, configuration, docs, tests and file roles. Binary assets and private content were inventoried without extracting personal records. The map below includes local type imports and lazy imports. HTTP, DOM events, context and external providers are described separately.
+
+- Root index.html and public/theme-init.js bootstrap the SPA. main.tsx clears obsolete tokens and mounts React 19. App wraps BrowserRouter in PortfolioProvider and places navigation, palette, resume modal and footer around lazy pages with Suspense and an error boundary. usePortfolio provides editor, loading, sync and content state. There is no separate hooks directory.
+- / renders Hero → About → SelectedWork → Engineering → Architecture → ExperienceEducation → ResumeSection → ContactSection. Motion, CSS and canvas drive presentation. The Work dialog uses ProjectShowcase and inline video. /work/:slug uses CaseStudyPage. /admin loads AdminPage. /privacy-policy, /terms-and-conditions, /cookie-policy, /accessibility and /cookie-preferences share LegalPage. Unknown paths use NotFoundPage. Express handles initial metadata and 404 status in production.
+- src/services/apiResponse maps API and resume URLs and carries session requests. The provider requests /api/portfolio, falls back to bundled content, and verifies admin state before requesting sync. Admin uses project forms, photo and resume history, poster uploads and video authorization/finalization. Server validation shares types, poster, video and legal rules with the client.
+- Express 5 applies security headers, allowed origins, 240 requests/minute limit, session origin and header checks, per-operation quotas and bounded body parsers. Health, readiness, login, logout and verify precede store-dependent routes. Scrypt and HMAC support authentication. Login cookies are HTTP-only and secure in production. Error handling and API 404 precede static fallback.
+- Public reads cover portfolio, projects, GitHub projects, photo/resume metadata and delivery, managed assets and videos. Admin routes cover storage health, private portfolio, save/reset, history, rollback, version deletion, uploads, GitHub status/sync and resume parse/apply. Webhooks verify signatures. githubPublication coordinates visibility checks and githubService reads public repository metadata. resumeService optionally calls Gemini. discovery supplies project metadata, sitemap and llms.txt.
+- Supabase uses server REST and Storage calls without a client SDK. Live metadata confirmed public.portfolio_state (id text, state jsonb, updated_at timestamptz), RLS enabled and no direct anon/authenticated grants in the returned grant list. Service role has broad table privileges. portfolioStore checks previous revision, rejects concurrent/stale saves, and uses temporary file plus rename locally. supabase/migrations and tests/portfolio-privileges.sql cover access controls.
+- Private portfolio-private-assets (15 MiB) handles new managed files. Private project-video-staging (50 MiB) holds staged and verified objects with signed reads. Legacy public portfolio-files, portfolio-assets and project-videos held 3, 1 and 1 objects respectively at inspection. No object bodies or credentials retrieved for this check.
+- data contains the seed snapshot, photo and PDF. public contains optimized portraits, contact artwork, icons, social preview, static resume, manifest, robots, sitemap and ownership files. docs covers privacy/accessibility, upload, readiness and discovery. .agents vendors Ponytail, .claude defines local launch, .github holds workflows and Dependabot. Root security docs, ignore rules, metadata, lockfile and strict bundler TS, Babel ESLint and Vite settings support the build.
+- Vite uses React and Tailwind plugins, disabled production source maps and an explicit VITE_API_ORIGIN definition. esbuild packages the Express entry with external dependencies. npm start runs the production bundle. npm run preview serves Vite assets only. scripts checks browser, media, client output and deployed security. tests uses a loopback publication server with fixture fetches, API, storage, auth, discovery, geometry and media tests.
+- Environment names reviewed against .env.example, with values omitted. Admin email, password/hash, session secret and cookie policy remain server-side alongside GitHub identity/token/webhook secret, Gemini key, Supabase URL/service key/bucket names, APP_URL, allowed origins, CSP, port and runtime controls. Browser tooling uses isolated paths. No live secret comparison performed.
+
+## Deployment and rollback
+
+[Render](https://sai-nithin-portfolio.onrender.com/) is the owner-designated production URL. No render.yaml or vercel.json on main. Render dashboard commands and exact deployed SHA were unavailable. Vercel independently labeled main 77527ef8 production and preview/vercel 563d9e9a preview. GitHub comparison showed 168 ahead and 14 behind for preview/vercel. Use the PR deployment for review, not a merge of the divergent branch. Confirm API origin and approved cross-origin behavior before making a parity claim.
+
+Changes are branch-only. To roll back, revert the affected commits on the audit branch, rerun CI and compare the same viewports. No schema, data, account settings or production environment changes are needed. Do not merge without owner approval.
+
+## Direct application import map
+
+Targets omit src/ and components/ for brevity. A dash means no local source import. External packages are tracked in package.json and package-lock.json. This is a static source map, not a runtime call trace.
+
+| Source | Direct local targets |
+|---|---|
+| server.ts | server/githubService.ts, server/githubPublication.ts, server/resumeService.ts, server/portfolioStore.ts, server/authService.ts, server/assetManager.ts, server/cloudStorage.ts, content/posterUpload.ts, content/legalRoutes.ts, content/projectVideo.ts, server/projectVideoStorage.ts, server/portfolioValidation.ts, server/discovery.ts |
+| server/assetManager.ts | content/posterUpload.ts, server/portfolioStore.ts, content/types.ts, server/cloudStorage.ts |
+| server/authService.ts | server/portfolioStore.ts |
+| server/cloudStorage.ts | server/portfolioStore.ts |
+| server/discovery.ts | content/types.ts |
+| server/githubPublication.ts | content/portfolioData.ts, content/types.ts, server/githubService.ts, server/portfolioStore.ts |
+| server/githubService.ts | — |
+| server/portfolioStore.ts | server/portfolioValidation.ts, content/types.ts, content/portfolioData.ts, server/githubService.ts, server/types.ts |
+| server/portfolioValidation.ts | content/types.ts, content/projectVideo.ts |
+| server/projectVideoStorage.ts | server/cloudStorage.ts, server/portfolioStore.ts, content/videoUpload.ts |
+| server/resumeService.ts | content/types.ts, server/types.ts |
+| server/types.ts | content/types.ts |
+| src/App.tsx | content/index.tsx, common/ErrorBoundary.tsx, layout/Navbar.tsx, layout/Footer.tsx, common/CommandPalette.tsx, common/ResumeModal.tsx, content/legalRoutes.ts, pages/LegalPage.tsx, pages/HomePage.tsx, pages/CaseStudyPage.tsx, pages/AdminPage.tsx, pages/NotFoundPage.tsx |
+| src/components/admin/ProjectConfirmation.tsx | — |
+| src/components/admin/ProjectForm.tsx | content/posterUpload.ts, content/types.ts, content/projectVideo.ts, admin/ProjectPreview.tsx, admin/ProjectVideoUpload.tsx, admin/ProjectConfirmation.tsx |
+| src/components/admin/ProjectPreview.tsx | content/types.ts, sections/ProjectShowcase.tsx |
+| src/components/admin/ProjectVideoUpload.tsx | content/videoUpload.ts |
+| src/components/common/CommandPalette.tsx | content/index.tsx |
+| src/components/common/EngineeringModeBadge.tsx | content/index.tsx |
+| src/components/common/ErrorBoundary.tsx | — |
+| src/components/common/PhotoFrame.tsx | services/apiResponse.ts, content/types.ts |
+| src/components/common/ResumeModal.tsx | content/index.tsx, common/SocialIcons.ts, utils/resumeManager.ts |
+| src/components/common/SocialIcons.ts | — |
+| src/components/common/WarpedMeshBackground.tsx | — |
+| src/components/layout/Footer.tsx | content/legalRoutes.ts, content/index.tsx, common/SocialIcons.ts |
+| src/components/layout/Navbar.tsx | content/index.tsx |
+| src/components/sections/About.tsx | content/index.tsx, common/PhotoFrame.tsx, common/EngineeringModeBadge.tsx, sections/AboutParticleBackground.tsx |
+| src/components/sections/AboutParticleBackground.tsx | sections/aboutParticleGeometry.ts |
+| src/components/sections/Architecture.tsx | content/index.tsx, content/types.ts, common/EngineeringModeBadge.tsx, sections/ArchitectureScene.tsx, sections/architectureSimulation.ts, sections/ArchitectureProcess.tsx, sections/SelectedWork.tsx |
+| src/components/sections/ArchitectureProcess.tsx | content/types.ts, sections/architectureSimulation.ts |
+| src/components/sections/ArchitectureScene.tsx | content/types.ts |
+| src/components/sections/ContactSection.tsx | content/index.tsx, common/EngineeringModeBadge.tsx, common/SocialIcons.ts |
+| src/components/sections/Engineering.tsx | content/types.ts, content/index.tsx, common/EngineeringModeBadge.tsx, sections/engineeringGlass.ts |
+| src/components/sections/ExperienceEducation.tsx | sections/ExperienceJourney.tsx, content/index.tsx, common/EngineeringModeBadge.tsx |
+| src/components/sections/ExperienceJourney.tsx | — |
+| src/components/sections/Hero.tsx | content/index.tsx, common/PhotoFrame.tsx, common/EngineeringModeBadge.tsx, common/WarpedMeshBackground.tsx, common/SocialIcons.ts |
+| src/components/sections/ProjectShowcase.tsx | content/types.ts, content/projectVideo.ts, common/SocialIcons.ts, sections/ProjectVideoPlayer.tsx |
+| src/components/sections/ProjectVideoPlayer.tsx | content/types.ts, content/projectVideo.ts |
+| src/components/sections/ResumeSection.tsx | content/index.tsx, common/EngineeringModeBadge.tsx, utils/resumeManager.ts |
+| src/components/sections/SelectedWork.tsx | content/index.tsx, content/types.ts, common/SocialIcons.ts, sections/ProjectShowcase.tsx, sections/WorkSculpture.tsx, sections/workSpiralGeometry.ts, content/projectVideo.ts |
+| src/components/sections/WorkSculpture.tsx | — |
+| src/components/sections/aboutParticleGeometry.ts | — |
+| src/components/sections/architectureSimulation.ts | content/types.ts |
+| src/components/sections/engineeringGlass.ts | — |
+| src/components/sections/workSpiralGeometry.ts | — |
+| src/content/index.tsx | services/apiResponse.ts, content/types.ts, content/portfolioData.ts |
+| src/content/legalRoutes.ts | — |
+| src/content/portfolioData.ts | content/types.ts |
+| src/content/posterUpload.ts | — |
+| src/content/projectVideo.ts | content/posterUpload.ts, content/types.ts, services/apiResponse.ts |
+| src/content/types.ts | — |
+| src/content/videoUpload.ts | — |
+| src/main.tsx | App.tsx, index.css |
+| src/pages/AdminPage.tsx | services/apiResponse.ts, content/index.tsx, common/PhotoFrame.tsx, content/types.ts, admin/ProjectForm.tsx, admin/ProjectConfirmation.tsx, utils/resumeManager.ts |
+| src/pages/CaseStudyPage.tsx | content/index.tsx, common/EngineeringModeBadge.tsx, common/SocialIcons.ts |
+| src/pages/HomePage.tsx | sections/Hero.tsx, sections/SelectedWork.tsx, sections/Engineering.tsx, sections/Architecture.tsx, sections/ExperienceEducation.tsx, sections/About.tsx, sections/ResumeSection.tsx, sections/ContactSection.tsx |
+| src/pages/LegalPage.tsx | content/index.tsx, content/legalRoutes.ts |
+| src/pages/NotFoundPage.tsx | — |
+| src/services/apiResponse.ts | — |
+| src/utils/resumeManager.ts | services/apiResponse.ts, content/types.ts |
