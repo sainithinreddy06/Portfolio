@@ -153,9 +153,18 @@
 }
 
 .project-video-controls {
+  container: video-controls / inline-size;
   background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .36) 65%, transparent);
 }
 
+/* The player can be much narrower than the desktop window in a project dialog. */
+@container video-controls (max-width: 620px) {
+  .project-video-controls > .flex { column-gap: 4px; }
+  .project-video-controls > .flex > span[title] { display: none; }
+  .project-video-controls > .flex > div { gap: 0; }
+  .project-video-controls > .flex > div:last-child { margin-left: auto; }
+  .project-video-controls input[aria-label="Volume"] { width: 44px; }
+}
 .project-video-seek {
   appearance: none;
 }
@@ -1589,7 +1598,7 @@ html.light #work .work-spiral-sculpture { filter: none; }
   }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  #contact > .contact-handshake::before { left: 75%; top: 24%; width: 65%; }
+  #contact > .contact-handshake::before { left: 76%; top: 22%; width: min(56%, 440px); }
 }
 html.light #work .work-spiral-tile .work-spiral-project,
 html.light #work .work-spiral-static .work-spiral-project {
