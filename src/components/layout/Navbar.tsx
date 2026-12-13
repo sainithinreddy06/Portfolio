@@ -129,10 +129,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
             : 'bg-transparent border-transparent py-4'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-[clamp(1rem,3vw,2rem)] flex items-center justify-between">
           <Link
             to="/"
-            className="text-sm sm:text-base font-bold font-mono tracking-widest uppercase text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors focus-visible:outline-hidden"
+            className="inline-flex min-h-11 items-center max-[360px]:text-xs text-sm sm:text-base font-bold font-mono tracking-widest uppercase text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors focus-visible:outline-hidden"
             onClick={() => {
               if (location.pathname === '/') {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -141,8 +141,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
           >
             {content.profile.wordmark}
           </Link>
-          <div className="flex items-center gap-3 sm:gap-6">
-            <nav className="hidden md:flex items-center gap-6 font-mono text-xs tracking-wider uppercase text-[var(--text-secondary)]">
+          <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
+            <nav className="hidden md:flex items-center gap-4 lg:gap-6 [&>*]:min-h-11 font-mono text-xs tracking-wider uppercase text-[var(--text-secondary)]">
               <button
                 onClick={() => handleNavClick('about')}
                 className="hover:text-[var(--text-primary)] transition-colors focus-visible:outline-hidden cursor-pointer"
@@ -222,10 +222,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="w-full max-w-2xl rounded-xl border border-[var(--border-card)] bg-[var(--bg-primary)] p-6 sm:p-8 shadow-2xl text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[90vh]"
+            className="w-full max-w-2xl rounded-xl border border-[var(--border-card)] bg-[var(--bg-primary)] p-4 sm:p-8 shadow-2xl text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[90dvh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-6">
+            <div className="flex items-center justify-between gap-3 max-[380px]:flex-wrap pb-4 border-b border-[var(--border-subtle)] mb-4 sm:mb-6">
               <div>
                 <span className="text-xs font-mono text-[var(--accent-secondary)] tracking-widest uppercase block font-semibold">
                   SYSTEM DIRECTORY
@@ -234,11 +234,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                   SITE INDEX
                 </h2>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <button
                   onClick={toggleEngineeringMode}
                   title="Toggle Engineering Mode"
-                  className={`px-2.5 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
+                  className={`min-h-11 px-2.5 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
                     engineeringMode
                       ? 'bg-[var(--accent-primary)]/20 border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold'
                       : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -264,14 +264,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                 <button
                   key={sec.target}
                   onClick={() => handleNavClick(sec.target)}
-                  className="w-full text-left p-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10 transition-all flex items-center justify-between group cursor-pointer"
+                  className="w-full text-left p-3 sm:p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10 transition-all flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-baseline gap-3 sm:gap-4 min-w-0">
                     <span className="text-sm font-mono text-[var(--accent-primary)] font-bold tracking-widest shrink-0">
                       {sec.num} /
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm sm:text-base font-mono font-bold uppercase tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors truncate">
+                      <div className="text-sm sm:text-base font-mono font-bold uppercase tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors break-words">
                         {sec.label}
                       </div>
                       <div className="text-xs text-[var(--text-secondary)] truncate hidden sm:block mt-0.5">
@@ -284,7 +284,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
               ))}
             </nav>
 
-            <div className="pt-4 mt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-[var(--text-muted)]">
+            <div className="pt-3 mt-3 sm:pt-4 sm:mt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-[var(--text-muted)]">
               <div className="flex items-center gap-3">
                 <a
                   href={content.profile.githubUrl}
