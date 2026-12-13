@@ -987,14 +987,14 @@ export const AdminPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/')}
-              className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--text-primary)] text-xs font-mono text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-11 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--text-primary)] text-xs font-mono text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>Preview Site</span>
             </button>
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:border-[var(--color-danger)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--color-danger)] flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-11 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:border-[var(--color-danger)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--color-danger)] flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Logout</span>
@@ -1037,7 +1037,7 @@ export const AdminPage: React.FC = () => {
         <div className="flex flex-wrap gap-2 mb-8 border-b border-[var(--border-subtle)] pb-3">
           <button
             onClick={() => setActiveTab('resume')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'resume'
                 ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1048,7 +1048,7 @@ export const AdminPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('photo')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'photo'
                 ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1063,7 +1063,7 @@ export const AdminPage: React.FC = () => {
               setIsAddingProject(false);
               setEditingProject(null);
             }}
-            className={`px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'projects'
                 ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1074,7 +1074,7 @@ export const AdminPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('github')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'github'
                 ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1085,7 +1085,7 @@ export const AdminPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('profile')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'profile'
                 ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1096,7 +1096,7 @@ export const AdminPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('export')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-lg text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer ${
               activeTab === 'export'
                 ? 'bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1132,12 +1132,12 @@ export const AdminPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={serverResourceUrl('/resume.pdf')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-sm bg-[var(--surface-elevated)] hover:border-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="min-h-11 px-3 py-1.5 rounded-sm bg-[var(--surface-elevated)] hover:border-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                     <span>View /resume.pdf</span>
@@ -1145,7 +1145,7 @@ export const AdminPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setResumePreviewOpen(true)}
-                    className="px-3 py-1.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="min-h-11 px-3 py-1.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Preview Document</span>
@@ -1279,18 +1279,18 @@ export const AdminPage: React.FC = () => {
                         Or Provide External Resume URL (e.g. Google Drive)
                       </span>
                     </div>
-                    <form onSubmit={handleApplyResumeUrl} className="flex gap-2">
+                    <form onSubmit={handleApplyResumeUrl} className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="url"
                         value={resumeUrlInput}
                         onChange={(e) => setResumeUrlInput(e.target.value)}
                         placeholder="https://drive.google.com/file/... or https://domain.com/resume.pdf"
-                        className="flex-1 px-3 py-1.5 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-secondary)]"
+                        className="min-w-0 flex-1 px-3 py-1.5 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-secondary)]"
                       />
                       <button
                         type="submit"
                         disabled={isSavingResume || !resumeUrlInput.trim()}
-                        className="px-3 py-1.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                        className="min-h-11 px-3 py-1.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                       >
                         Apply URL
                       </button>
@@ -1487,7 +1487,7 @@ export const AdminPage: React.FC = () => {
                     type="button"
                     onClick={handleResetPhoto}
                     disabled={isSavingPhoto}
-                    className="px-3 py-1.5 rounded-sm bg-[var(--bg-secondary)] hover:border-[var(--color-danger)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--color-danger)] border border-[var(--border-subtle)] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                    className="min-h-11 px-3 py-1.5 rounded-sm bg-[var(--bg-secondary)] hover:border-[var(--color-danger)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--color-danger)] border border-[var(--border-subtle)] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Reset to Monogram</span>
@@ -1585,18 +1585,18 @@ export const AdminPage: React.FC = () => {
                         Or Provide Image URL
                       </span>
                     </div>
-                    <form onSubmit={handleApplyPhotoUrl} className="flex gap-2">
+                    <form onSubmit={handleApplyPhotoUrl} className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="url"
                         value={photoUrlInput}
                         onChange={(e) => setPhotoUrlInput(e.target.value)}
                         placeholder="https://example.com/portrait.jpg"
-                        className="flex-1 px-3 py-1.5 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
+                        className="min-w-0 flex-1 px-3 py-1.5 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono focus:outline-hidden focus:border-[var(--accent-primary)]"
                       />
                       <button
                         type="submit"
                         disabled={isSavingPhoto || !photoUrlInput.trim()}
-                        className="px-3 py-1.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                        className="min-h-11 px-3 py-1.5 rounded-sm bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                       >
                         Apply URL
                       </button>

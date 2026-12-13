@@ -270,9 +270,9 @@ try {
     [568,320],[667,375],[844,390],[1024,768],[1180,820],[390,640],[390,360],
   ];
   const issues = new Map();
-  async function sweep(tab, label, selector = 'header,main,footer') {
+  async function sweep(tab, label, selector = 'header,main,footer', viewports = sizes) {
     await tab.evaluate(() => document.fonts.ready.then(() => undefined));
-    for (const [width,height] of sizes) {
+    for (const [width,height] of viewports) {
       await tab.setViewport({ width, height });
       const problems = await tab.evaluate(selector => {
         const found = new Set();
@@ -304,7 +304,7 @@ try {
       if (process.env.PORTFOLIO_SCREENSHOTS && ['day/','night/'].includes(label) && [320,844,2560].includes(width))
         await tab.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, label.slice(0,-1) + '-' + width + '-intro.png') });
     }
-    console.log('Responsive', label, sizes.length);
+    console.log('Responsive', label, viewports.length);
   }
   await mediaPage.$eval('.project-video-controls', bar => bar.parentElement.style.removeProperty('width'));
   assert.ok(await mediaPage.$eval('video', video => video.playsInline));
@@ -347,7 +347,11 @@ try {
       await page.goto(origin + route, { waitUntil: 'load' });
       await page.waitForSelector('main h1');
       if (route === '/') await page.waitForSelector('.work-feature-actions a');
+      assert.ok(await page.$eval('html', (el, mode) => el.classList.contains(mode === 'day' ? 'light' : 'dark'), mode));
       await sweep(page, mode + route);
+      await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; });
+      await sweep(page, mode + '-scaled' + route, 'header,main,footer', [[320,568],[768,1024],[1280,720]]);
+      await page.evaluate(() => { document.documentElement.style.removeProperty('font-size'); });
       if (route === '/') {
         await page.click('[aria-label="Open index menu"]');
         await page.waitForSelector('[aria-label="Site Index Navigation"] nav');
