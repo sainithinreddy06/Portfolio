@@ -304,15 +304,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/75 backdrop-blur-sm transition-opacity"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[min(10dvh,6rem)] pb-4 px-4 bg-black/75 backdrop-blur-sm transition-opacity"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-xl rounded-xl border border-[var(--border-card)] bg-[var(--bg-primary)] shadow-2xl overflow-hidden text-[var(--text-primary)]"
+        className="flex max-h-full w-full max-w-xl flex-col rounded-xl border border-[var(--border-card)] bg-[var(--bg-primary)] shadow-2xl overflow-hidden text-[var(--text-primary)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
           <Search className="w-5 h-5 text-[var(--text-secondary)] shrink-0" />
           <input
             ref={inputRef}
@@ -326,7 +326,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
             aria-expanded="true"
             aria-controls="command-palette-options"
             aria-activedescendant={filteredCommands[selectedIndex] ? `command-option-${filteredCommands[selectedIndex].id}` : undefined}
-            className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden"
+            className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden"
           />
           {query && (
             <button
@@ -339,13 +339,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
           <button
             onClick={onClose}
             aria-label="Close command palette"
-            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded-md transition-colors"
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-grid h-11 w-11 shrink-0 place-items-center rounded-md transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div id="command-palette-options" role="listbox" aria-label="Available commands" className="max-h-80 overflow-y-auto p-2 space-y-1">
+        <div id="command-palette-options" role="listbox" aria-label="Available commands" className="min-h-0 max-h-80 overflow-y-auto p-2 space-y-1">
           {filteredCommands.length === 0 ? (
             <div className="py-8 text-center text-xs font-mono text-[var(--text-muted)]">
               NO MATCHING COMMANDS FOUND
@@ -383,7 +383,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
           )}
         </div>
 
-        <div className="flex items-center justify-between px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[11px] font-mono text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[11px] font-mono text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             <span>↑↓ Navigate</span>
             <span>·</span>
