@@ -892,7 +892,7 @@ html.light #work {
   padding: var(--project-dialog-space, clamp(.75rem, 2vmin, 1.5rem));
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > .project-masthead {
-  text-align: left; padding: 0 3rem .75rem 0;
+  text-align: left; padding: 0 3.5rem .75rem 0;
 }
 #work .work-spiral-dialog .project-masthead > span { color: var(--accent-primary); font-size: .9rem; }
 #work .work-spiral-dialog .project-masthead > h3 { font-size: clamp(1.5rem, 2.6vw, 2.125rem); }
@@ -1491,7 +1491,6 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
   position: absolute;
   z-index: 2;
   left: clamp(1rem, 5vw, 5rem);
-  top: 64%;
   width: min(23vw, 300px);
   pointer-events: auto;
   cursor: auto;
@@ -1502,14 +1501,12 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
 .work-feature-copy p { color: var(--text-primary); font-size: .8rem; line-height: 1.4; }
 .work-feature-copy .work-feature-index, .work-feature-copy .work-feature-stack { font-family: monospace; font-size: .7rem; }
 .work-feature-stack { margin-top: .35rem; }
-.work-feature-actions { display: flex; align-items: center; gap: 0 .7rem; flex-wrap: wrap; }
+.work-feature-actions { display: flex; align-items: center; gap: 0 12px; flex-wrap: wrap; }
 .work-feature-actions :is(a, button) { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; font-size: .75rem; text-decoration: underline; text-underline-offset: .25em; }
 #work .work-spiral-sticky .work-spiral-stage { height: clamp(460px, 76svh, 740px); }
 #work .work-spiral-motion-control { width: min(100% - 2rem, 72rem); margin-inline: auto; }
 @keyframes work-feature-reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 767px) {
-  #work .work-spiral-stage .work-spiral-world { top: 33%; }
-  .work-feature-details { top: 63%; left: max(1rem, calc(50% - 160px)); width: min(320px, calc(100% - 2rem)); }
   #work .work-spiral-sticky .work-spiral-stage { height: clamp(460px, 76svh, 650px); }
 }
 @media (max-height: 600px) {
@@ -1563,8 +1560,32 @@ html.light #work .work-spiral-sculpture { filter: none; }
 @media (min-width: 768px) {
   #work .work-spiral-stage { --spiral-tile-width: clamp(160px, min(29vw, 43svh), 380px); }
 }
-@media (max-width: 767px) {
-  #work .work-feature-details { left: max(1rem, calc(50% - 160px)); }
+/* Keep the 3D scene and its controls in separate rows on narrow screens. */
+.work-spiral-viewport { display: contents; }
+@media (max-width: 1023px) {
+  #work .work-spiral-stage {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-bottom: 12px;
+    --spiral-tile-width: clamp(96px, min(32vw, 30svh), 220px);
+  }
+  .work-spiral-viewport {
+    display: block;
+    position: relative;
+    overflow: clip;
+    perspective: inherit;
+  }
+  #work .work-spiral-viewport .work-spiral-world { top: 46%; }
+  #work .work-feature-details {
+    position: static;
+    width: min(32rem, 100% - 2rem);
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  #contact > .contact-handshake::before { left: 75%; top: 24%; width: 65%; }
 }
 html.light #work .work-spiral-tile .work-spiral-project,
 html.light #work .work-spiral-static .work-spiral-project {
