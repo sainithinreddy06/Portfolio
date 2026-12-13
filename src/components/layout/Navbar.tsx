@@ -281,7 +281,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                   href={content.profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[var(--text-primary)] transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-[var(--text-primary)] transition-colors"
                 >
                   GITHUB ↗
                 </a>
@@ -290,14 +290,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                   href={content.profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[var(--text-primary)] transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-[var(--text-primary)] transition-colors"
                 >
                   LINKEDIN ↗
                 </a>
                 <span>·</span>
                 <a
                   href={`mailto:${content.profile.email}`}
-                  className="hover:text-[var(--text-primary)] transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-[var(--text-primary)] transition-colors"
                 >
                   EMAIL ↗
                 </a>

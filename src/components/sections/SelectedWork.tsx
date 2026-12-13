@@ -111,7 +111,10 @@ function readSpiralScroll(element: HTMLDivElement, count: number) {
   const sticky = element.parentElement;
   const track = sticky?.parentElement;
   if (!sticky || !track) return 0;
-  const travel = track.clientHeight - sticky.offsetHeight;
+  // Short screens scroll the gallery itself instead of pinning an oversized stage.
+  const travel = getComputedStyle(sticky).position === 'sticky'
+    ? track.clientHeight - sticky.offsetHeight
+    : Math.max(1, element.offsetHeight + 76 - window.innerHeight, element.offsetHeight / 2);
   if (travel <= 0) return 0;
   const top = parseFloat(getComputedStyle(sticky).top) || 76;
   return clampSpiral((top - track.getBoundingClientRect().top) / travel * (count - 1), count);

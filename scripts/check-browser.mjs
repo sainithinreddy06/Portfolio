@@ -352,6 +352,17 @@ try {
         await page.click('[aria-label="Open index menu"]');
         await page.waitForSelector('[aria-label="Site Index Navigation"] nav');
         await sweep(page, mode + '-index', '[aria-label="Site Index Navigation"]');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('#site-index-dialog', { hidden: true });
+        await page.keyboard.down('Control');
+        await page.keyboard.press('k');
+        await page.keyboard.up('Control');
+        await page.waitForSelector('[aria-label="Search commands"]');
+        await sweep(page, mode + '-search', '[aria-label="Command Palette"]');
+        await page.type('[aria-label="Search commands"]', 'curriculum');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[aria-label="Close resume viewer"]');
+        await sweep(page, mode + '-resume', '[role="dialog"]');
       }
     }
   }
@@ -383,6 +394,35 @@ try {
   }
   for (const [key,widths] of issues) console.log('Bounds', key, [...widths].join(','));
   console.log('Authenticated resume editor passed');
+  await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.waitForSelector('.work-feature-actions button');
+  assert.doesNotMatch(await cursorAt('body'), /url\(/);
+  await page.tap('[aria-label="Open index menu"]');
+  await page.waitForSelector('#site-index-dialog nav');
+  await page.tap('#site-index-dialog button[aria-label="Close index dialog"]');
+  await page.waitForSelector('#site-index-dialog', { hidden: true });
+  await page.tap('.work-feature-actions button');
+  await page.waitForSelector('dialog[open]');
+  await page.setViewport({ width: 844, height: 390, hasTouch: true, isMobile: true });
+  await page.waitForFunction(() => {
+    const rect = document.querySelector('dialog[open]').getBoundingClientRect();
+    return rect.width > 0 && rect.top >= 0 && rect.bottom <= innerHeight + 1;
+  });
+  await page.keyboard.press('Escape');
+  await page.browserContext().deleteCookie(session);
+  await page.goto(origin + '/admin', { waitUntil: 'load' });
+  await page.waitForSelector('#admin-email');
+  await page.tap('#admin-email');
+  await page.setViewport({ width: 390, height: 360, hasTouch: true, isMobile: true });
+  await page.$eval('#admin-email', el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  assert.ok(await page.$eval('#admin-email', el => el === document.activeElement &&
+    el.getBoundingClientRect().bottom <= innerHeight && parseFloat(getComputedStyle(el).fontSize) >= 16));
+  const session4 = await page.createCDPSession();
+  await session4.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  await page.waitForFunction(() => visualViewport.scale >= 1.9);
+  await session4.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+  console.log('Touch, rotation, reduced keyboard space and pinch zoom passed');
   assert.deepEqual(errors, []);
   const { lhr } = await lighthouse(origin, {
     port: Number(new URL(browser.wsEndpoint()).port), onlyCategories: ['performance', 'seo'],

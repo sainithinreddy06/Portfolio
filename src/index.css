@@ -1529,6 +1529,7 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
 }
 @media (max-height: 600px) {
   #work .work-spiral-sticky { position: relative; top: auto; }
+  #work .work-spiral-scroll-track::after { height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .work-feature-copy { animation: none; } }
 
@@ -1721,4 +1722,13 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   @media (prefers-reduced-motion: reduce) {
     #work .work-spiral-project > :is(img, .work-spiral-cover-art) { transition: none; }
   }
+}
+
+/* Keep the entire index reachable when the keyboard or landscape limits height. */
+@media (max-height: 480px) {
+  #site-index-dialog > div { display: block; overflow-y: auto; padding: 1rem; }
+  #site-index-dialog nav { overflow: visible; }
+}
+@media (pointer: coarse) {
+  :is(input, textarea, select):not([type="range"]) { font-size: max(1rem, 16px); }
 }
