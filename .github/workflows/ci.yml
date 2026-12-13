@@ -89,3 +89,13 @@ jobs:
 
       - name: Check responsive layouts, accessibility and transfer budget
         run: BROWSER_TOOLS="$RUNNER_TEMP/browser-tools" CHROME_PATH="$(which google-chrome)" node scripts/check-browser.mjs
+        env:
+          PORTFOLIO_SCREENSHOTS: ${{ runner.temp }}/portfolio-screenshots
+      - name: Retain public homepage and Work baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-visual-baseline
+          path: ${{ runner.temp }}/portfolio-screenshots
+          retention-days: 7
+          if-no-files-found: warn
