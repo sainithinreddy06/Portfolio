@@ -489,18 +489,16 @@ app.get('/api/github/status', requireAdminAuth, (_req: Request, res: Response) =
   }
 });
 
-/**
- * POST /api/portfolio/save
- */
 app.post('/api/admin/project-poster', requireAdminAuth, async (req, res) => {
   try {
-    if (!Buffer.isBuffer(req.body) || req.body.length > POSTER_UPLOAD_LIMIT ||
+    const poster: unknown = req.body;
+    if (!Buffer.isBuffer(poster) || poster.byteLength > POSTER_UPLOAD_LIMIT ||
         !POSTER_MIME_TYPES.some(mime => req.is(mime))) {
       throw new StoreError(400, 'Upload a JPG, PNG or WebP image up to 5 MiB.');
     }
-    const { ext, mime } = validateImageSignature(req.body);
+    const { ext, mime } = validateImageSignature(poster);
     if (!req.is(mime)) throw new StoreError(400, 'Image content does not match its media type.');
-    const url = await uploadAssetToStorage(req.body, 'poster-' + crypto.randomUUID() + '.' + ext, mime);
+    const url = await uploadAssetToStorage(poster, 'poster-' + crypto.randomUUID() + '.' + ext, mime);
     if (managedAssetType(url) !== 'poster') throw new StoreError(503, 'Private poster storage is not configured.');
     res.json({ url });
   } catch (error) { sendFailure(res, error); }
