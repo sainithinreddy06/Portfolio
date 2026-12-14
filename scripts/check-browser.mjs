@@ -145,8 +145,28 @@ try {
         animations: [...new Set(document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName))] };
     }, target === 'header');
     const end = await page.metrics();
+    if (target === 'header') assert.equal(sample.reads, 0, 'Offscreen spiral measured while scrolling');
+    if (target === 'paused') assert.equal(sample['work-spiral-sculpture'] || 0, 0, 'Paused smoke repainted');
     console.log('Motion', target, JSON.stringify(sample), 'taskMs', Math.round((end.TaskDuration-start.TaskDuration)*1000), 'layouts', end.LayoutCount-start.LayoutCount);
   }
+  const track = '.work-spiral-scroll-track';
+  const rollTo = fraction => page.$eval(track, (el, fraction) => {
+    const sticky = el.firstElementChild;
+    window.scrollBy({ top: el.getBoundingClientRect().top - (parseFloat(getComputedStyle(sticky).top) || 76)
+      + (el.clientHeight - sticky.offsetHeight) * fraction, behavior: 'instant' });
+  }, fraction);
+  await rollTo(0);
+  await page.waitForFunction(() => document.querySelector('.work-spiral-project').dataset.active === 'true');
+  await rollTo(.94);
+  await page.waitForFunction(() => document.querySelector('.work-spiral-project').dataset.active === 'false');
+  for (let i = 0; i < 2; i++) {
+    await page.$eval('.work-feature-actions button', button => { button.click(); button.click(); });
+    await page.waitForSelector('dialog[open]');
+    assert.equal(await page.$eval('dialog[open]', dialogs => dialogs.length), 1);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.work-spiral-dialog', { hidden: true });
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.reload({ waitUntil: 'networkidle2' });
   const legalPaths = await page.$$eval('footer nav a', links => links.map(link => link.pathname));
   assert.ok(legalPaths.length);

@@ -82,7 +82,7 @@ export const ResumeModal: React.FC = () => {
     try {
       await downloadResume(content);
     } finally {
-      setTimeout(() => setIsDownloading(false), 800);
+      setIsDownloading(false);
     }
   };
 

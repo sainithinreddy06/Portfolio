@@ -22,19 +22,30 @@ export const ContactSection: React.FC = () => {
   }, []);
 
 
+  const copyAttempt = useRef(0);
+  const resetFeedback = useRef<number | undefined>(undefined);
+  useEffect(() => () => {
+    copyAttempt.current++;
+    window.clearTimeout(resetFeedback.current);
+  }, []);
+
   const handleCopyEmail = async () => {
+    const attempt = ++copyAttempt.current;
+    window.clearTimeout(resetFeedback.current);
     try {
       if (!navigator.clipboard?.writeText) {
         throw new Error('Clipboard access is unavailable in this browser.');
       }
       await navigator.clipboard.writeText(profile.email);
+      if (copyAttempt.current !== attempt) return;
       setCopied(true);
       setCopyMessage('Email address copied.');
     } catch {
+      if (copyAttempt.current !== attempt) return;
       setCopied(false);
       setCopyMessage('Copy was unavailable. Please select the email address above.');
     }
-    window.setTimeout(() => {
+    resetFeedback.current = window.setTimeout(() => {
       setCopied(false);
       setCopyMessage('');
     }, 3000);

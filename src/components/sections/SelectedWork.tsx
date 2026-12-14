@@ -132,7 +132,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
   const selectionAnchor = useRef<{ natural: number; selected: number } | null>(null);
   const [scrollPosition, setScrollPosition] = useState<number | null>(null);
   const suppressClick = useRef(false);
-  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; velocity: number; lastTime: number; axis: 'x' | 'y' | null } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; origin: number; travel: number; position: number; velocity: number; lastTime: number; axis: 'x' | 'y' | null } | null>(null);
   const count = projects.length;
   const position = clampSpiral(dragPosition ?? scrollPosition ?? selected, count);
   const active = Math.round(position);
@@ -158,7 +158,10 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
     return () => observer.disconnect();
   }, [reducedMotion]);
   useEffect(() => {
-    if (reducedMotion || count < 2) return;
+    if (!inView || reducedMotion || count < 2) {
+      selectionAnchor.current = null;
+      return;
+    }
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -177,7 +180,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [count, reducedMotion]);
+  }, [count, reducedMotion, inView]);
   useLayoutEffect(() => {
     const element = dialog.current;
     const article = element?.querySelector<HTMLElement>('article[data-cursor="project"]');
@@ -241,7 +244,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
   const onDown = (event: React.PointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;
     if (count < 2 || !event.isPrimary || event.button !== 0) return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, position, velocity: 0, lastTime: event.timeStamp, axis: null };
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, travel: Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), position, velocity: 0, lastTime: event.timeStamp, axis: null };
   };
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = gesture.current;
@@ -255,7 +258,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
       suppressClick.current = true;
     }
     const distance = drag.axis === 'x' ? dx : dy;
-    const next = clampSpiral(drag.origin - distance / Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), count);
+    const next = clampSpiral(drag.origin - distance / drag.travel, count);
     const elapsed = event.timeStamp - drag.lastTime;
     if (elapsed > 0) drag.velocity = elapsed > 120 ? 0 : (next - drag.position) / elapsed;
     drag.position = next;

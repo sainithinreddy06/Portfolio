@@ -166,6 +166,10 @@ export function WorkSculpture({ running }: { running: boolean }) {
         }
       }
 
+      const bounds = pointer && element.getBoundingClientRect();
+      const pointerX = pointer && bounds ? pointer.x - bounds.left : 0;
+      const pointerY = pointer && bounds ? pointer.y - bounds.top : 0;
+      const reach = Math.max(0, width * .43 - radius);
       // Most pins escape the central stream, curl outward, and fade before recycling.
       for (let i = 0; i < count; i++) {
         const p = particles[i];
@@ -173,15 +177,14 @@ export function WorkSculpture({ running }: { running: boolean }) {
         const u = p.y;
         const phase = p.angle + time * .32 + u * 8;
         const release = Math.pow(Math.sin(Math.PI * u), 1.5);
-        const reach = Math.max(0, width * .43 - radius);
         const sweep = p.escape ? p.side * reach * release * (.45 + p.spread * .55) : 0;
         const swirl = Math.sin(phase) * radius * (.25 + p.spread * .72);
         const x = cx + sweep + swirl;
         const fall = p.escape ? height * .94 : length;
         const y = (p.escape ? height * .5 : cy) + (u - .5) * fall
           + (p.escape ? Math.cos(phase * .7) * radius * .28 * release : 0);
-        const dx = pointer ? x - pointer.x : 0, dy = pointer ? y - pointer.y : 0;
-        const d = Math.hypot(dx, dy);
+        const dx = pointer ? x - pointerX : 0, dy = pointer ? y - pointerY : 0;
+        const d = pointer ? Math.sqrt(dx * dx + dy * dy) : 0;
         const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
         const fade = Math.min(1, u * 10, (1 - u) * 10);
         context.fillStyle = pins[i % pins.length];
@@ -213,8 +216,11 @@ export function WorkSculpture({ running }: { running: boolean }) {
       draw();
     };
     const tick = (now: number) => {
-      draw(last ? Math.min((now - last) / 1000, 0.05) : 0);
-      last = now;
+      // Limit ambient canvas paints independently of poster scrolling and dragging.
+      if (!last || now - last >= 1000 / 30 - 1) {
+        draw(last ? Math.min((now - last) / 1000, 0.05) : 0);
+        last = now;
+      }
       frame = requestAnimationFrame(tick);
     };
     const sync = () => {
@@ -225,9 +231,8 @@ export function WorkSculpture({ running }: { running: boolean }) {
       else { pointer = null; draw(); }
     };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !active.current || reduced.matches) return;
-      const rect = element.getBoundingClientRect();
-      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      if (event.pointerType !== 'mouse' || !frame) return;
+      pointer = { x: event.clientX, y: event.clientY };
     };
     const leave = () => { pointer = null; };
     const themeObserver = new MutationObserver(() => {

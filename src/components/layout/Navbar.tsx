@@ -9,7 +9,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progress = useRef<HTMLDivElement>(null);
   const [indexOpen, setIndexOpen] = useState(false);
   const { content, engineeringMode, toggleEngineeringMode, theme, toggleTheme } = usePortfolio();
   const location = useLocation();
@@ -20,14 +20,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
   useEffect(() => {
     const handleScroll = () => {
       const currentScroll = window.scrollY;
-      setIsScrolled(currentScroll > 20);
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        setScrollProgress((currentScroll / totalHeight) * 100);
-      }
+      const fraction = totalHeight > 0 ? Math.max(0, Math.min(1, currentScroll / totalHeight)) : 0;
+      if (progress.current) progress.current.style.transform = `scaleX(${fraction})`;
+      setIsScrolled(currentScroll > 20);
     };
+    handleScroll();
+    const resize = new ResizeObserver(handleScroll);
+    resize.observe(document.body);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -109,8 +116,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
         Skip to main content
       </a>
       <div
-        className="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] z-50 transition-all duration-75"
-        style={{ width: `${scrollProgress}%` }}
+        className="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] z-50 w-full origin-left transition-transform duration-75"
+        ref={progress}
+        style={{ transform: 'scaleX(0)' }}
         aria-hidden="true"
       />
       <header
