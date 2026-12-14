@@ -146,6 +146,7 @@ try {
     }, target === 'header');
     const end = await page.metrics();
     if (target === 'header') assert.equal(sample.reads, 0, 'Offscreen spiral measured while scrolling');
+    if (target === '.work-spiral-stage') assert.ok(sample['work-spiral-sculpture'] > 0, 'Visible smoke should paint');
     if (target === 'paused') assert.equal(sample['work-spiral-sculpture'] || 0, 0, 'Paused smoke repainted');
     console.log('Motion', target, JSON.stringify(sample), 'taskMs', Math.round((end.TaskDuration-start.TaskDuration)*1000), 'layouts', end.LayoutCount-start.LayoutCount);
   }
@@ -167,7 +168,7 @@ try {
   for (let i = 0; i < 2; i++) {
     await page.$eval('.work-feature-actions button', button => { button.click(); button.click(); });
     await page.waitForSelector('dialog[open]');
-    assert.equal(await page.$eval('dialog[open]', dialogs => dialogs.length), 1);
+    assert.equal(await page.$$eval('dialog[open]', dialogs => dialogs.length), 1);
     await page.keyboard.press('Escape');
     await page.waitForSelector('.work-spiral-dialog', { hidden: true });
   }
