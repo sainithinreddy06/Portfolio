@@ -131,6 +131,20 @@ try {
           await capture('home');
           for (const [label, selector] of [['about', '#about'], ['work', '.work-spiral-stage'], ['contact', '#contact'], ['footer', 'footer']]) {
             await page.$eval(selector, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            if (width === 1365 && (label === 'about' || label === 'work')) {
+              const canvas = label === 'about' ? '.about-particle-background' : '.work-spiral-sculpture';
+              await page.waitForFunction(selector => {
+                const el = document.querySelector(selector);
+                if (!el?.width || !el.height) return false;
+                const sample = document.createElement('canvas');
+                sample.width = 160;
+                sample.height = 90;
+                const ctx = sample.getContext('2d');
+                ctx.drawImage(el, 0, 0, 160, 90);
+                const pixels = ctx.getImageData(0, 0, 160, 90).data;
+                return pixels.some((v, i) => i % 4 === 3 && v > 0);
+              }, { timeout: 5000 }, canvas);
+            }
             await capture(label);
           }
           await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));

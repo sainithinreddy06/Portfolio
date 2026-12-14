@@ -128,7 +128,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   });
 
   const [theme, setTheme] = useState<ThemeMode>(() =>
-    document.documentElement.classList.contains('light') ? 'day' : 'night'
+    typeof document !== 'undefined' && document.documentElement.classList.contains('light') ? 'day' : 'night'
   );
 
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);

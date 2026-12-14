@@ -171,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
             <button
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'day' ? 'Night' : 'Day'} theme`}
-              className="min-h-11 min-w-[5rem] justify-center px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--border-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] font-mono tracking-widest uppercase transition-colors flex items-center gap-1.5 focus-visible:outline-hidden cursor-pointer"
+              className="min-h-11 w-[5.25rem] shrink-0 justify-center px-2 py-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--border-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] font-mono tracking-widest uppercase transition-colors flex items-center gap-1.5 focus-visible:outline-hidden cursor-pointer"
             >
               {theme === 'day' ? (
                 <>
