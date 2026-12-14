@@ -905,6 +905,7 @@ html.light #work {
   flex-shrink: 0; margin-top: .5rem; background: var(--bg-primary); pointer-events: auto;
 }
 #work .work-spiral-dialog article[data-cursor="project"] {
+  transition-property: transform, opacity;
   max-width: none; border: 0; border-radius: 0; background: var(--bg-primary);
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div {

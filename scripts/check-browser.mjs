@@ -21,26 +21,11 @@ async function checkAccessibility(page, description) {
   assert.deepEqual(issues, [], description);
 }
 
-async function previewSample(tab, name, bytes) {
-  const data = await tab.evaluate(async encoded => {
-    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], { type: 'image/png' }));
-    const canvas = document.createElement('canvas');
-    canvas.width = 400;
-    canvas.height = Math.round(400 * bitmap.height / bitmap.width);
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return canvas.toDataURL('image/jpeg', .7);
-  }, Buffer.from(bytes).toString('base64'));
-  console.log('Sample', name.replaceAll(' ', '-'), data);
-}
 const contrastFailures = [];
 async function inspectTheme(page, name) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   if (process.env.PORTFOLIO_SCREENSHOTS) {
-    const bytes = await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, name.replaceAll('/', '-') + '.png') });
-    if (name.includes('-route') || name.includes('-1365-') || name.endsWith('-video')) await previewSample(page, name, bytes);
+    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, name.replaceAll('/', '-') + '.png') });
   }
   if (!await page.evaluate(() => Boolean(window.axe))) await page.evaluate(axe);
   const result = await page.evaluate(async () => {
@@ -110,6 +95,22 @@ try {
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
   await page.reload({ waitUntil: 'networkidle2' });
   await checkTheme('light', true);
+  // A blocked preference must not prevent startup or in-session switching.
+  const blocked = await page.evaluateOnNewDocument(() => {
+    for (const method of ['getItem', 'setItem']) {
+      const original = Storage.prototype[method];
+      Storage.prototype[method] = function (...args) {
+        if (args[0] === 'sai_nithin_theme_pref') throw new DOMException('Blocked', 'SecurityError');
+        return original.apply(this, args);
+      };
+    }
+  });
+  await page.reload({ waitUntil: 'networkidle2' });
+  await checkTheme('dark', true);
+  await page.click('[aria-label="Switch to Day theme"]');
+  await checkTheme('light');
+  await page.removeScriptToEvaluateOnNewDocument(blocked.identifier);
+  await page.reload({ waitUntil: 'networkidle2' });
   const legalPaths = await page.$$eval('footer nav a', links => links.map(link => link.pathname));
   assert.ok(legalPaths.length);
   for (const theme of ['light', 'dark']) {
@@ -128,8 +129,7 @@ try {
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         if (width === 1365 && ['empty-search','index','palette','resume','project'].includes(label))
           return inspectTheme(page, theme + '-' + width + '-' + label);
-        const bytes = await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
-        if (width === 1365) await previewSample(page, theme + '-' + label, bytes);
+        await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
       };
       const navigation = await page.goto(origin + route, { waitUntil: route === '/' ? 'networkidle2' : 'load' });
       assert.equal(navigation.status(), route === '/missing' ? 404 : 200);
@@ -390,6 +390,11 @@ try {
         document.querySelector('header button[aria-label^="Switch to"]').click();
     }, mode);
     await mediaPage.waitForSelector(mode === 'day' ? 'html.light' : 'html.dark');
+    assert.ok(await mediaPage.$eval('dialog[open] article', article =>
+      getComputedStyle(article).backgroundColor === getComputedStyle(article.closest('dialog')).backgroundColor
+    ), 'Project article and dialog should switch backgrounds together');
+    await mediaPage.evaluate(() => Promise.allSettled(document.querySelector('dialog[open]').getAnimations({ subtree: true })
+      .filter(animation => animation instanceof CSSTransition).map(animation => animation.finished)).then(() => undefined));
     await inspectTheme(mediaPage, mode + '-video');
   }
   await sweep(mediaPage, 'video', 'dialog[open]');

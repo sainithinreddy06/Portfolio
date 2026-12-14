@@ -14,10 +14,10 @@ Use AGENTS.md throughout. Each phase records reproduction, implementation, tests
 | 02 | Spacing, sizing and alignment | Responsive measurements, screenshots and browser regression checks below | Complete |
 | 03 | Design consistency and usability | Navigation, feedback, matte surfaces, both themes | Implemented · manual coverage partial |
 | 04 | Responsive layout | 23 emulated sizes, both themes, touch and reflow | Browser checks passed · physical devices open |
-| 05 | Components and TypeScript | Dependency diff, type checks and contract tests | Pending |
+| 05 | Day and night themes | Contrast, persistence and screenshot comparisons | Implemented · manual coverage partial |
 | 06 | Layout and spacing | Short, wide and zoomed screenshots | Pending |
 | 07 | Mobile and touch | Navigation, gestures and rotation on phones | Pending |
-| 08 | Themes and typography | Day/night comparison and contrast checks | Pending |
+| 08 | Components, TypeScript and typography | Dependency diff, contract tests and type scale | Pending |
 | 09 | Accessibility | Keyboard, screen reader, reduced motion and axe | Pending |
 | 10 | Motion and rendering | Frame traces, idle and cleanup checks | Pending |
 | 11 | Work and media | Project links, dialogs, streaming and fallbacks | Pending |
@@ -85,6 +85,26 @@ Each standard size checks document and container overflow and visible control/te
 [Browser run](https://github.com/sainithinreddy06/Portfolio/actions/runs/49145567602) · [130 screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49145567602/artifacts/16690035371) (limited retention). No reported bounds failures. The check now rejects regressions. The initial reduced-motion probe expected rotating actions in the static list. The rotation sweep now uses normal motion and the separate reduced-motion check remains.
 
 Chromium emulation only. Touch checks covered cursor fallback, index, project opening and rotation, a focused email input after reducing height and 2× pinch scale. Manual preview samples included 320px Work, landscape navigation and both contact themes. Contact uses email links. Representative screenshots do not prove every animation frame, text truncation or hit area. Physical phones, Safari/Firefox, nonzero notch insets, actual browser chrome and virtual keyboards, desktop zoom UI and live admin edits remain unverified. No changes to the artwork or production data. Roll back Phase 4 commits after 3722f3eb and rerun CI.
+
+## Phase 5 · Day and night themes · 14 December 2026
+
+The requested theme review takes the provisional Phase 5 slot. Component contracts remain on the Phase 8 checklist.
+
+| Priority | Reproduction and change | Result |
+|---|---|---|
+| P2 Medium | Open Backup & Export in day mode. Axe measured 3.83:1 on the reset action. Darkened the danger token and adjusted muted text and placeholder colors. Restricted the night chapter override to night. | No confirmed failures across 50 Chromium color-contrast scans after the change. |
+| P2 Medium | Inspect field edges against raised surfaces. Use a dedicated control border instead of a decorative divider. | Day #777d84 on #eae6dd measures 3.34:1. Night #748195 on #0e131d measures 4.71:1. |
+| P2 Medium | Switch themes and reload against the opposite system setting. Previously a default night choice could be saved automatically. | Resolve the palette before React, save explicit choices only, handle storage exceptions and synchronize browser chrome and native controls. Existing saved choices still win, including old defaults. System preference is sampled on load. |
+| P2 Medium | Compare desktop Work copy over moving smoke and white video controls over bright frames. | Taper canvas opacity beneath the left column from 1024px up. Keep the posters independent. Strengthen the player backing from the end of its top padding and use light focus outlines. |
+| P3 Low | Compare header geometry while swapping the theme label. | Reserve label space and avoid competing root transitions. The browser compares x position, width and height of header buttons and sections. |
+
+**Evidence** · [Before, 176 PNGs](https://github.com/sainithinreddy06/Portfolio/actions/runs/49305831467/artifacts/16761017768) · [After, 176 PNGs](https://github.com/sainithinreddy06/Portfolio/actions/runs/49308213544/artifacts/16763570723). GitHub retains these archives temporarily. Run the browser check with PORTFOLIO_SCREENSHOTS set to reproduce. Each theme covers home, five policy/preferences pages, five case studies, admin sign-in, missing route, six disposable editor views, search and empty results, Index, résumé, project details and the inline player. No production data was changed.
+
+The after archive caught a transient mismatch in the player dialog during theme switching. A follow-up synchronizes article and dialog backgrounds, checks their computed colors immediately and waits for remaining CSS transitions before capturing the player. The storage regression also simulates denied preference reads and writes.
+
+**Visual review** · Reviewed public desktop samples in both palettes. About retains warm pin particles. The spiral carries the fog and steam. Contact uses a moving silver handshake. Preserved both treatments. Browser checks exercise canvas drawing, theme initialization, reload, switching, cursor, overlays, reduced motion and responsive geometry.
+
+**Open verification** · Automated checks leave image and composited backgrounds for manual review. Counts in the contrast logs include repeat nodes across states. This is partial WCAG AA evidence. The offline video fixture exercises retry and controls. Verify bright live footage, opening and transition frames, notifications, private editor states and physical devices separately. Roll back Phase 5 by reverting its commits in reverse order through the coverage change after 38cab884.
 
 ## Findings and decisions
 
