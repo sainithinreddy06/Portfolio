@@ -15,7 +15,7 @@ Use AGENTS.md throughout. Each phase records reproduction, implementation, tests
 | 03 | Design consistency and usability | Navigation, feedback, matte surfaces, both themes | Implemented · manual coverage partial |
 | 04 | Responsive layout | 23 emulated sizes, both themes, touch and reflow | Browser checks passed · physical devices open |
 | 05 | Day and night themes | Contrast, persistence and screenshot comparisons | Implemented · manual coverage partial |
-| 06 | Layout and spacing | Short, wide and zoomed screenshots | Pending |
+| 06 | Motion, scrolling and interaction | Chromium profiles and browser journeys | Implemented · hardware checks open |
 | 07 | Mobile and touch | Navigation, gestures and rotation on phones | Pending |
 | 08 | Components, TypeScript and typography | Dependency diff, contract tests and type scale | Pending |
 | 09 | Accessibility | Keyboard, screen reader, reduced motion and axe | Pending |
@@ -105,6 +105,30 @@ The after archive caught a transient mismatch in the player dialog during theme 
 **Visual review** · Reviewed public desktop samples in both palettes. About retains warm pin particles. The spiral carries the fog and steam. Contact uses a moving silver handshake. Preserved both treatments. Browser checks exercise canvas drawing, theme initialization, reload, switching, cursor, overlays, reduced motion and responsive geometry.
 
 **Open verification** · Automated checks leave image and composited backgrounds for manual review. Counts in the contrast logs include repeat nodes across states. This is partial WCAG AA evidence. The offline video fixture exercises retry and controls. Verify bright live footage, opening and transition frames, notifications, private editor states and physical devices separately. Roll back Phase 5 by reverting its commits in reverse order through the coverage change after 38cab884.
+
+## Phase 6 · Motion, scrolling and interaction · 14 December 2026
+
+[Baseline Chromium run](https://github.com/sainithinreddy06/Portfolio/actions/runs/49310334670) · [After](https://github.com/sainithinreddy06/Portfolio/actions/runs/49311974077) · [Before screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49310334670/artifacts/16763791040) · [After screenshots](https://github.com/sainithinreddy06/Portfolio/actions/runs/49311974077/artifacts/16765241039)
+
+**Method** · Run the compiled app with the disposable CI browser fixture. Search the check log for Motion. At 1365×820 in day mode, wait 500 ms per state and sample roughly 1.2 s. Count stage and track rectangle reads, canvas clears and browser animation callbacks. Chromium DevTools metrics supply page-wide LayoutCount and TaskDuration deltas. The profile hooks exist in the test document only. Task time varies by runner and includes the probe. Browser callbacks do not measure presented frames or GPU load.
+
+| Scenario | Before | After |
+|---|---|---|
+| Scroll 2 px per frame above Work | 142 spiral reads, 70 layouts, 418 ms tasks | 0 reads, 12 layouts, 418 ms tasks |
+| About centered | 23 paints, 268 ms tasks | 24 paints, 356 ms tasks |
+| Work centered | 70 paints, 70 callbacks, 1232 ms tasks | 37 paints, 73 callbacks, 878 ms tasks |
+| Work paused | 0 paints, 117 ms tasks | 0 paints, 146 ms tasks |
+
+**Findings and changes**
+
+- P2 Medium · Scrolling above Work still measured the spiral. Subscribe to passive scroll and resize only while the stage intersects. Cancel queued frames on exit. Cache drag travel per gesture and retain native vertical touch panning. Header progress uses a clamped scale and body resize observation instead of React width updates.
+- P2 Medium · Keep the poster's 45% enlargement and depth lift using centered transforms. Caption sizing still follows the active poster. Ambient canvas painting targets about 30 Hz independently of scrolling. Pointer coordinates are projected once per paint. Pause, hidden tabs, forced colors and reduced motion gate the loop.
+- P2 Medium · Work previously baked night textures on mount and also baked day textures for light visitors. Generate only the visible palette, reuse integer noise samples and skip transparent corners. An isolated comparison of 10 generated 192×192 textures found identical alpha and RGB at every nontransparent pixel. RGB can differ at zero alpha. About and Experience also skip hidden or offscreen drawing. Engineering rain, architecture workflow, résumé network and Contact handshake retain their existing visibility and pause controls.
+- P3 Low · Reuse the video inactivity timer during pointer movement. Keep native media cursors and the browser-managed custom CSS pointer on eligible controls. Repeated Contact copy attempts supersede stale results and cancel pending feedback on unmount. Résumé buttons reset when download preparation finishes, removing delayed resets.
+
+**Interaction coverage** · Browser assertions check active poster scale and stable layout width, scroll selection, double activation with Escape twice, rapid Work → Résumé → About focus, Index and search, reduced motion, touch, rotation, theme switching and cursor fallback on the project video and fullscreen fixture. The public entry uses a loading status, hash navigation and local feedback. No separate opening movie or standalone notifications panel was found. Hover, page loading, CSS transitions and feedback received source review. The browser suite does not capture every transition frame.
+
+**Limitations** · Mobile Lighthouse recorded LCP 3.25 → 3.19 s, CLS 0.083 → 0 and total blocking time 192 → 170 ms. An [intermediate run](https://github.com/sainithinreddy06/Portfolio/actions/runs/49311259623) reached 498 ms blocking before texture deferral. About and paused task times increased. Repeat on matched devices before inferring a site-wide speedup. No physical devices, OS cursor tracking, live streaming, GPU counters, long-session heap snapshots or production CPU measurements. The cursor freeze did not reproduce in emulation. Keep hardware playback, background-tab soak tests and frame traces open for Phase 10. Roll back Phase 6 in reverse commit order through 86dcb9da, retaining Phase 5 at 2e3c2465.
 
 ## Findings and decisions
 
