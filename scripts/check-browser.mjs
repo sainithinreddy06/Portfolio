@@ -21,11 +21,26 @@ async function checkAccessibility(page, description) {
   assert.deepEqual(issues, [], description);
 }
 
+async function previewSample(tab, name, bytes) {
+  const data = await tab.evaluate(async encoded => {
+    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], { type: 'image/png' }));
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = Math.round(400 * bitmap.height / bitmap.width);
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL('image/jpeg', .7);
+  }, Buffer.from(bytes).toString('base64'));
+  console.log('Sample', name.replaceAll(' ', '-'), data);
+}
 const contrastFailures = [];
 async function inspectTheme(page, name) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   if (process.env.PORTFOLIO_SCREENSHOTS) {
-    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, name.replaceAll('/', '-') + '.png') });
+    const bytes = await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, name.replaceAll('/', '-') + '.png') });
+    if (name.includes('-route') || name.includes('-1365-') || name.endsWith('-video')) await previewSample(page, name, bytes);
   }
   if (!await page.evaluate(() => Boolean(window.axe))) await page.evaluate(axe);
   const result = await page.evaluate(async () => {
@@ -80,7 +95,7 @@ try {
   await page.goto(origin + '/', { waitUntil: 'networkidle2' });
   await checkTheme('light', true);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  const layout = () => page.$eval('header button, main section[id]', nodes => nodes.map(node => {
+  const layout = () => page.$$eval('header button, main section[id]', nodes => nodes.map(node => {
     const { x, width, height } = node.getBoundingClientRect();
     return [x, width, height];
   }));
@@ -113,7 +128,8 @@ try {
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         if (width === 1365 && ['empty-search','index','palette','resume','project'].includes(label))
           return inspectTheme(page, theme + '-' + width + '-' + label);
-        await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
+        const bytes = await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
+        if (width === 1365) await previewSample(page, theme + '-' + label, bytes);
       };
       const navigation = await page.goto(origin + route, { waitUntil: route === '/' ? 'networkidle2' : 'load' });
       assert.equal(navigation.status(), route === '/missing' ? 404 : 200);
