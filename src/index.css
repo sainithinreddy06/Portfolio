@@ -165,7 +165,11 @@ main section[tabindex="-1"]:focus { outline: none; }
 
 .project-video-controls {
   container: video-controls / inline-size;
-  background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .36) 65%, transparent);
+  color-scheme: dark;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / .68) 1.25rem, rgb(0 0 0 / .82));
+}
+@media (forced-colors: none) {
+  .project-video-controls :is(button, input):focus-visible { outline-color: white; }
 }
 
 /* The player can be much narrower than the desktop window in a project dialog. */
@@ -234,7 +238,7 @@ html.light #resume { --chapter-bg: #f8f7f4; --chapter-accent: #57534a; }
 #contact { --chapter-bg: var(--bg-primary); --chapter-accent: #b9cfb8; }
 html.light #contact { --chapter-bg: #e8efe7; --chapter-accent: #294936; }
 
-:where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+:where(html:not(.light)) :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
   --text-muted: #9aa7b6;
 }
 :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
@@ -1662,6 +1666,12 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   width: 100%;
   height: 100%;
   display: block;
+}
+/* Keep smoke behind the desktop project copy faint without dimming the posters. */
+@media (min-width: 1024px) {
+  #work .work-background-viewport > .work-spiral-sculpture {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / .12) min(26vw, 348px), black min(40vw, 540px));
+  }
 }
 #work > .work-content {
   position: relative;
