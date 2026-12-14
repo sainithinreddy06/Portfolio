@@ -1,5 +1,5 @@
 import { serverResourceUrl } from '../services/apiResponse';
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { PortfolioContent, ProjectItem } from './types';
 import { initialPortfolioContent } from './portfolioData';
 
@@ -127,15 +127,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   });
 
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'day' || saved === 'night') return saved;
-    } catch {
-      // Fallback
-    }
-    return 'night';
-  });
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    document.documentElement.classList.contains('light') ? 'day' : 'night'
+  );
 
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
 
@@ -206,25 +200,20 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, [publicationPending, refreshServerPortfolio]);
 
-  // Synchronize theme attribute on HTML root
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    if (theme === 'day') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-    }
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // Ignore
-    }
+    root.classList.toggle('light', theme === 'day');
+    root.classList.toggle('dark', theme === 'night');
+    const toolbar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (toolbar) toolbar.content = getComputedStyle(root).getPropertyValue('--bg-primary').trim();
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
+    const next = theme === 'day' ? 'night' : 'day';
+    setTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch { /* Switching still works for this page. */ }
   };
 
   const resetContent = () => {

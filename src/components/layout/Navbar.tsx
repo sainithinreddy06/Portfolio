@@ -114,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
         aria-hidden="true"
       />
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 border-b ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-[padding] duration-200 border-b ${
           isScrolled
             ? 'bg-[var(--bg-primary)] border-[var(--border-subtle)] py-3'
             : 'bg-transparent border-transparent py-4'
@@ -171,8 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
             <button
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'day' ? 'Night' : 'Day'} theme`}
-              aria-pressed={theme === 'night'}
-              className="min-h-11 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--border-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] font-mono tracking-widest uppercase transition-colors flex items-center gap-1.5 focus-visible:outline-hidden cursor-pointer"
+              className="min-h-11 min-w-[5rem] justify-center px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--border-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] font-mono tracking-widest uppercase transition-colors flex items-center gap-1.5 focus-visible:outline-hidden cursor-pointer"
             >
               {theme === 'day' ? (
                 <>

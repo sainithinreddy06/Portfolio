@@ -61,15 +61,40 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.setRequestInterception(true);
   page.on('request', req => req.url().startsWith(origin + '/') || req.url().startsWith('data:') ? req.continue() : req.abort());
-  // Night is the first-visit default even when the operating system prefers light.
+  // Observe the blocking theme script before deferred React modules run.
+  await page.evaluateOnNewDocument(() => {
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState === 'interactive') window.initialTheme = document.documentElement.className;
+    });
+  });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  const checkTheme = async (name, initial = false) => {
+    await page.waitForSelector('html.' + name + ' main h1');
+    assert.ok(await page.evaluate((name, initial) => {
+      const style = getComputedStyle(document.documentElement);
+      return (!initial || window.initialTheme.split(' ').includes(name)) &&
+        style.colorScheme === name &&
+        document.querySelector('meta[name="theme-color"]').content.toLowerCase() === style.getPropertyValue('--bg-primary').trim();
+    }, name, initial), name + ' palette, toolbar and native controls');
+  };
   await page.goto(origin + '/', { waitUntil: 'networkidle2' });
-  await page.waitForSelector('main h1');
-  assert.ok(await page.$eval('html', el => el.classList.contains('dark')));
-  await page.click('[aria-label="Switch to Day theme"]');
-  await page.waitForSelector('html.light');
+  await checkTheme('light', true);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const layout = () => page.$eval('header button, main section[id]', nodes => nodes.map(node => {
+    const { x, width, height } = node.getBoundingClientRect();
+    return [x, width, height];
+  }));
+  const before = await layout();
+  await page.click('[aria-label="Switch to Night theme"]');
+  await checkTheme('dark');
+  assert.deepEqual(await layout(), before, 'Theme switch moved header controls or resized a section');
   await page.reload({ waitUntil: 'networkidle2' });
-  assert.ok(await page.$eval('html', el => el.classList.contains('light')), 'Day preference must persist');
+  await checkTheme('dark', true);
+  await page.click('[aria-label="Switch to Day theme"]');
+  await checkTheme('light');
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await page.reload({ waitUntil: 'networkidle2' });
+  await checkTheme('light', true);
   const legalPaths = await page.$$eval('footer nav a', links => links.map(link => link.pathname));
   assert.ok(legalPaths.length);
   for (const theme of ['light', 'dark']) {
@@ -436,6 +461,7 @@ try {
     await page.setViewport({ width: 1365, height: 820 });
   }
   for (const [key,widths] of issues) console.log('Bounds', key, [...widths].join(','));
+  assert.deepEqual(contrastFailures, [], 'Contrast failures are listed above');
   assert.equal(issues.size, 0, 'Responsive bounds failures are listed above');
   console.log('Authenticated resume editor passed');
   await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });

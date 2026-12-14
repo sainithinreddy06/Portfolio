@@ -2,16 +2,18 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
+    --field-border: #748195;
     --bg-primary: #07090d;
     --bg-secondary: #0b0f16;
-    --surface-card: #07090d;
+    --surface-card: var(--bg-primary);
     --surface-elevated: #0e131d;
     --text-primary: #f4f7fa;
     --text-secondary: #a3afc2;
     --text-muted: #7e8b9f;
     --border-subtle: rgba(255, 255, 255, 0.10);
     --border-card: rgba(255, 255, 255, 0.14);
-    --accent-primary: #8b6dff;
+    --accent-primary: #a894ff;
     --accent-secondary: #22d3ee;
     --color-brand-primary: #6366f1;   /* Deep indigo - distinctive brand accent */
     --color-brand-secondary: #06b6d4; /* Teal - complementary brand accent */
@@ -36,12 +38,13 @@
   }
 
   html.light {
+    color-scheme: light;
+    --field-border: #777d84;
     --bg-primary: #f7f6f2;
     --bg-secondary: #efece5;
-    --surface-card: #f7f6f2;
     --surface-elevated: #eae6dd;
     --text-primary: #17191d;
-    --text-secondary: #606671;
+    --text-secondary: #535965;
     --text-muted: #596373;
     --border-subtle: rgba(20, 18, 15, 0.12);
     --border-card: rgba(20, 18, 15, 0.15);
@@ -50,7 +53,7 @@
     --color-success: #045d39;
     --color-warning: #914008;
     --leetcode-text: #874a00;
-    --color-danger: #dc2626;
+    --color-danger: #b41c28;
     --grid-line: rgba(20, 18, 15, 0.06);
     --grid-line-bold: rgba(20, 18, 15, 0.13);
     --cursor-color: #34d399;
@@ -70,7 +73,6 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   body {
@@ -234,11 +236,6 @@ html.light #contact { --chapter-bg: #e8efe7; --chapter-accent: #294936; }
 
 :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
   --text-muted: #9aa7b6;
-  --accent-primary: #a894ff;
-}
-html.light :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --text-muted: #596373;
-  --accent-primary: #5b3fe0;
 }
 :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
   background-color: var(--chapter-bg);
@@ -1732,3 +1729,9 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
 @media (pointer: coarse) {
   :is(input, textarea, select):not([type="range"]) { font-size: max(1rem, 16px); }
 }
+
+/* Editable fields need a stronger edge than decorative card dividers. */
+:where(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select):enabled:not(:focus) {
+  border-color: var(--field-border);
+}
+:where(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
