@@ -21,6 +21,22 @@ async function checkAccessibility(page, description) {
   assert.deepEqual(issues, [], description);
 }
 
+const contrastFailures = [];
+async function inspectTheme(page, name) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  if (process.env.PORTFOLIO_SCREENSHOTS) {
+    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, name.replaceAll('/', '-') + '.png') });
+  }
+  if (!await page.evaluate(() => Boolean(window.axe))) await page.evaluate(axe);
+  const result = await page.evaluate(async () => {
+    const { violations, incomplete } = await window.axe.run(document, { runOnly: ['color-contrast'] });
+    return { review: incomplete.flatMap(v => v.nodes).length, failures: violations.flatMap(v => v.nodes.map(n =>
+      [n.target.join(' '), n.any[0]?.data?.contrastRatio, n.any[0]?.data?.fgColor, n.any[0]?.data?.bgColor])) };
+  });
+  console.log('Contrast', name, result.review, JSON.stringify(result.failures.slice(0, 8)));
+  if (result.failures.length) contrastFailures.push(name);
+}
+
 const dir = await mkdtemp(path.join(tmpdir(), 'portfolio-browser-'));
 let app, browser;
 try {
@@ -70,6 +86,8 @@ try {
         if (!folder) return;
         await mkdir(folder, { recursive: true });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        if (width === 1365 && ['empty-search','index','palette','resume','project'].includes(label))
+          return inspectTheme(page, theme + '-' + width + '-' + label);
         await page.screenshot({ path: path.join(folder, theme + '-' + width + '-' + label + '.png') });
       };
       const navigation = await page.goto(origin + route, { waitUntil: route === '/' ? 'networkidle2' : 'load' });
@@ -86,7 +104,7 @@ try {
         await page.waitForSelector('.work-feature-actions a');
         if (process.env.PORTFOLIO_SCREENSHOTS) {
           await capture('home');
-          for (const [label, selector] of [['work', '.work-spiral-stage'], ['contact', '#contact'], ['footer', 'footer']]) {
+          for (const [label, selector] of [['about', '#about'], ['work', '.work-spiral-stage'], ['contact', '#contact'], ['footer', 'footer']]) {
             await page.$eval(selector, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
             await capture(label);
           }
@@ -310,6 +328,15 @@ try {
   }
   await mediaPage.$eval('.project-video-controls', bar => bar.parentElement.style.removeProperty('width'));
   assert.ok(await mediaPage.$eval('video', video => video.playsInline));
+  for (const mode of ['day', 'night']) {
+    await mediaPage.evaluate(mode => {
+      const root = document.documentElement;
+      if (root.classList.contains('light') !== (mode === 'day'))
+        document.querySelector('header button[aria-label^="Switch to"]').click();
+    }, mode);
+    await mediaPage.waitForSelector(mode === 'day' ? 'html.light' : 'html.dark');
+    await inspectTheme(mediaPage, mode + '-video');
+  }
   await sweep(mediaPage, 'video', 'dialog[open]');
   await mediaPage.close();
 
@@ -350,6 +377,8 @@ try {
       await page.waitForSelector('main h1');
       if (route === '/') await page.waitForSelector('.work-feature-actions a');
       assert.ok(await page.$eval('html', (el, mode) => el.classList.contains(mode === 'day' ? 'light' : 'dark'), mode));
+      await page.setViewport({ width: 1365, height: 820 });
+      await inspectTheme(page, mode + '-route' + route);
       await sweep(page, mode + route);
       await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; });
       await sweep(page, mode + '-scaled' + route, 'header,main,footer', [[320,568],[768,1024],[1280,720]]);
@@ -392,7 +421,7 @@ try {
     await page.evaluate(value => localStorage.setItem('sai_nithin_theme_pref', value), mode);
     await page.reload({ waitUntil: 'networkidle2' });
     await page.waitForSelector('a[href="/resume.pdf"]');
-    if (process.env.PORTFOLIO_SCREENSHOTS) await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, mode + '-fixture-editor.png') });
+    await inspectTheme(page, mode + '-fixture-editor');
     await sweep(page, mode + '-editor');
     for (const name of ['Profile Photo', 'Projects Archive', 'GitHub Sync', 'Profile Data', 'Backup & Export']) {
       await page.evaluate(name => {
@@ -400,6 +429,8 @@ try {
         tab.click();
       }, name);
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+      await page.setViewport({ width: 1365, height: 820 });
+      await inspectTheme(page, mode + '-' + name);
       await sweep(page, mode + '-' + name);
     }
     await page.setViewport({ width: 1365, height: 820 });
