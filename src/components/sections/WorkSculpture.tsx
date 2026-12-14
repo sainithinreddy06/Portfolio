@@ -16,6 +16,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     let visible = typeof IntersectionObserver === 'undefined';
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const forced = window.matchMedia('(forced-colors: active)');
     // Dense descending particle clusters and iridescent, irregular ribbon segments.
     const particles = Array.from({ length: 2400 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
@@ -33,46 +34,55 @@ export function WorkSculpture({ running }: { running: boolean }) {
 
     // Bake irregular translucent vapor textures once; only composite them during animation.
     const fogColors = [[114, 125, 137], [80, 91, 103], [89, 120, 140], [130, 139, 149], [147, 132, 107]];
-    const hash = (x: number, y: number, seed: number) => {
-      const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const noise = (x: number, y: number, seed: number) => {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-      const a = hash(ix, iy, seed) * (1 - u) + hash(ix + 1, iy, seed) * u;
-      const b = hash(ix, iy + 1, seed) * (1 - u) + hash(ix + 1, iy + 1, seed) * u;
-      return a * (1 - v) + b * v;
-    };
-    const makeFogTextures = (colors: number[][], daylight = false) => colors.map(([red, green, blue], seed) => {
-      const texture = document.createElement('canvas');
-      texture.width = texture.height = 192;
-      const ctx = texture.getContext('2d');
-      if (!ctx) return texture;
-      const data = ctx.createImageData(192, 192);
-      for (let y = 0; y < 192; y++) {
-        for (let x = 0; x < 192; x++) {
-          const nx = (x - 96) / 96, ny = (y - 96) / 96;
-          const edge = Math.max(0, 1 - Math.hypot(nx, ny));
-          const n = noise(nx * 3, ny * 3, seed) * 0.52
-            + noise(nx * 7, ny * 7, seed + 3) * 0.30
-            + noise(nx * 15, ny * 15, seed + 7) * 0.13
-            + noise(nx * 30, ny * 30, seed + 13) * 0.05;
-          const density = Math.max(0, (n - 0.24) / 0.76);
-          const alpha = Math.min(1, Math.pow(edge, 1.25) * density * (daylight ? 2.8 : 2.1));
-          const light = Math.pow(n, 2.2) * (daylight ? .08 : .35);
-          const i = (y * 192 + x) * 4;
-          data.data[i] = red + (255 - red) * light;
-          data.data[i + 1] = green + (255 - green) * light;
-          data.data[i + 2] = blue + (255 - blue) * light;
-          data.data[i + 3] = alpha * 255;
+    const makeFogTextures = (colors: number[][], daylight = false) => {
+      // All four noise octaves sample integer corners from -30 through 31.
+      // Cache each corner per palette rather than recomputing sine for every pixel.
+      const corners = new Float64Array(62 * 62 * (14 + colors.length));
+      const hash = (x: number, y: number, seed: number) => {
+        const index = (seed * 62 + y + 30) * 62 + x + 30;
+        if (corners[index]) return corners[index];
+        const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+        corners[index] = v - Math.floor(v);
+        return corners[index];
+      };
+      const noise = (x: number, y: number, seed: number) => {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy, seed) * (1 - u) + hash(ix + 1, iy, seed) * u;
+        const b = hash(ix, iy + 1, seed) * (1 - u) + hash(ix + 1, iy + 1, seed) * u;
+        return a * (1 - v) + b * v;
+      };
+      return colors.map(([red, green, blue], seed) => {
+        const texture = document.createElement('canvas');
+        texture.width = texture.height = 192;
+        const ctx = texture.getContext('2d');
+        if (!ctx) return texture;
+        const data = ctx.createImageData(192, 192);
+        for (let y = 0; y < 192; y++) {
+          for (let x = 0; x < 192; x++) {
+            const nx = (x - 96) / 96, ny = (y - 96) / 96;
+            const edge = Math.max(0, 1 - Math.hypot(nx, ny));
+            if (!edge) continue;
+            const n = noise(nx * 3, ny * 3, seed) * 0.52
+              + noise(nx * 7, ny * 7, seed + 3) * 0.30
+              + noise(nx * 15, ny * 15, seed + 7) * 0.13
+              + noise(nx * 30, ny * 30, seed + 13) * 0.05;
+            const density = Math.max(0, (n - 0.24) / 0.76);
+            const alpha = Math.min(1, Math.pow(edge, 1.25) * density * (daylight ? 2.8 : 2.1));
+            const light = Math.pow(n, 2.2) * (daylight ? .08 : .35);
+            const i = (y * 192 + x) * 4;
+            data.data[i] = red + (255 - red) * light;
+            data.data[i + 1] = green + (255 - green) * light;
+            data.data[i + 2] = blue + (255 - blue) * light;
+            data.data[i + 3] = alpha * 255;
+          }
         }
-      }
-      ctx.putImageData(data, 0, 0);
-      return texture;
-    });
-    const fogTextures = makeFogTextures(fogColors);
+        ctx.putImageData(data, 0, 0);
+        return texture;
+      });
+    };
+    let fogTextures: HTMLCanvasElement[] | undefined;
     let dayFogTextures: HTMLCanvasElement[] | undefined;
 
     const nightColors = ['#b8c2cc', '#727d89', '#c9aa78', '#59788c', '#b8c2cc'];
@@ -80,6 +90,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     const dayColors = ['#547582', '#64867e', '#aa8051', '#476575', '#7e9b93'];
 
     const draw = (dt = 0) => {
+      if (!visible || document.hidden || forced.matches) return;
       time += dt;
       context.clearRect(0, 0, width, height);
       const mobile = width < 768;
@@ -91,7 +102,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       const pins = day ? dayPalette : palette;
       const textures = day
         ? (dayFogTextures ??= makeFogTextures([[62, 94, 110], [77, 115, 101], [149, 108, 65], [56, 82, 99], [99, 132, 118]], true))
-        : fogTextures;
+        : (fogTextures ??= makeFogTextures(fogColors));
       const count = mobile ? 1000 : particles.length;
 
       // Both themes share the same vapor geometry and motion; daylight needs denser, darker ink.
@@ -166,6 +177,10 @@ export function WorkSculpture({ running }: { running: boolean }) {
         }
       }
 
+      const bounds = pointer && element.getBoundingClientRect();
+      const pointerX = pointer && bounds ? pointer.x - bounds.left : 0;
+      const pointerY = pointer && bounds ? pointer.y - bounds.top : 0;
+      const reach = Math.max(0, width * .43 - radius);
       // Most pins escape the central stream, curl outward, and fade before recycling.
       for (let i = 0; i < count; i++) {
         const p = particles[i];
@@ -173,15 +188,14 @@ export function WorkSculpture({ running }: { running: boolean }) {
         const u = p.y;
         const phase = p.angle + time * .32 + u * 8;
         const release = Math.pow(Math.sin(Math.PI * u), 1.5);
-        const reach = Math.max(0, width * .43 - radius);
         const sweep = p.escape ? p.side * reach * release * (.45 + p.spread * .55) : 0;
         const swirl = Math.sin(phase) * radius * (.25 + p.spread * .72);
         const x = cx + sweep + swirl;
         const fall = p.escape ? height * .94 : length;
         const y = (p.escape ? height * .5 : cy) + (u - .5) * fall
           + (p.escape ? Math.cos(phase * .7) * radius * .28 * release : 0);
-        const dx = pointer ? x - pointer.x : 0, dy = pointer ? y - pointer.y : 0;
-        const d = Math.hypot(dx, dy);
+        const dx = pointer ? x - pointerX : 0, dy = pointer ? y - pointerY : 0;
+        const d = pointer ? Math.sqrt(dx * dx + dy * dy) : 0;
         const offset = pointer && d > 0 && d < 65 ? (1 - d / 65) * 9 / d : 0;
         const fade = Math.min(1, u * 10, (1 - u) * 10);
         context.fillStyle = pins[i % pins.length];
@@ -213,21 +227,23 @@ export function WorkSculpture({ running }: { running: boolean }) {
       draw();
     };
     const tick = (now: number) => {
-      draw(last ? Math.min((now - last) / 1000, 0.05) : 0);
-      last = now;
+      // Limit ambient canvas paints independently of poster scrolling and dragging.
+      if (!last || now - last >= 1000 / 30 - 1) {
+        draw(last ? Math.min((now - last) / 1000, 0.05) : 0);
+        last = now;
+      }
       frame = requestAnimationFrame(tick);
     };
     const sync = () => {
       cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
-      if (active.current && visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+      if (active.current && visible && !document.hidden && !reduced.matches && !forced.matches) frame = requestAnimationFrame(tick);
       else { pointer = null; draw(); }
     };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !active.current || reduced.matches) return;
-      const rect = element.getBoundingClientRect();
-      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      if (event.pointerType !== 'mouse' || !frame) return;
+      pointer = { x: event.clientX, y: event.clientY };
     };
     const leave = () => { pointer = null; };
     const themeObserver = new MutationObserver(() => {
@@ -245,6 +261,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     stage.addEventListener('pointermove', move, { passive: true });
     stage.addEventListener('pointerleave', leave);
     document.addEventListener('visibilitychange', sync);
+    forced.addEventListener('change', sync);
     reduced.addEventListener('change', sync);
     playback.current = sync;
     resize();
@@ -258,6 +275,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerleave', leave);
       document.removeEventListener('visibilitychange', sync);
+      forced.removeEventListener('change', sync);
       reduced.removeEventListener('change', sync);
     };
   }, []);

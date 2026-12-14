@@ -221,13 +221,13 @@ export const PhotoFrame: React.FC<PhotoFrameProps> = ({
   if (!isCompletelyFailed) {
     return (
       <div
-        className={`inline-flex flex-col ${containerAlign} w-fit mx-auto md:ml-auto md:mr-0 select-none ${className}`}
+        className={`inline-flex flex-col ${containerAlign} w-fit max-w-full mx-auto md:ml-auto md:mr-0 select-none ${className}`}
       >
         <div
-          className="relative inline-block cursor-default"
+          className="relative inline-block max-w-full cursor-default"
           aria-label={photo.altText || 'Portrait of Sai Nithin Reddy'}
         >
-          <picture>
+          <picture className="block max-w-full">
             {activeUrl === DEFAULT_PROFILE_PHOTO && (
               <source type="image/webp" srcSet="/images/portrait-340.webp 340w, /images/portrait-680.webp 680w" sizes="(min-width: 640px) 340px, 280px" />
             )}
@@ -240,7 +240,7 @@ export const PhotoFrame: React.FC<PhotoFrameProps> = ({
             fetchPriority={size === 'hero' ? 'high' : 'auto'}
             decoding="async"
             onError={handleImageError}
-            className="max-h-[360px] sm:max-h-[430px] w-auto max-w-[280px] sm:max-w-[340px] object-contain object-bottom drop-shadow-sm transition-all duration-300 block select-none pointer-events-none"
+            className="max-h-[360px] sm:max-h-[430px] w-auto max-w-[min(100%,280px)] sm:max-w-[min(100%,340px)] object-contain object-bottom drop-shadow-sm transition-all duration-300 block select-none pointer-events-none"
             referrerPolicy="no-referrer"
           />
           </picture>

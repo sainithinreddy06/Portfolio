@@ -111,7 +111,10 @@ function readSpiralScroll(element: HTMLDivElement, count: number) {
   const sticky = element.parentElement;
   const track = sticky?.parentElement;
   if (!sticky || !track) return 0;
-  const travel = track.clientHeight - sticky.offsetHeight;
+  // Short screens scroll the gallery itself instead of pinning an oversized stage.
+  const travel = getComputedStyle(sticky).position === 'sticky'
+    ? track.clientHeight - sticky.offsetHeight
+    : Math.max(1, element.offsetHeight + 76 - window.innerHeight, element.offsetHeight / 2);
   if (travel <= 0) return 0;
   const top = parseFloat(getComputedStyle(sticky).top) || 76;
   return clampSpiral((top - track.getBoundingClientRect().top) / travel * (count - 1), count);
@@ -129,7 +132,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
   const selectionAnchor = useRef<{ natural: number; selected: number } | null>(null);
   const [scrollPosition, setScrollPosition] = useState<number | null>(null);
   const suppressClick = useRef(false);
-  const gesture = useRef<{ id: number; x: number; y: number; origin: number; position: number; velocity: number; lastTime: number; axis: 'x' | 'y' | null } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; origin: number; travel: number; position: number; velocity: number; lastTime: number; axis: 'x' | 'y' | null } | null>(null);
   const count = projects.length;
   const position = clampSpiral(dragPosition ?? scrollPosition ?? selected, count);
   const active = Math.round(position);
@@ -155,7 +158,10 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
     return () => observer.disconnect();
   }, [reducedMotion]);
   useEffect(() => {
-    if (reducedMotion || count < 2) return;
+    if (!inView || reducedMotion || count < 2) {
+      selectionAnchor.current = null;
+      return;
+    }
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -174,7 +180,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [count, reducedMotion]);
+  }, [count, reducedMotion, inView]);
   useLayoutEffect(() => {
     const element = dialog.current;
     const article = element?.querySelector<HTMLElement>('article[data-cursor="project"]');
@@ -238,7 +244,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
   const onDown = (event: React.PointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;
     if (count < 2 || !event.isPrimary || event.button !== 0) return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, position, velocity: 0, lastTime: event.timeStamp, axis: null };
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: position, travel: Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), position, velocity: 0, lastTime: event.timeStamp, axis: null };
   };
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = gesture.current;
@@ -252,7 +258,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
       suppressClick.current = true;
     }
     const distance = drag.axis === 'x' ? dx : dy;
-    const next = clampSpiral(drag.origin - distance / Math.max(100, Math.min(220, event.currentTarget.clientWidth * .22)), count);
+    const next = clampSpiral(drag.origin - distance / drag.travel, count);
     const elapsed = event.timeStamp - drag.lastTime;
     if (elapsed > 0) drag.velocity = elapsed > 120 ? 0 : (next - drag.position) / elapsed;
     drag.position = next;
@@ -284,6 +290,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
           onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
           onPointerLeave={(event) => { if (!gesture.current?.axis) finish(event, true); }}
           onClickCapture={(event) => { if (suppressClick.current && event.detail !== 0) { event.stopPropagation(); suppressClick.current = false; } }}>
+          <div className="work-spiral-viewport">
           <div className="work-spiral-world">
             <div className="work-spiral-rotor" style={{ transform: 'translateY(calc(' + getSpiralRollOffset(position, count) + ' * var(--spiral-pitch))) rotateY(' + (-position * SPIRAL_STEP) + 'deg)' }}>
             {getSpiralSlots(count).map((slot) => {
@@ -308,6 +315,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
               </div>;
             })}
             </div>
+          </div>
           </div>
         <div className="work-feature-details" aria-label="Featured project" onPointerDown={(event) => event.stopPropagation()}>
           <div key={projects[active].id} className="work-feature-copy">
@@ -338,7 +346,7 @@ function SpiralGallery({ projects, onAmbientChange }: { projects: ProjectItem[];
 }
 
 export const SelectedWork: React.FC = () => {
-  const { content, projects, isLoadingProjects, projectsError, lastSyncedTimestamp, syncWithGitHubNow } = usePortfolio();
+  const { content, projects, isLoadingProjects, projectsError, lastSyncedTimestamp, refreshServerPortfolio } = usePortfolio();
   const [isSyncing, setIsSyncing] = useState(false);
   const [ambientRunning, setAmbientRunning] = useState(true);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
@@ -353,10 +361,7 @@ export const SelectedWork: React.FC = () => {
     setIsSyncing(true);
     setSyncFeedback(null);
     try {
-      await syncWithGitHubNow();
-      setSyncFeedback('Projects updated with latest repository metadata.');
-    } catch (err) {
-      setSyncFeedback(err instanceof Error ? err.message : 'GitHub sync failed. Showing the last saved project data.');
+      if (await refreshServerPortfolio()) setSyncFeedback('Project list refreshed.');
     } finally {
       setIsSyncing(false);
     }
@@ -373,12 +378,12 @@ export const SelectedWork: React.FC = () => {
         <div className="work-spiral-heading">
           <h2 className="font-mono font-semibold tracking-widest uppercase">03 / WORK</h2>
         </div>
-        {syncFeedback && <p role="status" className="mb-3 text-sm text-[var(--text-secondary)]">{syncFeedback}</p>}
-        {projectsError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 text-sm text-[var(--color-warning)]"><span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> Offline or network notice: displaying cached repository snapshot.</span><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Retry</button></div>}
-        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} onAmbientChange={setAmbientRunning} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : <div className="py-16 text-center"><p>No eligible repositories found.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Sync GitHub repositories</button></div>}
+        {syncFeedback && !projectsError && <p role="status" className="mb-3 text-sm text-[var(--text-secondary)]">{syncFeedback}</p>}
+        {projectsError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-md border border-[var(--border-card)] bg-[var(--surface-card)] px-4 text-sm text-[var(--text-primary)]"><span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {orderedProjects.length ? 'Couldn’t refresh projects. Showing the saved list.' : 'Couldn’t load projects.'}</span><button type="button" className="min-h-11 shrink-0 underline underline-offset-4" disabled={isSyncing} onClick={handleManualSync}>Retry</button></div>}
+        {orderedProjects.length > 0 ? <SpiralGallery projects={orderedProjects} onAmbientChange={setAmbientRunning} /> : isLoadingProjects ? <p role="status" className="py-16 text-center text-[var(--text-secondary)]">Loading projects…</p> : !projectsError && <div className="py-16 text-center"><p>No projects are published yet.</p><button type="button" className="min-h-11 underline" disabled={isSyncing} onClick={handleManualSync}>Refresh projects</button></div>}
         <div className="work-spiral-footer">
           <span className="text-[var(--text-muted)]">GitHub {lastSyncedTimestamp ? '· ' + new Date(lastSyncedTimestamp).toLocaleDateString() : ''}</span>
-          <button type="button" aria-label="Refresh GitHub repositories" title="Refresh GitHub repositories" disabled={isSyncing} onClick={handleManualSync}><RefreshCw className={isSyncing ? 'animate-spin' : ''} size={16} /></button>
+          <button type="button" aria-label="Refresh projects" title="Refresh projects" disabled={isSyncing || isLoadingProjects} onClick={handleManualSync}><RefreshCw className={isSyncing ? 'animate-spin' : ''} size={16} /></button>
           <a href="https://github.com/sainithinreddy06" target="_blank" rel="noopener noreferrer"><Github className="w-4 h-4" /> All repositories <ArrowRight size={14} /></a>
         </div>
       </div>
