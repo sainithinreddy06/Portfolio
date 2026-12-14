@@ -14,7 +14,7 @@ export function ExperienceJourney({ paused }: { paused: boolean }) {
     if (!el || !section || !ctx) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const forced = window.matchMedia('(forced-colors: active)');
-    let width = 0, height = 0, frame = 0, visible = true, time = 0, last = 0;
+    let width = 0, height = 0, frame = 0, visible = typeof IntersectionObserver === 'undefined', time = 0, last = 0;
     let light = false;
     const strands = Array.from({ length: 72 }, (_, i) => ({
       offset: i / 71 * 2 - 1,
@@ -84,6 +84,7 @@ export function ExperienceJourney({ paused }: { paused: boolean }) {
     };
     const refresh = () => {
       stop();
+      if (!visible || document.hidden) return;
       light = document.documentElement.classList.contains('light');
       draw();
       if (!paused && !reduced.matches && !forced.matches && visible && !document.hidden) frame = requestAnimationFrame(tick);

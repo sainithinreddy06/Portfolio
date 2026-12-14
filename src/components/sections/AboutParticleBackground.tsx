@@ -34,7 +34,7 @@ export function AboutParticleBackground({ paused }: { paused: boolean }) {
     };
 
     const draw = () => {
-      if (!width || !height || forcedColors.matches) return;
+      if (!inView || document.hidden || !width || !height || forcedColors.matches) return;
       const pose = getNebulaPose(width, height, phaseRef.current);
       const count = getNebulaParticleCount(width, day);
       ctx.clearRect(0, 0, width, height);

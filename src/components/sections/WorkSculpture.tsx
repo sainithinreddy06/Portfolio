@@ -34,46 +34,55 @@ export function WorkSculpture({ running }: { running: boolean }) {
 
     // Bake irregular translucent vapor textures once; only composite them during animation.
     const fogColors = [[114, 125, 137], [80, 91, 103], [89, 120, 140], [130, 139, 149], [147, 132, 107]];
-    const hash = (x: number, y: number, seed: number) => {
-      const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const noise = (x: number, y: number, seed: number) => {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-      const a = hash(ix, iy, seed) * (1 - u) + hash(ix + 1, iy, seed) * u;
-      const b = hash(ix, iy + 1, seed) * (1 - u) + hash(ix + 1, iy + 1, seed) * u;
-      return a * (1 - v) + b * v;
-    };
-    const makeFogTextures = (colors: number[][], daylight = false) => colors.map(([red, green, blue], seed) => {
-      const texture = document.createElement('canvas');
-      texture.width = texture.height = 192;
-      const ctx = texture.getContext('2d');
-      if (!ctx) return texture;
-      const data = ctx.createImageData(192, 192);
-      for (let y = 0; y < 192; y++) {
-        for (let x = 0; x < 192; x++) {
-          const nx = (x - 96) / 96, ny = (y - 96) / 96;
-          const edge = Math.max(0, 1 - Math.hypot(nx, ny));
-          const n = noise(nx * 3, ny * 3, seed) * 0.52
-            + noise(nx * 7, ny * 7, seed + 3) * 0.30
-            + noise(nx * 15, ny * 15, seed + 7) * 0.13
-            + noise(nx * 30, ny * 30, seed + 13) * 0.05;
-          const density = Math.max(0, (n - 0.24) / 0.76);
-          const alpha = Math.min(1, Math.pow(edge, 1.25) * density * (daylight ? 2.8 : 2.1));
-          const light = Math.pow(n, 2.2) * (daylight ? .08 : .35);
-          const i = (y * 192 + x) * 4;
-          data.data[i] = red + (255 - red) * light;
-          data.data[i + 1] = green + (255 - green) * light;
-          data.data[i + 2] = blue + (255 - blue) * light;
-          data.data[i + 3] = alpha * 255;
+    const makeFogTextures = (colors: number[][], daylight = false) => {
+      // All four noise octaves sample integer corners from -30 through 31.
+      // Cache each corner per palette rather than recomputing sine for every pixel.
+      const corners = new Float64Array(62 * 62 * (14 + colors.length));
+      const hash = (x: number, y: number, seed: number) => {
+        const index = (seed * 62 + y + 30) * 62 + x + 30;
+        if (corners[index]) return corners[index];
+        const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+        corners[index] = v - Math.floor(v);
+        return corners[index];
+      };
+      const noise = (x: number, y: number, seed: number) => {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy, seed) * (1 - u) + hash(ix + 1, iy, seed) * u;
+        const b = hash(ix, iy + 1, seed) * (1 - u) + hash(ix + 1, iy + 1, seed) * u;
+        return a * (1 - v) + b * v;
+      };
+      return colors.map(([red, green, blue], seed) => {
+        const texture = document.createElement('canvas');
+        texture.width = texture.height = 192;
+        const ctx = texture.getContext('2d');
+        if (!ctx) return texture;
+        const data = ctx.createImageData(192, 192);
+        for (let y = 0; y < 192; y++) {
+          for (let x = 0; x < 192; x++) {
+            const nx = (x - 96) / 96, ny = (y - 96) / 96;
+            const edge = Math.max(0, 1 - Math.hypot(nx, ny));
+            if (!edge) continue;
+            const n = noise(nx * 3, ny * 3, seed) * 0.52
+              + noise(nx * 7, ny * 7, seed + 3) * 0.30
+              + noise(nx * 15, ny * 15, seed + 7) * 0.13
+              + noise(nx * 30, ny * 30, seed + 13) * 0.05;
+            const density = Math.max(0, (n - 0.24) / 0.76);
+            const alpha = Math.min(1, Math.pow(edge, 1.25) * density * (daylight ? 2.8 : 2.1));
+            const light = Math.pow(n, 2.2) * (daylight ? .08 : .35);
+            const i = (y * 192 + x) * 4;
+            data.data[i] = red + (255 - red) * light;
+            data.data[i + 1] = green + (255 - green) * light;
+            data.data[i + 2] = blue + (255 - blue) * light;
+            data.data[i + 3] = alpha * 255;
+          }
         }
-      }
-      ctx.putImageData(data, 0, 0);
-      return texture;
-    });
-    const fogTextures = makeFogTextures(fogColors);
+        ctx.putImageData(data, 0, 0);
+        return texture;
+      });
+    };
+    let fogTextures: HTMLCanvasElement[] | undefined;
     let dayFogTextures: HTMLCanvasElement[] | undefined;
 
     const nightColors = ['#b8c2cc', '#727d89', '#c9aa78', '#59788c', '#b8c2cc'];
@@ -81,6 +90,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     const dayColors = ['#547582', '#64867e', '#aa8051', '#476575', '#7e9b93'];
 
     const draw = (dt = 0) => {
+      if (!visible || document.hidden || forced.matches) return;
       time += dt;
       context.clearRect(0, 0, width, height);
       const mobile = width < 768;
@@ -92,7 +102,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       const pins = day ? dayPalette : palette;
       const textures = day
         ? (dayFogTextures ??= makeFogTextures([[62, 94, 110], [77, 115, 101], [149, 108, 65], [56, 82, 99], [99, 132, 118]], true))
-        : fogTextures;
+        : (fogTextures ??= makeFogTextures(fogColors));
       const count = mobile ? 1000 : particles.length;
 
       // Both themes share the same vapor geometry and motion; daylight needs denser, darker ink.
