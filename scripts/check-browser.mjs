@@ -111,6 +111,43 @@ try {
   await checkTheme('light');
   await page.removeScriptToEvaluateOnNewDocument(blocked.identifier);
   await page.reload({ waitUntil: 'networkidle2' });
+  // CDP measurements are observational. Shared runners have variable frame times.
+  await page.setViewport({ width: 1365, height: 820 });
+  await page.evaluate(() => {
+    const rect = Element.prototype.getBoundingClientRect;
+    const clear = CanvasRenderingContext2D.prototype.clearRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this.matches('.work-spiral-stage,.work-spiral-scroll-track')) window.motionProbe.reads++;
+      return rect.call(this);
+    };
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      const key = this.canvas.className;
+      if (key) window.motionProbe[key] = (window.motionProbe[key] || 0) + 1;
+      return clear.apply(this, args);
+    };
+    window.motionProbe = { reads: 0 };
+  });
+  for (const target of ['header', '#about', '.work-spiral-stage', 'paused']) {
+    if (target === 'paused') await page.$eval('.work-spiral-motion-control button', el => el.click());
+    else await page.$eval(target, el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const start = await page.metrics();
+    const sample = await page.evaluate(async scroll => {
+      window.motionProbe = { reads: 0 };
+      let frames = 0;
+      const begin = performance.now();
+      while (performance.now() - begin < 1200) {
+        await new Promise(requestAnimationFrame);
+        frames++;
+        if (scroll) window.scrollBy({ top: 2, behavior: 'instant' });
+      }
+      return { ...window.motionProbe, frames, ms: Math.round(performance.now() - begin),
+        animations: [...new Set(document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName))] };
+    }, target === 'header');
+    const end = await page.metrics();
+    console.log('Motion', target, JSON.stringify(sample), 'taskMs', Math.round((end.TaskDuration-start.TaskDuration)*1000), 'layouts', end.LayoutCount-start.LayoutCount);
+  }
+  await page.reload({ waitUntil: 'networkidle2' });
   const legalPaths = await page.$$eval('footer nav a', links => links.map(link => link.pathname));
   assert.ok(legalPaths.length);
   for (const theme of ['light', 'dark']) {
