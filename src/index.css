@@ -829,23 +829,18 @@ html.light #work {
 .work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .work-spiral-project, .work-spiral-empty { transform: translateZ(2px); }
 .work-spiral-tile {
-  --spiral-feature-width: calc(var(--spiral-tile-width) * .45 * var(--spiral-feature, 0));
+  --spiral-scale: calc(1 + .45 * var(--spiral-feature, 0));
   --spiral-feature-height: calc(var(--spiral-tile-height) * .45 * var(--spiral-feature, 0));
   --spiral-lift: calc(16px * var(--spiral-feature, 0));
 }
 .work-spiral-tile :is(.work-spiral-project, .work-spiral-back) {
-  width: calc(100% + var(--spiral-feature-width));
-  height: calc(100% + var(--spiral-feature-height));
-  left: calc(var(--spiral-feature-width) * -.5);
-  top: calc(var(--spiral-feature-height) * -.5);
-  right: auto; bottom: auto;
-  transition: width .35s cubic-bezier(.18,.65,.25,1), height .35s cubic-bezier(.18,.65,.25,1), left .35s cubic-bezier(.18,.65,.25,1), top .35s cubic-bezier(.18,.65,.25,1), transform .35s cubic-bezier(.18,.65,.25,1);
+  transition: transform .35s cubic-bezier(.18,.65,.25,1);
 }
 .work-spiral-tile .work-spiral-project {
-  transform: translateZ(calc(2px + var(--spiral-lift)));
+  transform: translateZ(calc(2px + var(--spiral-lift))) scale(var(--spiral-scale));
 }
 .work-spiral-tile .work-spiral-back {
-  transform: translateZ(calc(var(--spiral-lift) - 2px)) rotateY(180deg);
+  transform: translateZ(calc(var(--spiral-lift) - 2px)) rotateY(180deg) scale(var(--spiral-scale));
 }
 .work-spiral-stage[data-dragging="true"] :is(.work-spiral-project, .work-spiral-back) { transition: none; }
 .work-spiral-project::after, .work-spiral-empty::after {

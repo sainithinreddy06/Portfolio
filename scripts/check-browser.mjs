@@ -151,12 +151,17 @@ try {
   }
   const track = '.work-spiral-scroll-track';
   const rollTo = fraction => page.$eval(track, (el, fraction) => {
-    const sticky = el.firstElementChild;
+    const sticky = el.querySelector('.work-spiral-sticky');
     window.scrollBy({ top: el.getBoundingClientRect().top - (parseFloat(getComputedStyle(sticky).top) || 76)
       + (el.clientHeight - sticky.offsetHeight) * fraction, behavior: 'instant' });
   }, fraction);
   await rollTo(0);
   await page.waitForFunction(() => document.querySelector('.work-spiral-project').dataset.active === 'true');
+  await page.waitForFunction(() => {
+    const poster = document.querySelector('.work-spiral-project[data-active="true"]');
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(poster).transform);
+    return Math.abs(matrix.m11 - 1.45) < .01 && poster.offsetWidth === poster.parentElement.offsetWidth;
+  });
   await rollTo(.94);
   await page.waitForFunction(() => document.querySelector('.work-spiral-project').dataset.active === 'false');
   for (let i = 0; i < 2; i++) {
@@ -166,8 +171,12 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForSelector('.work-spiral-dialog', { hidden: true });
   }
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.reload({ waitUntil: 'networkidle2' });
+  await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('header nav button')];
+    for (const label of ['WORK', 'RESUME', 'ABOUT']) buttons.find(b => b.textContent.trim() === label).click();
+  });
+  await page.waitForFunction(() => location.hash === '#about' && document.activeElement.id === 'about');
+  await page.goto(origin + '/', { waitUntil: 'networkidle2' });
   const legalPaths = await page.$$eval('footer nav a', links => links.map(link => link.pathname));
   assert.ok(legalPaths.length);
   for (const theme of ['light', 'dark']) {
@@ -385,6 +394,7 @@ try {
   await mediaPage.waitForSelector('dialog[open] video');
   await mediaPage.click('dialog[open] button[aria-label^="Play demonstration"]');
   await mediaPage.waitForSelector('.project-video-controls');
+  assert.equal(await mediaPage.$eval('dialog[open] video', el => getComputedStyle(el).cursor), 'auto');
   const controls = await mediaPage.$eval('.project-video-controls', bar => {
     const player = bar.parentElement;
     player.style.width = '576px';

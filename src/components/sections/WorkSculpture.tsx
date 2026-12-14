@@ -16,6 +16,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     let visible = typeof IntersectionObserver === 'undefined';
     let pointer: { x: number; y: number } | null = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const forced = window.matchMedia('(forced-colors: active)');
     // Dense descending particle clusters and iridescent, irregular ribbon segments.
     const particles = Array.from({ length: 2400 }, (_, i) => ({
       angle: (i * 2.399963229728653) % (2 * Math.PI),
@@ -227,7 +228,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
-      if (active.current && visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+      if (active.current && visible && !document.hidden && !reduced.matches && !forced.matches) frame = requestAnimationFrame(tick);
       else { pointer = null; draw(); }
     };
     const move = (event: PointerEvent) => {
@@ -250,6 +251,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
     stage.addEventListener('pointermove', move, { passive: true });
     stage.addEventListener('pointerleave', leave);
     document.addEventListener('visibilitychange', sync);
+    forced.addEventListener('change', sync);
     reduced.addEventListener('change', sync);
     playback.current = sync;
     resize();
@@ -263,6 +265,7 @@ export function WorkSculpture({ running }: { running: boolean }) {
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerleave', leave);
       document.removeEventListener('visibilitychange', sync);
+      forced.removeEventListener('change', sync);
       reduced.removeEventListener('change', sync);
     };
   }, []);
