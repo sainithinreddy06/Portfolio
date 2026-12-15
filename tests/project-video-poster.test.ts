@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ProjectVideo } from '../src/components/sections/ProjectShowcase';
+import { ProjectCover } from '../src/components/sections/SelectedWork';
 import type { ProjectItem } from '../src/content/types';
 import { getGalleryPosterImageUrl } from '../src/content/projectVideo';
 
@@ -57,7 +58,17 @@ test('gallery preview accepts only validated image URL sources', () => {
   assert.equal(getGalleryPosterImageUrl(managed), managed);
   assert.equal(getGalleryPosterImageUrl('https://example.invalid/cover.webp'), 'https://example.invalid/cover.webp');
   assert.equal(getGalleryPosterImageUrl('https://example.invalid/cover<test>.webp'), 'https://example.invalid/cover%3Ctest%3E.webp');
-  for (const invalid of [undefined, '', 'javascript:void(0)', 'data:text/html,test', '//example.invalid/cover.png', 'http://example.invalid/cover.png', 'https://user:pass@example.invalid/cover.png', drive, '/api/portfolio/asset/resume-v-123-abcdef.pdf']) {
+  assert.equal(getGalleryPosterImageUrl(drive), 'https://drive.google.com/thumbnail?id=abcDEF0123_-example&sz=w1280');
+  assert.equal(getGalleryPosterImageUrl(drive + '?resourcekey=0-test_key'), 'https://drive.google.com/thumbnail?id=abcDEF0123_-example&sz=w1280&resourcekey=0-test_key');
+  for (const invalid of [undefined, '', 'javascript:void(0)', 'data:text/html,test', '//example.invalid/cover.png', 'http://example.invalid/cover.png', 'https://user:pass@example.invalid/cover.png', 'https://drive.google.com/drive/folders/abcDEF0123_-example', 'https://drive.google.com:444/file/d/abcDEF0123_-example/view', drive + '?resourcekey=%2Fbad', '/api/portfolio/asset/resume-v-123-abcdef.pdf']) {
     assert.equal(getGalleryPosterImageUrl(invalid), undefined);
   }
+});
+
+
+test('shared Work and Architecture cover renders public Drive gallery posters independently of video', () => {
+  const cover = (fields: Partial<ProjectItem>) => renderToStaticMarkup(createElement(ProjectCover, { project: { ...project, ...fields } }));
+  assert.match(cover({ galleryPoster: drive }), /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w1280"/);
+  assert.doesNotMatch(cover({ videoPoster: drive }), /src="https:\/\/drive\.google\.com/);
+  assert.match(cover({ galleryPoster: '/api/portfolio/asset/poster-12345678-1234-4234-8234-123456789abc.webp' }), /src="\/api\/portfolio\/asset\/poster-/);
 });

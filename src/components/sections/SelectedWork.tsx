@@ -7,7 +7,7 @@ import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
 import { WorkSculpture } from './WorkSculpture';
 import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, getSpiralRollOffset, getSpiralReleasePosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralPosterYaw } from './workSpiralGeometry';
-import { getPosterImageUrl, isGalleryPosterUrl } from '../../content/projectVideo';
+import { getPosterImageUrl, getGalleryPosterImageUrl } from '../../content/projectVideo';
 
 // Known demo URLs retained for projects whose persisted snapshots omit liveUrl.
 // SureStep is intentionally excluded until its current deployment is verified.
@@ -98,9 +98,10 @@ function ProjectCoverArtwork({ id }: { id: string }) {
 
 export function ProjectCover({ project }: { project: ProjectItem }) {
   const [failed, setFailed] = useState(false);
-  const poster = getPosterImageUrl(isGalleryPosterUrl(project.galleryPoster) ? project.galleryPoster : project.videoPoster);
-  // Respect the existing player policy: no Drive requests before explicit playback.
-  const safePoster = poster && new URL(poster, 'https://portfolio.invalid').hostname !== 'drive.google.com' ? poster : undefined;
+  const galleryPoster = getGalleryPosterImageUrl(project.galleryPoster);
+  const videoPoster = getPosterImageUrl(project.videoPoster);
+  // Explicit gallery images may load immediately; keep Drive video thumbnails deferred.
+  const safePoster = galleryPoster || (videoPoster && new URL(videoPoster, 'https://portfolio.invalid').hostname !== 'drive.google.com' ? videoPoster : undefined);
   return safePoster && !failed
     ? <img src={safePoster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />
     : <ProjectCoverArtwork id={project.id.toLowerCase()} />;
