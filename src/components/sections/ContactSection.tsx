@@ -48,6 +48,13 @@ export const ContactSection: React.FC = () => {
       aria-label="Contact Sai Nithin Reddy"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] border-b border-[var(--border-subtle)]"
     >
+      <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute pointer-events-none">
+        <defs>
+          <filter id="contact-handshake-sharpen" colorInterpolationFilters="sRGB">
+            <feConvolveMatrix order="3" kernelMatrix="0 -0.25 0 -0.25 2 -0.25 0 -0.25 0" preserveAlpha="true" edgeMode="duplicate" />
+          </filter>
+        </defs>
+      </svg>
       <span className="contact-handshake" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
