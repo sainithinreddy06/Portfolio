@@ -35,17 +35,17 @@ export function getDrivePreviewUrl(value: unknown): string | undefined {
   return preview.href;
 }
 
-// Gallery images use direct HTTPS URLs or the existing managed poster storage.
+// Gallery images support public Drive files, direct HTTPS URLs and managed poster storage.
 export function isGalleryPosterUrl(value: unknown): value is string {
   return managedAssetType(value) === 'poster' ||
-    (isMediaUrl(value) && new URL(value).hostname !== 'drive.google.com');
+    (isMediaUrl(value) && (new URL(value).hostname !== 'drive.google.com' || Boolean(getDrivePreviewUrl(value))));
 }
 
 // Use a parsed, validated image URL for the gallery; never interpret it as markup.
 export function getGalleryPosterImageUrl(value: unknown): string | undefined {
   if (!isGalleryPosterUrl(value)) return undefined;
   if (managedAssetType(value) === 'poster') return serverResourceUrl(value);
-  return new URL(value).href;
+  return getDrivePreviewUrl(value) ? getPosterImageUrl(value) : new URL(value).href;
 }
 
 // Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged

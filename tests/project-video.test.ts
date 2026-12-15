@@ -113,3 +113,13 @@ test('public Drive poster sharing links become thumbnail URLs without modifying 
   assert.equal(getPosterImageUrl('javascript:alert(1)'), undefined);
   assert.equal(getPosterImageUrl('https://drive.google.com.evil.invalid/file/d/' + id + '/view'), 'https://drive.google.com.evil.invalid/file/d/' + id + '/view');
 });
+
+
+test('server accepts public Drive gallery file links without a demonstration video', () => {
+  const { content } = JSON.parse(readFileSync(new URL('../data/syncedPortfolio.json', import.meta.url), 'utf8'));
+  const project = content.projects[0];
+  project.galleryPoster = 'https://drive.google.com/file/d/abcDEF0123_-example/view?usp=sharing';
+  assert.equal(isPortfolioContent(content), true);
+  project.galleryPoster = 'https://drive.google.com/drive/folders/abcDEF0123_-example';
+  assert.equal(isPortfolioContent(content), false);
+});

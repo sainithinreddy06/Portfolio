@@ -128,7 +128,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
     }
 
     if (draft.galleryPoster?.trim() && !isGalleryPosterUrl(draft.galleryPoster.trim())) {
-      setValidationError('Gallery poster must be a direct HTTPS image URL or an uploaded poster.');
+      setValidationError('Gallery poster must be a public Google Drive file link, a direct HTTPS image URL or an uploaded image.');
       return;
     }
 
@@ -374,9 +374,9 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
 
         <div className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
           <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
-            03 / Work Gallery Poster
+            03 / Project Gallery Poster
           </h4>
-          <p className="text-xs text-[var(--text-secondary)]">Landscape cover for the rotating Work gallery. Recommended image: 1000 × 680 px (25:17). Works with or without a demonstration video.</p>
+          <p className="text-xs text-[var(--text-secondary)]">Shared cover for Work and Architecture. Recommended image: 1000 × 680 px (25:17). Works with or without a demonstration video.</p>
           {galleryPreview && <div className="w-full max-w-[250px] aspect-[25/17] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
             <img ref={image => {
               // Set the URL as an image property, not as dynamically parsed HTML.
@@ -384,8 +384,8 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             }} alt="Gallery poster preview" className="w-full h-full object-contain" referrerPolicy="no-referrer" />
           </div>}
           <fieldset disabled={uploading || Boolean(posterUploading) || saving} className="space-y-3">
-            <label className="block text-xs text-[var(--text-secondary)]">Gallery poster image URL (optional)
-              <input type="text" value={draft.galleryPoster || ''} onChange={e => setDraft(prev => ({ ...prev, galleryPoster: e.target.value }))} placeholder="https://example.com/project.webp" className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]" />
+            <label className="block text-xs text-[var(--text-secondary)]">Google Drive or direct image URL (optional)
+              <input type="text" value={draft.galleryPoster || ''} onChange={e => setDraft(prev => ({ ...prev, galleryPoster: e.target.value }))} placeholder="https://drive.google.com/file/d/…/view" className="mt-2 w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]" />
             </label>
             <label className="block text-xs text-[var(--text-secondary)]">Upload JPG, PNG or WebP (up to 5 MiB)
               <input type="file" accept="image/jpeg,image/png,image/webp" className="block mt-2 w-full" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void uploadPoster('galleryPoster', file); }} />
@@ -394,7 +394,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
           </fieldset>
           {posterTarget === 'galleryPoster' && <p role="status" className="text-xs">Uploading gallery poster…</p>}
           {posterUploadError && <p role="alert" className="text-xs text-[var(--color-danger)]">{posterUploadError}</p>}
-          <p className="text-xs text-[var(--text-secondary)]">Save and confirm to publish the new cover. Leaving it empty uses the existing video poster or the original project artwork.</p>
+          <p className="text-xs text-[var(--text-secondary)]">For Google Drive images, set access to Anyone with the link (Viewer). Visitors will request the image from Google. Direct uploads are recommended for reliable loading. Save and confirm to publish in both Work and Architecture. Leaving it empty uses the existing video poster or original artwork.</p>
         </div>
 
         <div className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">

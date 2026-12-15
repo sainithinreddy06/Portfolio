@@ -19,7 +19,7 @@ const sections: Record<string, { heading: string; text: string }[]> = {
   ],
   '/cookie-policy': [
     { heading: 'Browser storage', text: 'The portfolio uses local storage for theme, engineering mode and a cache of public portfolio content. The admin login uses an essential HttpOnly session cookie.' },
-    { heading: 'Third-party content', text: 'Google Drive previews load after a playback choice. External media and image hosts may receive network information when content is requested. Their cookies and storage are controlled by their own policies and your browser settings.' },
+    { heading: 'Third-party content', text: 'Google Drive video previews load after a playback choice. Project gallery images hosted on Google Drive or other external image hosts may load when the gallery is viewed. External media and image hosts may receive network information when content is requested. Their cookies and storage are controlled by their own policies and your browser settings.' },
     { heading: 'Managing storage', text: 'Use Cookie Preferences for guidance on clearing site data or your browser settings to block cookies and storage. Clearing data may reset display preferences or sign out the administrator. The reviewed application does not contain a dedicated advertising or analytics consent system.' },
   ],
   '/accessibility': [
