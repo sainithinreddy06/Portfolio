@@ -1049,7 +1049,7 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
 }
 
 .engineering-skill-list { transition: filter .9s ease-out, opacity .9s ease-out; }
-.engineering-card[data-revealed="false"] .engineering-skill-list { filter: blur(3px); opacity: .48; user-select: none; }
+.engineering-card[data-revealed="false"] .engineering-skill-list { filter: blur(6px); opacity: .22; user-select: none; }
 .engineering-cover {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: .75rem;
