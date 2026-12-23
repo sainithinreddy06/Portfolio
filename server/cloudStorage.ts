@@ -4,7 +4,7 @@ export function getStorageProviderStatus(): 'supabase' | 'repository_static' {
   return process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? 'supabase' : 'repository_static';
 }
 
-export const privateAssetBucket = () => process.env.SUPABASE_PRIVATE_ASSET_BUCKET || 'portfolio-private-assets';
+export const privateAssetBucket = () => process.env.SUPABASE_PRIVATE_ASSET_BUCKET || process.env.SUPABASE_STORAGE_BUCKET || 'portfolio-private-assets';
 
 async function assetStorage(route: string, init: RequestInit = {}) {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, '');
