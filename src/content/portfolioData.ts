@@ -44,7 +44,6 @@ export const initialPortfolioContent: PortfolioContent = {
   projects: [
     {
       id: 'pravaah',
-      galleryPoster: '/posters/pravaah.svg',
       source: 'curated',
       isManualOverride: true,
       name: 'PRAVAAH',
@@ -81,7 +80,6 @@ export const initialPortfolioContent: PortfolioContent = {
     },
     {
       id: 'tapas',
-      galleryPoster: '/posters/tapas.svg',
       source: 'curated',
       isManualOverride: true,
       name: 'TAPAS',
@@ -121,7 +119,6 @@ export const initialPortfolioContent: PortfolioContent = {
     },
     {
       id: 'surestep',
-      galleryPoster: '/posters/surestep.svg',
       source: 'curated',
       isManualOverride: true,
       name: 'SureStep',
@@ -159,7 +156,6 @@ export const initialPortfolioContent: PortfolioContent = {
     },
     {
       id: 'traffiq',
-      galleryPoster: '/posters/traffiq.svg',
       name: 'TRAFFIQ',
       tagline: 'AI Traffic & Accident Risk Prediction — 48-Hour Hackathon Prototype',
       category: 'LEARNING EXPERIMENTS',
@@ -204,7 +200,6 @@ export const initialPortfolioContent: PortfolioContent = {
     },
     {
       id: 'vidyavistaar',
-      galleryPoster: '/posters/vidyavistaar.svg',
       name: 'VidyaVistaar',
       tagline: 'AI-Powered Educational Learning Platform — Hackathon Prototype',
       category: 'LEARNING EXPERIMENTS',
