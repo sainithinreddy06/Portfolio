@@ -233,7 +233,7 @@ function TechnologyRain({ running, categories }: { running: boolean; categories:
             const iconSize = width < 600 ? 20 : 28;
             const ink = colors[(lane + row) % colors.length];
             const fade = Math.max(0, Math.min(1, (y + 35) / 40, (height + 35 - y) / 40));
-            ctx.globalAlpha = fade * (light ? .60 : .64);
+            ctx.globalAlpha = fade * (light ? .34 : .38);
             ctx.save();
             ctx.translate(x - iconSize / 2, y - iconSize / 2);
             ctx.scale(iconSize / 24, iconSize / 24);
