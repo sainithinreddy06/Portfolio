@@ -2,16 +2,18 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
+    --field-border: #748195;
     --bg-primary: #07090d;
     --bg-secondary: #0b0f16;
-    --surface-card: #07090d;
+    --surface-card: var(--bg-primary);
     --surface-elevated: #0e131d;
     --text-primary: #f4f7fa;
     --text-secondary: #a3afc2;
     --text-muted: #7e8b9f;
     --border-subtle: rgba(255, 255, 255, 0.10);
     --border-card: rgba(255, 255, 255, 0.14);
-    --accent-primary: #8b6dff;
+    --accent-primary: #a894ff;
     --accent-secondary: #22d3ee;
     --color-brand-primary: #6366f1;   /* Deep indigo - distinctive brand accent */
     --color-brand-secondary: #06b6d4; /* Teal - complementary brand accent */
@@ -36,12 +38,13 @@
   }
 
   html.light {
+    color-scheme: light;
+    --field-border: #777d84;
     --bg-primary: #f7f6f2;
     --bg-secondary: #efece5;
-    --surface-card: #f7f6f2;
     --surface-elevated: #eae6dd;
     --text-primary: #17191d;
-    --text-secondary: #606671;
+    --text-secondary: #535965;
     --text-muted: #596373;
     --border-subtle: rgba(20, 18, 15, 0.12);
     --border-card: rgba(20, 18, 15, 0.15);
@@ -50,7 +53,7 @@
     --color-success: #045d39;
     --color-warning: #914008;
     --leetcode-text: #874a00;
-    --color-danger: #dc2626;
+    --color-danger: #b41c28;
     --grid-line: rgba(20, 18, 15, 0.06);
     --grid-line-bold: rgba(20, 18, 15, 0.13);
     --cursor-color: #34d399;
@@ -70,7 +73,6 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   body {
@@ -95,11 +97,20 @@
     background: var(--text-secondary);
   }
 
-  /* Accessible focus states */
-  :focus-visible {
-    outline: 2px solid var(--color-brand-primary);
-    outline-offset: 2px;
-  }
+  :focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+}
+
+/* Keep keyboard focus visible even on controls with outline-hidden utilities. */
+:where(a, button, input, textarea, select, [role="button"]):focus-visible {
+  outline: 2px solid var(--chapter-accent, var(--accent-primary));
+  outline-offset: 3px;
+}
+:where(button, input, select, textarea):disabled { cursor: not-allowed; }
+button:disabled { opacity: .55; }
+main section[id] { scroll-margin-top: 76px; }
+main section[tabindex="-1"]:focus { outline: none; }
+@media (forced-colors: active) {
+  :where(a, button, input, textarea, select):focus-visible { outline-color: Highlight; }
 }
 
 /* The browser owns pointer position and fallback; no floating DOM cursor. */
@@ -153,9 +164,22 @@
 }
 
 .project-video-controls {
-  background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .36) 65%, transparent);
+  container: video-controls / inline-size;
+  color-scheme: dark;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / .68) 1.25rem, rgb(0 0 0 / .82));
+}
+@media (forced-colors: none) {
+  .project-video-controls :is(button, input):focus-visible { outline-color: white; }
 }
 
+/* The player can be much narrower than the desktop window in a project dialog. */
+@container video-controls (max-width: 620px) {
+  .project-video-controls > .flex { column-gap: 4px; }
+  .project-video-controls > .flex > span[title] { display: none; }
+  .project-video-controls > .flex > div { gap: 0; }
+  .project-video-controls > .flex > div:last-child { margin-left: auto; }
+  .project-video-controls input[aria-label="Volume"] { width: 44px; }
+}
 .project-video-seek {
   appearance: none;
 }
@@ -214,13 +238,8 @@ html.light #resume { --chapter-bg: #f8f7f4; --chapter-accent: #57534a; }
 #contact { --chapter-bg: var(--bg-primary); --chapter-accent: #b9cfb8; }
 html.light #contact { --chapter-bg: #e8efe7; --chapter-accent: #294936; }
 
-:where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
+:where(html:not(.light)) :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
   --text-muted: #9aa7b6;
-  --accent-primary: #a894ff;
-}
-html.light :where(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
-  --text-muted: #596373;
-  --accent-primary: #5b3fe0;
 }
 :is(#about, #work, #engineering, #architecture, #experience, #resume, #contact) {
   background-color: var(--chapter-bg);
@@ -810,23 +829,18 @@ html.light #work {
 .work-spiral-face { position: absolute; inset: 0; border: 1px solid var(--chapter-stroke); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .work-spiral-project, .work-spiral-empty { transform: translateZ(2px); }
 .work-spiral-tile {
-  --spiral-feature-width: calc(var(--spiral-tile-width) * .45 * var(--spiral-feature, 0));
+  --spiral-scale: calc(1 + .45 * var(--spiral-feature, 0));
   --spiral-feature-height: calc(var(--spiral-tile-height) * .45 * var(--spiral-feature, 0));
   --spiral-lift: calc(16px * var(--spiral-feature, 0));
 }
 .work-spiral-tile :is(.work-spiral-project, .work-spiral-back) {
-  width: calc(100% + var(--spiral-feature-width));
-  height: calc(100% + var(--spiral-feature-height));
-  left: calc(var(--spiral-feature-width) * -.5);
-  top: calc(var(--spiral-feature-height) * -.5);
-  right: auto; bottom: auto;
-  transition: width .35s cubic-bezier(.18,.65,.25,1), height .35s cubic-bezier(.18,.65,.25,1), left .35s cubic-bezier(.18,.65,.25,1), top .35s cubic-bezier(.18,.65,.25,1), transform .35s cubic-bezier(.18,.65,.25,1);
+  transition: transform .35s cubic-bezier(.18,.65,.25,1);
 }
 .work-spiral-tile .work-spiral-project {
-  transform: translateZ(calc(2px + var(--spiral-lift)));
+  transform: translateZ(calc(2px + var(--spiral-lift))) scale(var(--spiral-scale));
 }
 .work-spiral-tile .work-spiral-back {
-  transform: translateZ(calc(var(--spiral-lift) - 2px)) rotateY(180deg);
+  transform: translateZ(calc(var(--spiral-lift) - 2px)) rotateY(180deg) scale(var(--spiral-scale));
 }
 .work-spiral-stage[data-dragging="true"] :is(.work-spiral-project, .work-spiral-back) { transition: none; }
 .work-spiral-project::after, .work-spiral-empty::after {
@@ -886,13 +900,14 @@ html.light #work {
   flex-shrink: 0; margin-top: .5rem; background: var(--bg-primary); pointer-events: auto;
 }
 #work .work-spiral-dialog article[data-cursor="project"] {
+  transition-property: transform, opacity;
   max-width: none; border: 0; border-radius: 0; background: var(--bg-primary);
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div {
   padding: var(--project-dialog-space, clamp(.75rem, 2vmin, 1.5rem));
 }
 #work .work-spiral-dialog article[data-cursor="project"] > div > .project-masthead {
-  text-align: left; padding: 0 3rem .75rem 0;
+  text-align: left; padding: 0 3.5rem .75rem 0;
 }
 #work .work-spiral-dialog .project-masthead > span { color: var(--accent-primary); font-size: .9rem; }
 #work .work-spiral-dialog .project-masthead > h3 { font-size: clamp(1.5rem, 2.6vw, 2.125rem); }
@@ -1493,7 +1508,6 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
   position: absolute;
   z-index: 2;
   left: clamp(1rem, 5vw, 5rem);
-  top: 64%;
   width: min(23vw, 300px);
   pointer-events: auto;
   cursor: auto;
@@ -1504,18 +1518,17 @@ html.light #architecture .architecture-circuit-lines { opacity: .53; }
 .work-feature-copy p { color: var(--text-primary); font-size: .8rem; line-height: 1.4; }
 .work-feature-copy .work-feature-index, .work-feature-copy .work-feature-stack { font-family: monospace; font-size: .7rem; }
 .work-feature-stack { margin-top: .35rem; }
-.work-feature-actions { display: flex; align-items: center; gap: 0 .7rem; flex-wrap: wrap; }
+.work-feature-actions { display: flex; align-items: center; gap: 0 12px; flex-wrap: wrap; }
 .work-feature-actions :is(a, button) { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; font-size: .75rem; text-decoration: underline; text-underline-offset: .25em; }
 #work .work-spiral-sticky .work-spiral-stage { height: clamp(460px, 76svh, 740px); }
 #work .work-spiral-motion-control { width: min(100% - 2rem, 72rem); margin-inline: auto; }
 @keyframes work-feature-reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 767px) {
-  #work .work-spiral-stage .work-spiral-world { top: 33%; }
-  .work-feature-details { top: 63%; left: max(1rem, calc(50% - 160px)); width: min(320px, calc(100% - 2rem)); }
   #work .work-spiral-sticky .work-spiral-stage { height: clamp(460px, 76svh, 650px); }
 }
 @media (max-height: 600px) {
   #work .work-spiral-sticky { position: relative; top: auto; }
+  #work .work-spiral-scroll-track::after { height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .work-feature-copy { animation: none; } }
 
@@ -1557,16 +1570,44 @@ html.light #work .work-spiral-sculpture { filter: none; }
 #work .work-spiral-project:hover::after, #work .work-spiral-project:focus-visible::after { background: transparent; }
 #work .work-spiral-project[data-active="true"] { border-color: #e3d7ff; }
 #work .work-feature-copy .work-feature-index { color: var(--chapter-accent); }
-#work .work-feature-details { z-index: 3; left: clamp(1rem, 3vw, 3rem); top: 65%; }
+#work .work-feature-details { z-index: 3; left: clamp(1rem, 3vw, 3rem); top: auto; bottom: 1rem; }
 #work .work-feature-copy h3 { text-transform: uppercase; letter-spacing: .04em; font-size: clamp(1rem, 1.7vw, 1.5rem); }
 #work .work-feature-copy p { text-shadow: 0 1px 5px #090b1c; }
 #work .work-feature-actions button { border: 1px solid #a99bd9; border-radius: 4px; padding-inline: .65rem; text-decoration: none; }
 #work .work-spiral-dialog { --text-primary: #f7f3ff; --text-secondary: #d6cfea; background: var(--bg-primary); color: var(--text-primary); }
-@media (min-width: 768px) {
-  #work .work-spiral-stage { --spiral-tile-width: clamp(160px, min(29vw, 43svh), 380px); }
+/* Reserve the text column without changing the spiral's rotation or drag surface. */
+.work-spiral-viewport {
+  position: relative;
+  overflow: clip;
+  perspective: inherit;
 }
-@media (max-width: 767px) {
-  #work .work-feature-details { left: max(1rem, calc(50% - 160px)); top: 65%; }
+#work .work-spiral-viewport .work-spiral-world { top: 46%; }
+@media (min-width: 1024px) {
+  #work .work-spiral-stage { --spiral-tile-width: clamp(160px, min(22vw, 34svh), 340px); }
+  .work-spiral-viewport {
+    position: absolute;
+    inset: 0 0 0 calc(clamp(1rem, 3vw, 3rem) + min(23vw, 300px) + 16px);
+    perspective-origin: 42% 50%;
+  }
+  #work .work-spiral-viewport .work-spiral-world { left: 42%; }
+}
+@media (max-width: 1023px) {
+  #work .work-spiral-stage {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-bottom: 12px;
+    --spiral-tile-width: clamp(96px, min(32vw, 30svh), 220px);
+  }
+  #work .work-feature-details {
+    position: static;
+    width: min(32rem, 100% - 2rem);
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  #contact > .contact-handshake::before { left: 76%; top: 22%; width: min(56%, 440px); }
 }
 html.light #work .work-spiral-tile .work-spiral-project,
 html.light #work .work-spiral-static .work-spiral-project {
@@ -1623,6 +1664,12 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
   width: 100%;
   height: 100%;
   display: block;
+}
+/* Keep smoke behind the desktop project copy faint without dimming the posters. */
+@media (min-width: 1024px) {
+  #work .work-background-viewport > .work-spiral-sculpture {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / .12) min(26vw, 348px), black min(40vw, 540px));
+  }
 }
 #work > .work-content {
   position: relative;
@@ -1681,3 +1728,18 @@ html.light #work .work-spiral-dialog { --text-primary: #20212c; --text-secondary
     #work .work-spiral-project > :is(img, .work-spiral-cover-art) { transition: none; }
   }
 }
+
+/* Keep the entire index reachable when the keyboard or landscape limits height. */
+@media (max-height: 480px) {
+  #site-index-dialog > div { display: block; overflow-y: auto; padding: 1rem; }
+  #site-index-dialog nav { overflow: visible; }
+}
+@media (pointer: coarse) {
+  :is(input, textarea, select):not([type="range"]) { font-size: max(1rem, 16px); }
+}
+
+/* Editable fields need a stronger edge than decorative card dividers. */
+:where(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select):enabled:not(:focus) {
+  border-color: var(--field-border);
+}
+:where(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }

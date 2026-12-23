@@ -88,6 +88,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   const shellRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideAfter = useRef(0);
   const wasOpened = useRef(false);
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -131,6 +132,7 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
     video?.addEventListener('webkitendfullscreen', exitNativeFullscreen);
     return () => {
       if (hideTimer.current) clearTimeout(hideTimer.current);
+      hideTimer.current = null;
       video?.pause();
       if (activeVideo === video) activeVideo = null;
       document.removeEventListener('fullscreenchange', syncFullscreen);
@@ -144,11 +146,19 @@ function DirectProjectVideo({ media, project, showPosterStatus }: { media: Media
   }, [opened]);
 
   function reveal() {
-    setVisible(true);
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => {
+    if (!visible) setVisible(true);
+    hideAfter.current = performance.now() + 3000;
+    if (hideTimer.current !== null) return;
+    function hideWhenIdle() {
+      const remaining = hideAfter.current - performance.now();
+      if (remaining > 0) {
+        hideTimer.current = setTimeout(hideWhenIdle, remaining);
+        return;
+      }
+      hideTimer.current = null;
       if (videoRef.current && !videoRef.current.paused && !controlsRef.current?.contains(document.activeElement)) setVisible(false);
-    }, 3000);
+    }
+    hideTimer.current = setTimeout(hideWhenIdle, 3000);
   }
 
   function play() {

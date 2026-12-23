@@ -1,5 +1,5 @@
-import { adminRequest, serverResourceUrl } from '../services/apiResponse';
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { serverResourceUrl } from '../services/apiResponse';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { PortfolioContent, ProjectItem } from './types';
 import { initialPortfolioContent } from './portfolioData';
 
@@ -21,8 +21,7 @@ export interface PortfolioContextType {
   projectsError: string | null;
   lastSyncedTimestamp: string | null;
   resetContent: () => void;
-  refreshServerPortfolio: () => Promise<void>;
-  syncWithGitHubNow: () => Promise<void>;
+  refreshServerPortfolio: () => Promise<boolean>;
   engineeringMode: boolean;
   toggleEngineeringMode: () => void;
   theme: ThemeMode;
@@ -128,15 +127,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   });
 
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'day' || saved === 'night') return saved;
-    } catch {
-      // Fallback
-    }
-    return 'night';
-  });
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('light') ? 'day' : 'night'
+  );
 
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
 
@@ -150,63 +143,43 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     try {
       const data = await fetchPortfolioSnapshot();
       setPublicationPending(data.publicationPending === true);
-      if (data.success && data.content) {
-        const serverProjects = normalizeProjectList(data.content.projects || []);
-        setContent((prev) => {
-          const activePhoto =
-            data.content?.profile?.photo ||
-            prev.profile.photo ||
-            initialPortfolioContent.profile.photo;
+      if (!data.success || !data.content) throw new Error('Portfolio unavailable');
+      const serverProjects = normalizeProjectList(data.content.projects || []);
+      setContent((prev) => {
+        const activePhoto =
+          data.content?.profile?.photo ||
+          prev.profile.photo ||
+          initialPortfolioContent.profile.photo;
 
-          const merged: PortfolioContent = {
-            ...data.content,
-            projects: serverProjects,
-            caseStudies: data.content.caseStudies ?? offlineContent.caseStudies,
-            skillCategories: initialPortfolioContent.skillCategories,
-            profile: {
-              ...data.content.profile,
-              photo: activePhoto,
-            },
-            lastSynced: data.lastUpdated || new Date().toISOString(),
-          };
+        const merged: PortfolioContent = {
+          ...data.content,
+          projects: serverProjects,
+          caseStudies: data.content.caseStudies ?? offlineContent.caseStudies,
+          skillCategories: initialPortfolioContent.skillCategories,
+          profile: {
+            ...data.content.profile,
+            photo: activePhoto,
+          },
+          lastSynced: data.lastUpdated || new Date().toISOString(),
+        };
 
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          } catch {
-            // Ignore quota issues
-          }
-          return merged;
-        });
-        setLastSyncedTimestamp(data.lastUpdated || new Date().toISOString());
-      }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // Ignore quota issues
+        }
+        return merged;
+      });
+      setLastSyncedTimestamp(data.lastUpdated || new Date().toISOString());
+      return true;
     } catch (err: any) {
       setProjectsError(err.message);
       setPublicationPending(false);
+      return false;
     } finally {
       setIsLoadingProjects(false);
     }
   }, []);
-
-  /**
-   * Trigger explicit manual sync with GitHub
-   */
-  const syncWithGitHubNow = useCallback(async () => {
-    setIsLoadingProjects(true);
-    setProjectsError(null);
-    try {
-      const session = await adminRequest('/api/admin/verify');
-      if (session.ok) {
-        const res = await adminRequest('/api/github/sync', { method: 'POST' });
-        if (!res.ok) throw new Error(`Sync API returned HTTP ${res.status}`);
-      }
-      await refreshServerPortfolio();
-    } catch (err: any) {
-      setProjectsError(err.message);
-      throw err;
-    } finally {
-      setIsLoadingProjects(false);
-    }
-  }, [refreshServerPortfolio]);
 
   useEffect(() => {
     refreshServerPortfolio();
@@ -227,25 +200,20 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, [publicationPending, refreshServerPortfolio]);
 
-  // Synchronize theme attribute on HTML root
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    if (theme === 'day') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-    }
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // Ignore
-    }
+    root.classList.toggle('light', theme === 'day');
+    root.classList.toggle('dark', theme === 'night');
+    const toolbar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (toolbar) toolbar.content = getComputedStyle(root).getPropertyValue('--bg-primary').trim();
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
+    const next = theme === 'day' ? 'night' : 'day';
+    setTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch { /* Switching still works for this page. */ }
   };
 
   const resetContent = () => {
@@ -279,7 +247,6 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         lastSyncedTimestamp,
         resetContent,
         refreshServerPortfolio,
-        syncWithGitHubNow,
         engineeringMode,
         toggleEngineeringMode,
         theme,

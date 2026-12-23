@@ -72,7 +72,7 @@ export const ResumeSection: React.FC = () => {
     try {
       await downloadResume(content);
     } finally {
-      setTimeout(() => setIsDownloading(false), 800);
+      setIsDownloading(false);
     }
   };
 
@@ -132,7 +132,7 @@ export const ResumeSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            {resume.isAvailable !== false && <div className="flex flex-wrap items-center gap-3">
               <a
                 href={resumeFileUrl}
                 target="_blank"
@@ -153,7 +153,7 @@ export const ResumeSection: React.FC = () => {
                 <Download className="w-4 h-4 text-[var(--color-success)]" />
                 <span>{isDownloading ? 'DOWNLOADING...' : 'DOWNLOAD RESUME'}</span>
               </button>
-            </div>
+            </div>}
           </div>
         </div>
       </div>

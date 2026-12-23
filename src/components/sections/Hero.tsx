@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { usePortfolio } from '../../content';
 import { PhotoFrame } from '../common/PhotoFrame';
 import { EngineeringModeBadge } from '../common/EngineeringModeBadge';
@@ -10,10 +11,7 @@ export const Hero: React.FC = () => {
   const { content } = usePortfolio();
   const { profile } = content;
 
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const navigate = useNavigate();
 
   const showHeroPhoto = profile.photo.showInHero !== false;
 
@@ -24,7 +22,7 @@ export const Hero: React.FC = () => {
       className="relative pt-28 pb-16 sm:pt-36 sm:pb-24 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden"
     >
       <WarpedMeshBackground opacity={0.9} />
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="relative z-10 max-w-6xl mx-auto px-[clamp(1rem,3vw,2rem)]">
         <EngineeringModeBadge
           componentName="HeroSection"
           notes="Identity, Degree, Core Positioning"
@@ -70,7 +68,7 @@ export const Hero: React.FC = () => {
 
             <div className="pt-4 flex flex-wrap items-center gap-3 sm:gap-4">
               <button
-                onClick={() => scrollTo('work')}
+                onClick={() => navigate('/#work')}
                 className="min-h-11 px-5 py-2.5 rounded-sm bg-[#17191d] text-white font-mono text-xs tracking-wider uppercase font-semibold hover:bg-[#30343b] transition-colors flex items-center gap-2 shadow-sm focus-visible:outline-hidden cursor-pointer"
               >
                 <span>VIEW WORK</span>
@@ -91,7 +89,7 @@ export const Hero: React.FC = () => {
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--color-brand-secondary)] text-[var(--text-secondary)] hover:text-[var(--color-brand-secondary)] text-xs font-mono tracking-wider uppercase transition-colors flex items-center gap-2 focus-visible:outline-hidden shadow-xs cursor-pointer"
+                className="min-h-11 px-4 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--color-brand-secondary)] text-[var(--text-secondary)] hover:text-[var(--color-brand-secondary)] text-xs font-mono tracking-wider uppercase transition-colors flex items-center gap-2 focus-visible:outline-hidden shadow-xs cursor-pointer"
                 aria-label="LinkedIn Profile"
               >
                 <Linkedin className="w-3.5 h-3.5" />

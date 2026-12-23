@@ -336,27 +336,7 @@ export function parseReadmeContent(
   const urlMatches = readmeText.match(/https?:\/\/[^\s\)\"\'<>]+/g) || [];
   for (const rawUrl of urlMatches) {
     const cleanUrl = rawUrl.replace(/[.,;:]+$/, '');
-    const lower = cleanUrl.toLowerCase();
-    if (
-      lower.includes('github.com') ||
-      lower.includes('localhost') ||
-      lower.includes('127.0.0.1') ||
-      lower.includes('shields.io') ||
-      lower.includes('badgen.net') ||
-      lower.includes('openstreetmap.org') ||
-      lower.includes('open-meteo.com') ||
-      lower.includes('weather.gov') ||
-      lower.includes('gov.in') ||
-      lower.includes('nic.in')
-    ) {
-      continue;
-    }
-    if (
-      lower.includes('.vercel.app') ||
-      lower.includes('.onrender.com') ||
-      lower.includes('.pages.dev') ||
-      lower.includes('.github.io')
-    ) {
+    if (deploymentTarget(cleanUrl)) {
       discoveredLiveUrl = cleanUrl;
       break;
     }
@@ -428,12 +408,25 @@ export function parseReadmeContent(
 /**
  * Lightweight check to confirm that a deployment URL is reachable and returning a 2xx or 3xx status.
  */
-async function verifyUrlReachable(url: string): Promise<boolean> {
+function deploymentTarget(url: string): URL | null {
   try {
     const target = new URL(url);
     const hosts = ['onrender.com', 'vercel.app', 'netlify.app', 'github.io', 'pages.dev'];
     if (target.protocol !== 'https:' || target.port || target.username || target.password ||
-      !hosts.some(host => target.hostname.endsWith('.' + host))) return false;
+      !hosts.some(host => target.hostname.endsWith('.' + host))) return null;
+    return target;
+  } catch { return null; }
+}
+
+function validRepository(owner: string, name: string) {
+  return typeof owner === 'string' && /^[a-zA-Z0-9-]+$/.test(owner) &&
+    typeof name === 'string' && /^[a-zA-Z0-9_.-]+$/.test(name) && name !== '.' && name !== '..';
+}
+
+async function verifyUrlReachable(url: string): Promise<boolean> {
+  try {
+    const target = deploymentTarget(url);
+    if (!target) return false;
     const response = await fetch(target, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(4000) });
     return response.ok;
   } catch { return false; }
@@ -454,6 +447,7 @@ export async function discoverLiveDeployment(
   readmeLiveUrl?: string,
   previousKnownUrl?: string
 ): Promise<DeploymentSourceInfo | null> {
+  if (!validRepository(owner, repoName)) return null;
   const headers = getGitHubHeaders();
 
   // Tier 1: Check GitHub repository homepage metadata
@@ -497,7 +491,7 @@ export async function discoverLiveDeployment(
   // Tier 3: Check GitHub Pages
   try {
     const pagesRes = await fetch(`https://api.github.com/repos/${owner}/${repoName}/pages`, {
-      headers,
+      headers, redirect: 'error',
       signal: AbortSignal.timeout(3000),
     });
     trackRateLimit(pagesRes);
@@ -522,7 +516,7 @@ export async function discoverLiveDeployment(
   // Tier 4: Check GitHub Deployments API
   try {
     const depsRes = await fetch(`https://api.github.com/repos/${owner}/${repoName}/deployments`, {
-      headers,
+      headers, redirect: 'error',
       signal: AbortSignal.timeout(4000),
     });
     trackRateLimit(depsRes);
@@ -533,7 +527,7 @@ export async function discoverLiveDeployment(
           if (!Number.isSafeInteger(dep.id) || dep.id <= 0) continue;
           try {
             const statRes = await fetch(`https://api.github.com/repos/${owner}/${repoName}/deployments/${dep.id}/statuses`, {
-              headers,
+              headers, redirect: 'error',
               signal: AbortSignal.timeout(3000),
             });
             trackRateLimit(statRes);
@@ -542,7 +536,7 @@ export async function discoverLiveDeployment(
               const successful = statuses.find((s) => s.state === 'success' && (s.environment_url || s.target_url));
               if (successful) {
                 const targetUrl = (successful.environment_url || successful.target_url) as string;
-                if (targetUrl && !targetUrl.includes('vercel.com/sso') && !targetUrl.includes('api.github.com')) {
+                if (typeof targetUrl === 'string' && deploymentTarget(targetUrl)) {
                   const isOk = await verifyUrlReachable(targetUrl);
                   if (isOk) {
                     const isVercel = (dep.creator?.login || '').includes('vercel');
@@ -588,6 +582,7 @@ export async function fetchRepositoryData(
   expectedId: number,
   onPublic?: (id: number, url: string) => void
 ): Promise<ExtractedGitHubProject | null> {
+  if (!validRepository(owner, repoName)) return null;
   const headers = getGitHubHeaders();
   let repoPayload: Partial<GitHubRepoPayload> | null = null;
   let languages: string[] = [];
@@ -648,12 +643,14 @@ export async function fetchRepositoryData(
   }
 
   // 3. Fetch README (tries default_branch then main then master)
-  const branches = [repoPayload?.default_branch || 'main', 'main', 'master'];
+  const branches = [repoPayload?.default_branch || 'main', 'main', 'master']
+    .filter(ref => typeof ref === 'string' && ref.split('/').every(part => part && part !== '.' && part !== '..'))
+    .map(ref => ref.split('/').map(encodeURIComponent).join('/'));
   for (const branch of Array.from(new Set(branches))) {
     try {
       const rawRes = await fetch(
         `https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/README.md`,
-        { signal: AbortSignal.timeout(4000) }
+        { redirect: 'error', signal: AbortSignal.timeout(4000) }
       );
       if (rawRes.ok) {
         const text = await rawRes.text();
@@ -672,7 +669,7 @@ export async function fetchRepositoryData(
     try {
       const pkgRes = await fetch(
         `https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/package.json`,
-        { signal: AbortSignal.timeout(4000) }
+        { redirect: 'error', signal: AbortSignal.timeout(4000) }
       );
       if (pkgRes.ok) {
         const text = await pkgRes.text();
@@ -692,7 +689,7 @@ export async function fetchRepositoryData(
       try {
         const subPkgRes = await fetch(
           `https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/frontend/package.json`,
-          { signal: AbortSignal.timeout(4000) }
+          { redirect: 'error', signal: AbortSignal.timeout(4000) }
         );
         if (subPkgRes.ok) {
           const text = await subPkgRes.text();
@@ -714,7 +711,7 @@ export async function fetchRepositoryData(
       try {
         const reqRes = await fetch(
           `https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/${rPath}`,
-          { signal: AbortSignal.timeout(4000) }
+          { redirect: 'error', signal: AbortSignal.timeout(4000) }
         );
         if (reqRes.ok) {
           const text = await reqRes.text();
