@@ -157,7 +157,8 @@
         "starsCount": 0,
         "topics": [],
         "isArchived": false,
-        "isUnavailable": false
+        "isUnavailable": false,
+        "galleryPoster": "/posters/pravaah.svg"
       },
       {
         "id": "tapas",
@@ -249,7 +250,8 @@
         "starsCount": 0,
         "topics": [],
         "source": "curated",
-        "isManualOverride": true
+        "isManualOverride": true,
+        "galleryPoster": "/posters/tapas.svg"
       },
       {
         "id": "surestep",
@@ -350,7 +352,8 @@
         "starsCount": 0,
         "topics": [],
         "source": "curated",
-        "isManualOverride": true
+        "isManualOverride": true,
+        "galleryPoster": "/posters/surestep.svg"
       },
       {
         "id": "traffiq",
@@ -450,7 +453,8 @@
         "isUnavailable": false,
         "lastUpdated": "2026-09-28T15:59:51Z",
         "starsCount": 0,
-        "topics": []
+        "topics": [],
+        "galleryPoster": "/posters/traffiq.svg"
       },
       {
         "id": "vidyavistaar",
@@ -539,7 +543,8 @@
         "isUnavailable": false,
         "lastUpdated": "2026-09-28T16:26:45Z",
         "starsCount": 0,
-        "topics": []
+        "topics": [],
+        "galleryPoster": "/posters/vidyavistaar.svg"
       }
     ],
     "caseStudies": {
