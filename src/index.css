@@ -973,7 +973,7 @@ html.light #work .work-spiral-tile .work-spiral-project { background: #929593; }
   display: block;
   pointer-events: none;
   z-index: 0;
-  opacity: .58;
+  opacity: .78;
 }
 #engineering > .engineering-content > div:first-child {
   text-shadow: 0 1px 5px var(--chapter-bg), 0 0 12px var(--chapter-bg), 0 0 18px var(--chapter-bg);
