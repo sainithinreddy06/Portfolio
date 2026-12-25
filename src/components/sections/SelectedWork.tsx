@@ -103,7 +103,7 @@ export function ProjectCover({ project }: { project: ProjectItem }) {
   // Explicit gallery images may load immediately; keep Drive video thumbnails deferred.
   const safePoster = galleryPoster || (videoPoster && new URL(videoPoster, 'https://portfolio.invalid').hostname !== 'drive.google.com' ? videoPoster : undefined);
   return safePoster && !failed
-    ? <img src={safePoster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />
+    ? <img src={safePoster} alt="" width={640} height={448} loading="lazy" fetchPriority="low" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />
     : <ProjectCoverArtwork id={project.id.toLowerCase()} />;
 }
 
