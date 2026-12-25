@@ -59,7 +59,7 @@ test('gallery preview accepts only validated image URL sources', () => {
   assert.equal(getGalleryPosterImageUrl('https://example.invalid/cover.webp'), 'https://example.invalid/cover.webp');
   assert.equal(getGalleryPosterImageUrl('https://example.invalid/cover<test>.webp'), 'https://example.invalid/cover%3Ctest%3E.webp');
   assert.equal(getGalleryPosterImageUrl(drive), 'https://drive.google.com/thumbnail?id=abcDEF0123_-example&sz=w480');
-  assert.equal(getGalleryPosterImageUrl(drive + '?resourcekey=0-test_key'), 'https://drive.google.com/thumbnail?id=abcDEF0123_-example&sz=w640&resourcekey=0-test_key');
+  assert.equal(getGalleryPosterImageUrl(drive + '?resourcekey=0-test_key'), 'https://drive.google.com/thumbnail?id=abcDEF0123_-example&sz=w480&resourcekey=0-test_key');
   for (const invalid of [undefined, '', 'javascript:void(0)', 'data:text/html,test', '//example.invalid/cover.png', 'http://example.invalid/cover.png', 'https://user:pass@example.invalid/cover.png', 'https://drive.google.com/drive/folders/abcDEF0123_-example', 'https://drive.google.com:444/file/d/abcDEF0123_-example/view', drive + '?resourcekey=%2Fbad', '/api/portfolio/asset/resume-v-123-abcdef.pdf']) {
     assert.equal(getGalleryPosterImageUrl(invalid), undefined);
   }
