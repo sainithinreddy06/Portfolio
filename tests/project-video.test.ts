@@ -100,7 +100,7 @@ test('Drive accepts a custom HTTPS poster but rejects unsafe posters and custom 
 test('public Drive poster sharing links become thumbnail URLs without modifying stored settings', () => {
   const id = 'abcDEF0123_-example';
   const base = 'https://drive.google.com/file/d/' + id;
-  const target = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1280';
+  const target = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w640';
   for (const value of [base + '/view?usp=sharing', base + '/preview', 'https://drive.google.com/open?id=' + id]) {
     assert.equal(getPosterImageUrl(value), target);
     const project = { videoUrl: 'https://example.invalid/demo.mp4', videoPoster: value };
