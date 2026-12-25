@@ -78,6 +78,23 @@ try {
     }, name, initial), name + ' palette, toolbar and native controls');
   };
   await page.goto(origin + '/', { waitUntil: 'networkidle2' });
+  const portraitPreload = await page.$eval('link[rel="preload"][as="image"]', link => ({
+    srcset: link.getAttribute('imagesrcset'),
+    sizes: link.getAttribute('imagesizes'),
+    priority: link.getAttribute('fetchpriority'),
+  }));
+  assert.deepEqual(portraitPreload, {
+    srcset: '/images/portrait-340.webp 340w, /images/portrait-680.webp 680w',
+    sizes: '(min-width: 640px) 340px, 280px',
+    priority: 'high',
+  }, 'The responsive hero portrait must be discoverable from the initial HTML');
+  const heroPortrait = await page.$eval('#hero picture img', image => {
+    const rect = image.getBoundingClientRect();
+    return { ratio: rect.width / rect.height, source: image.currentSrc };
+  });
+  if (/portrait-\\d+\\.webp$/.test(heroPortrait.source)) {
+    assert.ok(Math.abs(heroPortrait.ratio - 1136 / 1385) < 0.01, 'The default hero portrait must reserve its final aspect ratio');
+  }
   await checkTheme('light', true);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const layout = () => page.$$eval('header button, main section[id]', nodes => nodes.map(node => {
