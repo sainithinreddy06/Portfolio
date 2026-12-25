@@ -58,7 +58,7 @@ export function getPosterImageUrl(value: unknown): string | undefined {
   const file = new URL(preview);
   const thumbnail = new URL('https://drive.google.com/thumbnail');
   thumbnail.searchParams.set('id', file.pathname.split('/')[3]);
-  thumbnail.searchParams.set('sz', 'w1280');
+  thumbnail.searchParams.set('sz', 'w640');
   const resourceKey = file.searchParams.get('resourcekey');
   if (resourceKey) thumbnail.searchParams.set('resourcekey', resourceKey);
   return thumbnail.href;
