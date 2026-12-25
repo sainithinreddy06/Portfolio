@@ -68,11 +68,17 @@ export const CaseStudyPage: React.FC = () => {
     const home = canonical && new URL('/', canonical.href).href;
     if (!studyTitle) {
       document.title = 'Case Study Not Found | Sai Nithin Reddy';
-      const robots = document.createElement('meta');
-      robots.name = 'robots';
-      robots.content = 'noindex';
-      document.head.appendChild(robots);
-      return () => { robots.remove(); document.title = previousTitle; };
+      const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+      const previousRobots = robots?.content;
+      const noindex = robots || document.createElement('meta');
+      noindex.name = 'robots';
+      noindex.content = 'noindex';
+      if (!robots) document.head.appendChild(noindex);
+      return () => {
+        if (previousRobots !== undefined) noindex.content = previousRobots;
+        else noindex.remove();
+        document.title = previousTitle;
+      };
     }
     if (!canonical || !home) return;
     const title = `${studyTitle} | Sai Nithin Reddy`;

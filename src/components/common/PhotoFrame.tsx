@@ -240,7 +240,7 @@ export const PhotoFrame: React.FC<PhotoFrameProps> = ({
             fetchPriority={size === 'hero' ? 'high' : 'auto'}
             decoding="async"
             onError={handleImageError}
-            className="max-h-[360px] sm:max-h-[430px] w-auto max-w-[min(100%,280px)] sm:max-w-[min(100%,340px)] object-contain object-bottom drop-shadow-sm transition-all duration-300 block select-none pointer-events-none"
+            className={`${activeUrl === DEFAULT_PROFILE_PHOTO ? 'w-[min(100%,280px)] sm:w-[min(100%,340px)] aspect-[1136/1385]' : 'max-h-[360px] sm:max-h-[430px] w-auto max-w-[min(100%,280px)] sm:max-w-[min(100%,340px)]'} object-contain object-bottom drop-shadow-sm transition-all duration-300 block select-none pointer-events-none`}
             referrerPolicy="no-referrer"
           />
           </picture>
