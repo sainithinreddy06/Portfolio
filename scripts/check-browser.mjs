@@ -92,7 +92,7 @@ try {
     const rect = image.getBoundingClientRect();
     return { ratio: rect.width / rect.height, source: image.currentSrc };
   });
-  if (/portrait-\\d+\\.webp$/.test(heroPortrait.source)) {
+  if (/portrait-\d+\.webp$/.test(heroPortrait.source)) {
     assert.ok(Math.abs(heroPortrait.ratio - 1136 / 1385) < 0.01, 'The default hero portrait must reserve its final aspect ratio');
   }
   await checkTheme('light', true);
