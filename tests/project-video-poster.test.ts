@@ -68,7 +68,7 @@ test('gallery preview accepts only validated image URL sources', () => {
 
 test('shared Work and Architecture cover renders public Drive gallery posters independently of video', () => {
   const cover = (fields: Partial<ProjectItem>) => renderToStaticMarkup(createElement(ProjectCover, { project: { ...project, ...fields } }));
-  assert.match(cover({ galleryPoster: drive }), /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w640"/);
+  assert.match(cover({ galleryPoster: drive }), /src="https:\/\/drive\.google\.com\/thumbnail\?id=abcDEF0123_-example&amp;sz=w480"/);
   assert.doesNotMatch(cover({ videoPoster: drive }), /src="https:\/\/drive\.google\.com/);
   assert.match(cover({ galleryPoster: '/api/portfolio/asset/poster-12345678-1234-4234-8234-123456789abc.webp' }), /src="\/api\/portfolio\/asset\/poster-/);
 });
