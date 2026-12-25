@@ -35,6 +35,16 @@ export function getDrivePreviewUrl(value: unknown): string | undefined {
   return preview.href;
 }
 
+function driveThumbnailUrl(preview: string, width: 480 | 640): string {
+  const file = new URL(preview);
+  const thumbnail = new URL('https://drive.google.com/thumbnail');
+  thumbnail.searchParams.set('id', file.pathname.split('/')[3]);
+  thumbnail.searchParams.set('sz', `w${width}`);
+  const resourceKey = file.searchParams.get('resourcekey');
+  if (resourceKey) thumbnail.searchParams.set('resourcekey', resourceKey);
+  return thumbnail.href;
+}
+
 // Gallery images support public Drive files, direct HTTPS URLs and managed poster storage.
 export function isGalleryPosterUrl(value: unknown): value is string {
   return managedAssetType(value) === 'poster' ||
@@ -45,7 +55,9 @@ export function isGalleryPosterUrl(value: unknown): value is string {
 export function getGalleryPosterImageUrl(value: unknown): string | undefined {
   if (!isGalleryPosterUrl(value)) return undefined;
   if (managedAssetType(value) === 'poster') return serverResourceUrl(value);
-  return getDrivePreviewUrl(value) ? getPosterImageUrl(value) : new URL(value).href;
+  const preview = getDrivePreviewUrl(value);
+  // Gallery cards render at about 300 CSS px; 480px retains useful high-DPI detail.
+  return preview ? driveThumbnailUrl(preview, 480) : new URL(value).href;
 }
 
 // Drive sharing pages are HTML, not image bytes. Keep the saved URL unchanged
@@ -54,14 +66,7 @@ export function getPosterImageUrl(value: unknown): string | undefined {
   if (typeof value === 'string' && managedAssetType(value) === 'poster') return serverResourceUrl(value);
   if (!isMediaUrl(value)) return undefined;
   const preview = getDrivePreviewUrl(value);
-  if (!preview) return value;
-  const file = new URL(preview);
-  const thumbnail = new URL('https://drive.google.com/thumbnail');
-  thumbnail.searchParams.set('id', file.pathname.split('/')[3]);
-  thumbnail.searchParams.set('sz', 'w640');
-  const resourceKey = file.searchParams.get('resourcekey');
-  if (resourceKey) thumbnail.searchParams.set('resourcekey', resourceKey);
-  return thumbnail.href;
+  return preview ? driveThumbnailUrl(preview, 640) : value;
 }
 
 export function projectVideoError(project: VideoFields): string | undefined {
