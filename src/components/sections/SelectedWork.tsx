@@ -1,10 +1,10 @@
-import React, { Suspense, lazy, useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { initialPortfolioContent, usePortfolio } from '../../content';
 import type { ProjectItem } from '../../content/types';
 import { Github } from '../common/SocialIcons';
 import { ArrowRight, RefreshCw, AlertCircle, X } from 'lucide-react';
-const ProjectShowcase = lazy(() => import('./ProjectShowcase').then(module => ({ default: module.ProjectShowcase })));
+import { ProjectShowcase } from './ProjectShowcase';
 import { WorkSculpture } from './WorkSculpture';
 import { clampSpiral, getSpiralPose, getSpiralSlots, SLOTS_PER_PROJECT, getSpiralPanelCount, getSpiralRollOffset, getSpiralReleasePosition, applySpiralSelection, SPIRAL_STEP, getSpiralFaceShade, getSpiralLabelOpacity, getSpiralFeatureProgress, getSpiralPosterYaw } from './workSpiralGeometry';
 import { getPosterImageUrl, getGalleryPosterImageUrl } from '../../content/projectVideo';
@@ -50,15 +50,13 @@ function WorkProject({ project, index }: { project: ProjectItem; index: number }
     ? { ...project, description: displayedDescription }
     : project;
    return (
-    <Suspense fallback={<div role="status" className="p-6 text-center text-sm text-[var(--text-secondary)]">Loading project details…</div>}>
-      <ProjectShowcase
-        key={project.id}
-        project={displayProject}
-        projectNumber={projectNumber}
-        isLearningExperiment={isLearningExperiment}
-        liveDemoUrl={liveDemoUrl}
-      />
-    </Suspense>
+    <ProjectShowcase
+      key={project.id}
+      project={displayProject}
+      projectNumber={projectNumber}
+      isLearningExperiment={isLearningExperiment}
+      liveDemoUrl={liveDemoUrl}
+    />
   );
 
 }
