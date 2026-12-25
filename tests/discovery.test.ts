@@ -19,3 +19,10 @@ test('discovery only lists visible published project routes and escapes markup',
   assert.ok(html.includes('property="og:url" content="' + siteOrigin + '/work/allowed"'));
   assert.ok(html.includes('rel="canonical" href="' + siteOrigin + '/work/allowed"'));
 });
+
+test('homepage explicitly permits indexing and advertises its AI-readable summary', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /<meta\s+name="description"\s+content="[^"]+"/);
+  assert.match(html, /<meta\s+name="robots"\s+content="index, follow, max-image-preview:large"/);
+  assert.match(html, /<link\s+rel="alternate"\s+type="text\/plain"\s+href="\/llms\.txt"/);
+});
