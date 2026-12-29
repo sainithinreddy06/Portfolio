@@ -93,7 +93,7 @@ jobs:
           PORTFOLIO_SCREENSHOTS: ${{ runner.temp }}/portfolio-screenshots
       - name: Retain public homepage and Work baselines
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: portfolio-visual-baseline
           path: ${{ runner.temp }}/portfolio-screenshots
